@@ -1,0 +1,9 @@
+{
+  "app": "node app.js",
+  "context": {
+    "@aws-cdk/aws-iam:minimizePolicies": true,
+    "@aws-cdk/core:checkSecretUsage": true,
+    "@aws-cdk/aws-ecs:arnFormatIncludesClusterName": true,
+    "@aws-cdk/core:target-partitions": ["aws"]
+  }
+}

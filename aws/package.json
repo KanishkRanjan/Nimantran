@@ -1,0 +1,26 @@
+{
+  "name": "nimantran-aws",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "db": "docker run --rm -d --name nimantran-core-ddb -p 127.0.0.1:8101:8000 amazon/dynamodb-local && until curl -s -o /dev/null localhost:8101; do sleep 1; done",
+    "db:stop": "docker stop nimantran-core-ddb",
+    "dev": "node src/dev-server.js",
+    "test": "node --test \"test/**/*.test.js\"",
+    "test:core": "node --test \"test/core/*.test.js\""
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1192.0",
+    "@aws-sdk/client-polly": "^3.1192.0",
+    "@aws-sdk/client-s3": "^3.1192.0",
+    "@aws-sdk/client-secrets-manager": "^3.1192.0",
+    "@aws-sdk/client-sfn": "^3.1192.0",
+    "@aws-sdk/client-sqs": "^3.1192.0",
+    "@aws-sdk/lib-dynamodb": "^3.1192.0",
+    "@aws-sdk/s3-request-presigner": "^3.1192.0",
+    "@aws-sdk/util-dynamodb": "^3.996.11"
+  }
+}

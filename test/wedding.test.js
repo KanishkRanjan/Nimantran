@@ -49,3 +49,18 @@ test('a mistyped past date can’t trigger the erase timer', () => {
   b.now = () => Date.parse('2026-12-29T09:00:00+05:30'); b.act('wedding.save', { ...details, venue: 'New Garden' }); assert.equal(b.meta.venue, 'New Garden');
 });
 test('empty data is refused, not a crash', () => { const b = setup({ name: 'A' }); for (const t of ['guests.add', 'guest.save', 'wedding.save', 'replan.draft']) assert.throws(() => b.act(t, null), Problem); assert.throws(() => b.guestAct(by(b, 'A').token, 'rsvp', null), Problem); });
+test('correcting the time of a cancelled journey keeps the new plan', () => {
+  for (const edit of [(b, g, trip) => b.guestAct(g.token, 'rsvp', { rsvp: 'yes', size: 2, trip }), (b, g, trip) => b.act('guest.save', { ...g, trip })]) { const b = setup({ name: 'A' }); approve(b, [train]); edit(b, by(b, 'A'), { ...fly, arr: '2026-12-26T15:35' }); assert.equal(by(b, 'A').plan?.option, 'o1'); assert.equal(by(b, 'A').plan.state, 'planned'); }
+});
+test('anyone who joins a cancelled journey after the plan is approved is flagged for the family', () => {
+  const b = setup({ name: 'A' }, { name: 'Late', rsvp: 'none' }, { name: 'Moved', trip: { ...fly, number: 'NV999' } }); approve(b, [train]);
+  b.guestAct(by(b, 'Late').token, 'rsvp', { rsvp: 'yes', size: 2, trip: fly }); b.act('guest.save', { ...by(b, 'Moved'), trip: fly }); b.act('guests.add', { guests: [{ name: 'New', size: 1, rsvp: 'yes', trip: fly }] });
+  for (const n of ['Late', 'Moved', 'New']) assert.equal(by(b, n).plan?.state, 'help', n);
+  assert.deepEqual(b.hostView().cars.map(c => c.from), ['Station']); b.act('plan.assign', { id: by(b, 'Late').id, option: 'o1' }); assert.equal(by(b, 'Late').plan.state, 'planned');
+  b.act('guest.save', { ...by(b, 'New'), trip: { ...fly, number: 'NV777' } }); assert.equal(by(b, 'New').plan, undefined);
+});
+test('a page left open on an older plan can’t confirm a newer one', () => {
+  const b = setup({ name: 'A' }), t = by(b, 'A').token; approve(b, [train]); const old = b.guestView(t).plan; b.now = () => NOW + 1000; b.act('replan.draft', { key: KEY, options: [car] }); b.act('replan.approve', { id: b.replans().find(r => r.status === 'draft').id });
+  const now = b.guestView(t).plan; assert.equal(now.option.id, old.option.id); fails(() => b.guestAct(t, 'confirm', { option: old.option.id, plan: old.id }), 409, /changed/); b.guestAct(t, 'confirm', { option: now.option.id, plan: now.id }); assert.equal(by(b, 'A').trip.mode, 'road');
+});
+test('a number typed before switching to road is dropped', () => { const b = setup({ name: 'A' }); approve(b, [{ ...car, number: '12' }]); assert.equal(b.replans()[0].options[0].number, ''); });

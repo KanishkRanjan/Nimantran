@@ -1,27 +1,27 @@
-// The front page simulation: a made-up wedding, flights and phone calls.
+// The front page simulation: a made-up wedding, a train cancelled by fog, and phone calls.
 // Times are minutes from 26 Dec 00:00. The travel rules are the real ones, from plan.js.
 import { allocate, packCars, CAR_SEATS } from './plan.js';
 const NOW = 9 * 60, DEADLINE = 1440 + 17 * 60, MAX_TRIES = 3, LEASE = 14, RESTART = 26, LINES = 4;
 const VENUE = { name: 'Udaipur', lat: 24.58, lon: 73.71 };
 const t = (day, h, m = 0) => (day - 26) * 1440 + h * 60 + m;
+// `train` is the one that can be cancelled. `other` is how everyone else from that city is coming.
 const CITIES = {
-  Delhi: { lat: 28.61, lon: 77.21, guests: 96, flyShare: .62, flight: ['214', t(26, 14), t(26, 15, 20)], other: ['train', t(26, 19), t(27, 7, 40)] },
-  Mumbai: { lat: 19.08, lon: 72.88, guests: 74, flyShare: .75, flight: ['308', t(26, 13), t(26, 14, 25)], other: ['train', t(26, 23), t(27, 14, 30)] },
-  Jaipur: { lat: 26.91, lon: 75.79, guests: 60, flyShare: 0, other: ['road', t(27, 7), t(27, 14)] },
-  Bengaluru: { lat: 12.97, lon: 77.59, guests: 46, flyShare: 1, flight: ['451', t(26, 12), t(26, 14, 20)] },
-  Lucknow: { lat: 26.85, lon: 80.95, guests: 36, flyShare: 0, other: ['train', t(26, 16), t(27, 9)] },
-  Kolkata: { lat: 22.57, lon: 88.36, guests: 34, flyShare: 1, flight: ['562', t(26, 15), t(26, 17, 50)] },
-  Hyderabad: { lat: 17.39, lon: 78.49, guests: 30, flyShare: 1, flight: ['677', t(26, 16), t(26, 18)] },
-  Indore: { lat: 22.72, lon: 75.86, guests: 24, flyShare: 0, other: ['road', t(27, 8), t(27, 14, 30)] }
+  Delhi: { lat: 28.61, lon: 77.21, guests: 96, trainShare: .62, train: [t(26, 19), t(27, 7, 40)], other: ['flight', t(26, 14), t(26, 15, 20)] },
+  Mumbai: { lat: 19.08, lon: 72.88, guests: 74, trainShare: 0, other: ['flight', t(26, 13), t(26, 14, 25)] },
+  Jaipur: { lat: 26.91, lon: 75.79, guests: 60, trainShare: .6, train: [t(27, 6), t(27, 13)], other: ['road', t(27, 8), t(27, 15)] },
+  Amritsar: { lat: 31.63, lon: 74.87, guests: 46, trainShare: 1, train: [t(26, 15), t(27, 11)] },
+  Lucknow: { lat: 26.85, lon: 80.95, guests: 36, trainShare: 1, train: [t(26, 16), t(27, 9)] },
+  Kolkata: { lat: 22.57, lon: 88.36, guests: 34, trainShare: 0, other: ['flight', t(26, 15), t(26, 17, 50)] },
+  Varanasi: { lat: 25.32, lon: 82.97, guests: 30, trainShare: 1, train: [t(26, 14), t(27, 12)] },
+  Indore: { lat: 22.72, lon: 75.86, guests: 24, trainShare: 0, other: ['road', t(27, 8), t(27, 14, 30)] }
 };
-const VIA = { Ahmedabad: { lat: 23.02, lon: 72.57 }, Mumbai: CITIES.Mumbai, Delhi: CITIES.Delhi };
 const opt = (id, label, mode, dep, arr, seats, changes = 0, via = null, drop = 'Airport') => ({ id, label, mode, dep, arr, seats, changes, via, drop });
 const OPTIONS = {
-  Delhi: [opt('d1', 'Next morning’s flight', 'flight', t(27, 8, 10), t(27, 9, 30), 14), opt('d2', 'Overnight train', 'train', t(26, 19), t(27, 7, 40), 28, 0, null, 'Station'), opt('d3', 'Shared car', 'road', t(26, 12), t(26, 23, 30), 24, 0, null, 'Gate')],
-  Mumbai: [opt('m1', 'Evening flight', 'flight', t(26, 20, 30), t(26, 22), 10), opt('m2', 'Overnight train', 'train', t(26, 23), t(27, 14, 30), 26, 0, null, 'Station'), opt('m3', 'Flight to Ahmedabad, then car', 'flight', t(26, 15), t(26, 21), 30, 1, 'Ahmedabad', 'Gate')],
-  Bengaluru: [opt('b1', 'Flight through Mumbai', 'flight', t(26, 16), t(27, 9, 30), 16, 1, 'Mumbai'), opt('b2', 'Flight to Ahmedabad, then car', 'flight', t(26, 18), t(27, 1, 30), 24, 1, 'Ahmedabad', 'Gate')],
-  Kolkata: [opt('k1', 'Flight through Delhi', 'flight', t(27, 6), t(27, 12, 30), 14, 1, 'Delhi'), opt('k2', 'Flight to Ahmedabad, then car', 'flight', t(27, 5, 30), t(27, 13, 30), 12, 1, 'Ahmedabad', 'Gate')],
-  Hyderabad: [opt('h1', 'Flight through Mumbai', 'flight', t(26, 17), t(27, 9), 16, 1, 'Mumbai'), opt('h2', 'Flight to Ahmedabad, then car', 'flight', t(26, 19), t(27, 2), 20, 1, 'Ahmedabad', 'Gate')]
+  Delhi: [opt('d1', 'Later train, another route', 'train', t(26, 22), t(27, 12, 15), 28, 0, null, 'Station'), opt('d2', 'Midday flight tomorrow', 'flight', t(27, 11, 30), t(27, 12, 50), 14), opt('d3', 'Shared car today', 'road', t(26, 11, 30), t(26, 22, 30), 24, 0, null, 'Gate')],
+  Jaipur: [opt('j1', 'Later morning train', 'train', t(27, 8, 30), t(27, 15, 20), 18, 0, null, 'Station'), opt('j2', 'Shared car', 'road', t(27, 8, 30), t(27, 15, 30), 24, 0, null, 'Gate')],
+  Amritsar: [opt('a1', 'Flight through Mumbai', 'flight', t(26, 16), t(27, 9, 30), 18, 1, 'Mumbai'), opt('a2', 'Train to Delhi, then flight', 'train', t(26, 17), t(27, 12, 50), 30, 1, 'Delhi')],
+  Lucknow: [opt('l1', 'Flight through Mumbai', 'flight', t(26, 18), t(27, 9, 30), 16, 1, 'Mumbai'), opt('l2', 'Train to Jaipur, then car', 'train', t(26, 20), t(27, 14), 22, 1, 'Jaipur', 'Gate')],
+  Varanasi: [opt('v1', 'Flight through Mumbai', 'flight', t(26, 17), t(27, 9), 14, 1, 'Mumbai'), opt('v2', 'Train to Jaipur, then car', 'train', t(26, 17, 30), t(27, 14, 30), 18, 1, 'Jaipur', 'Gate')]
 };
 const FIRST = 'Asha Rohan Sunita Vikram Neha Imran Kavita Arjun Farah Manoj Pooja Dev Leela Sameer Anita Joseph Ritu Harpreet Nisha Gopal'.split(' ');
 const LAST = 'Mehta Verma Iyer Khan Reddy Bose Gupta Singh Nair Das Joshi Rao Kapoor Pillai Jain Thomas Saxena Gill Mishra Shetty'.split(' ');
@@ -31,24 +31,25 @@ function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let
 function makeWedding(seed = 27) {
   const r = rng(seed), list = [], used = new Set(); let id = 0;
   for (const [city, c] of Object.entries(CITIES)) {
-    let left = c.guests, flyLeft = Math.round(c.guests * c.flyShare);
+    let left = c.guests, trainLeft = Math.round(c.guests * c.trainShare);
     while (left > 0) {
-      const size = Math.min(left, flyLeft > 0 ? flyLeft : left, 1 + Math.floor(r() * 5)), fly = flyLeft > 0;
+      const size = Math.min(left, trainLeft > 0 ? trainLeft : left, 1 + Math.floor(r() * 5)), onTrain = trainLeft > 0;
       let name; do { name = FIRST[Math.floor(r() * 20)] + ' ' + LAST[Math.floor(r() * 20)]; } while (used.has(name)); used.add(name);
-      const leg = fly ? ['flight', c.flight[1], c.flight[2]] : c.other;
-      list.push({ id: id++, name, city, size, elder: r() < .34, flight: fly ? c.flight[0] : null, trip: { mode: leg[0], dep: leg[1], arr: leg[2], via: null, label: leg[0] }, status: 'ontrack', tries: 0 });
-      left -= size; if (fly) flyLeft -= size;
+      const leg = onTrain ? ['train', ...c.train] : c.other;
+      list.push({ id: id++, name, city, size, elder: r() < .34, train: onTrain ? city : null, trip: { mode: leg[0], dep: leg[1], arr: leg[2], via: null, label: leg[0] }, status: 'ontrack', tries: 0 });
+      left -= size; if (onTrain) trainLeft -= size;
     }
   }
   return list;
 }
-const flights = Object.entries(CITIES).filter(([, c]) => c.flight).map(([city, c]) => ({ no: c.flight[0], city }));
+// Trains are named by the city they leave from, so no real train number appears in the example.
+const trains = Object.keys(CITIES).filter(city => CITIES[city].train);
 
 class Replan {
-  constructor(households, flightNo, seed = 5) {
-    this.all = households; this.flight = flightNo; this.seed = seed; this.tick = 0; this.journal = []; this.phase = 'planned';
-    this.hit = households.filter(h => h.flight === flightNo); this.city = this.hit[0].city;
-    this.options = OPTIONS[this.city]; 
+  constructor(households, train, seed = 5) {
+    this.all = households; this.city = train; this.seed = seed; this.tick = 0; this.journal = []; this.phase = 'planned';
+    this.hit = households.filter(h => h.train === train);
+    this.options = OPTIONS[train];
     this.workers = [0, 1].map(id => ({ id, up: true, back: 0 })); this.leases = new Map(); this.queue = [];
     const { assign, seats } = allocate(this.hit, this.options, { now: NOW, deadline: DEADLINE }); this.seats = seats;
     for (const h of this.hit) { h.plan = this.options.find(o => o.id === assign[h.id]) || null; h.status = h.plan ? 'planned' : 'family'; if (!h.plan) h.why = 'No seats in time'; }
@@ -102,4 +103,4 @@ class Replan {
   }
 }
 const clock = m => { const d = 26 + Math.floor(m / 1440), x = ((m % 1440) + 1440) % 1440, h = Math.floor(x / 60); return `${d} Dec, ${h % 12 || 12}:${String(Math.floor(x % 60)).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
-export { NOW, DEADLINE, VENUE, CITIES, VIA, OPTIONS, CAR_SEATS, flights, makeWedding, Replan, clock };
+export { NOW, DEADLINE, VENUE, CITIES, CAR_SEATS, trains, makeWedding, Replan, clock };

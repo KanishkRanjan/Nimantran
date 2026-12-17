@@ -1,0 +1,8 @@
+*
+!package.json
+!src/wedding.js
+!web/plan.js
+!aws/src/store.js
+!aws/voice/*.js
+!aws/voice/package.json
+!aws/voice/package-lock.json

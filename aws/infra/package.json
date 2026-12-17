@@ -1,0 +1,22 @@
+{
+  "name": "nimantran-infra",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "synth": "cdk synth --quiet",
+    "deploy": "node deploy.js",
+    "destroy": "cdk destroy Nimantran"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.279.0",
+    "constructs": "^10.8.1"
+  },
+  "devDependencies": {
+    "aws-cdk": "^2.1151.0",
+    "esbuild": "^0.28.2"
+  }
+}

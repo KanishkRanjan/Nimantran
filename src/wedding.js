@@ -21,7 +21,7 @@ export const tripKey = t => t && t.mode !== 'road' && t.number ? `${t.mode}|${t.
 function trip(t) {
   if (!t) return null;
   const mode = pick(t.mode, MODES, 'how they are travelling');
-  const out = { mode, number: text(t.number, 'the flight or train number', 24, mode === 'flight' || mode === 'train').toUpperCase().replace(/[\s-]+/g, ''), dep: time(t.dep, 'when they leave'), arr: time(t.arr, 'when they arrive'), drop: mode === 'road' ? 'Gate' : pick(t.drop, DROPS, 'where they arrive') };
+  const out = { mode, number: mode === 'road' ? '' : text(t.number, 'the flight or train number', 24, mode === 'flight' || mode === 'train').toUpperCase().replace(/[\s-]+/g, ''), dep: time(t.dep, 'when they leave'), arr: time(t.arr, 'when they arrive'), drop: mode === 'road' ? 'Gate' : pick(t.drop, DROPS, 'where they arrive') };
   if (mins(out.arr) <= mins(out.dep)) bad('The arrival has to be after the departure.');
   return out;
 }
@@ -58,8 +58,13 @@ export class Book {
     const g = { ...old, name: text(d.name, 'a name', 80), phone: phone(d.phone), size: whole(d.size, 'The number of people', 1, 30), city: text(d.city, 'the city', 60, false), elder: !!d.elder, rsvp: pick(d.rsvp || 'none', ['none', 'yes', 'no'], 'a reply') };
     this.setTrip(g, g.rsvp === 'yes' ? trip(d.trip) : null); return g;
   }
-  // A changed journey makes an old replacement plan meaningless.
-  setTrip(g, t) { if (JSON.stringify(g.trip || null) !== JSON.stringify(t)) { if (g.plan) delete g.plan; } g.trip = t; if (g.rsvp !== 'yes') delete g.plan; }
+  // A different journey makes an old replacement plan meaningless. A small correction to the same one, like its arrival time, doesn't.
+  // Anyone whose journey was already cancelled and replanned without them goes straight to the family, or nobody would notice.
+  setTrip(g, t) {
+    const key = tripKey(t), same = key ? key === tripKey(g.trip) : JSON.stringify(g.trip || null) === JSON.stringify(t);
+    if (!same || g.rsvp !== 'yes') delete g.plan; g.trip = t;
+    if (key && g.rsvp === 'yes' && !g.arrived && !g.plan) { const r = this.replans().filter(x => x.status === 'approved' && x.key === key).sort((a, b) => b.approved - a.approved)[0]; if (r) g.plan = { replan: r.id, option: null, state: 'help', why: 'noseats' }; }
+  }
 
   // If a household grows past what is left on its route, the family has to find it another one.
   refit(g) {
@@ -130,7 +135,7 @@ export class Book {
   byToken(token) { return typeof token === 'string' && token.length === 20 && this.guests().find(g => g.token === token) || (() => { throw new Problem(404, 'This link doesn’t work. Ask the family for a new one.'); })(); }
   guestView(token) {
     const g = this.byToken(token), { one, two, host, hostPhone, venue, city, start, lang } = this.meta;
-    let plan = null; if (g.plan) { const o = g.plan.option && this.store.get('r:' + g.plan.replan)?.options.find(x => x.id === g.plan.option); const r = this.store.get('r:' + g.plan.replan); plan = { state: g.plan.state, cancelled: r ? { mode: r.key.split('|')[0], number: r.key.split('|')[1] } : null, option: o ? { id: o.id, label: o.label, mode: o.mode, number: o.number, dep: o.dep, arr: o.arr, drop: o.drop, changes: o.changes } : null }; }
+    let plan = null; if (g.plan) { const o = g.plan.option && this.store.get('r:' + g.plan.replan)?.options.find(x => x.id === g.plan.option); const r = this.store.get('r:' + g.plan.replan); plan = { id: g.plan.replan, state: g.plan.state, cancelled: r ? { mode: r.key.split('|')[0], number: r.key.split('|')[1] } : null, option: o ? { id: o.id, label: o.label, mode: o.mode, number: o.number, dep: o.dep, arr: o.arr, drop: o.drop, changes: o.changes } : null }; }
     return { wedding: { one, two, host, hostPhone, venue, city, start, lang }, guest: { name: g.name, size: g.size, city: g.city, elder: g.elder, rsvp: g.rsvp, trip: g.trip, arrived: !!g.arrived }, plan };
   }
   guestAct(token, type, d) {
@@ -140,7 +145,11 @@ export class Book {
       g.rsvp = pick(d.rsvp, ['yes', 'no'], 'an answer');
       if (g.rsvp === 'yes') { g.size = whole(d.size, 'The number of people', 1, 30); g.elder = !!d.elder; g.city = text(d.city, 'your city', 60, false); }
       this.setTrip(g, g.rsvp === 'yes' ? trip(d.trip) : null); this.refit(g); g.replied = this.now(); this.save(g);
-    } else if (type === 'confirm') this.confirm(g, d.option, 'link');
+    } else if (type === 'confirm') {
+      // Routes are numbered afresh in every plan, so a page left open on an older plan must not confirm a newer one.
+      if (d.plan !== undefined && d.plan !== g.plan?.replan) throw new Problem(409, 'The plan has changed. Check the new one first.');
+      this.confirm(g, d.option, 'link');
+    }
     else if (type === 'help') { if (!g.plan) throw new Problem(409, 'There is no new plan to change.'); if (g.plan.state !== 'help') { g.plan = { replan: g.plan.replan, option: null, state: 'help', why: 'asked' }; this.save(g); } }
     else if (type === 'arrived') { if (g.rsvp !== 'yes') throw new Problem(409, 'Reply to the invitation first.'); g.arrived ||= this.now(); this.save(g); }
     else bad('Unknown action.');

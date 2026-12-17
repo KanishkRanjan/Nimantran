@@ -1,6 +1,8 @@
 # Nimantran
 
-A wedding guest book that knows how everyone is travelling. When a flight or train is cancelled, it finds who is stuck, plans another way there, and tracks who has confirmed.
+Fog cancelled the train. We get the whole group there.
+
+Nimantran is a guest book that knows how everyone is travelling. It warns the organiser when a train is on the winter fog cancellation list. When something is cancelled, it finds who is stuck, plans another way there, and tracks who has confirmed. The example is a winter wedding.
 
 ## How it works
 
@@ -12,6 +14,7 @@ A wedding guest book that knows how everyone is travelling. When a flight or tra
 ## Code
 
 - `web/plan.js`: the travel rules (who gets which seat, who shares a car)
+- `web/fog.js`: the fog cancellation list and check. See `docs/fog-data.md` for sources and limits.
 - `src/wedding.js`: the guest book and everything that can change it
 - `src/worker.js`: the API, running on Cloudflare Workers with one Durable Object per wedding
 - `web/`: the site. `engine.js` runs the made-up wedding on the front page.
@@ -25,10 +28,20 @@ The backend runs fully on your computer, storage included. You need Node 22 or n
     npm run dev      # http://localhost:4321
     npm run deploy   # Cloudflare
 
+## AWS version
+
+`aws/` holds the version that runs on AWS. `aws/README.md` has the costs and the commands.
+
+- `aws/src/store.js` and `api.js`: the same guest book on DynamoDB and Lambda
+- `aws/src/flow/`: Step Functions and SQS follow every household until it has an answer, with a voice note from Amazon Polly
+- `aws/voice/`: a live Hindi and English call, using Amazon Nova 2.5 Sonic
+- `aws/infra/`: creates everything with AWS CDK
+
+It's tested on a computer with stand-ins for AWS. It hasn't been deployed to a real account yet.
+
 ## Not built yet
 
-- AWS services. Winter Hacks requires them, so this version can't be submitted as it is.
-- Automatic phone calls. The front page shows them as a preview.
+- Calls to real phone numbers. Guests talk in the browser, and the calls on the front page are a preview.
 - Live ticket availability. The family enters seats by hand.
 
 Built with help from Claude Code. Fonts: Rozha One and Anek (SIL Open Font License).

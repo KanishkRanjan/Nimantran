@@ -1,0 +1,65 @@
+{
+  "Comment": "One run per approved plan. One child run per household, so one history never nears 25,000 events. Only ids travel through here.",
+  "StartAt": "Every household",
+  "States": {
+    "Every household": {
+      "Type": "Map",
+      "ItemsPath": "$.guestIds",
+      "ItemSelector": { "weddingId.$": "$.weddingId", "replanId.$": "$.replanId", "wait.$": "$.wait", "guestId.$": "$$.Map.Item.Value" },
+      "MaxConcurrency": 1000,
+      "ToleratedFailurePercentage": 100,
+      "Label": "Households",
+      "ItemProcessor": {
+        "ProcessorConfig": { "Mode": "DISTRIBUTED", "ExecutionType": "STANDARD" },
+        "StartAt": "Ask and wait",
+        "States": {
+          "Ask and wait": {
+            "Comment": "The token's hash names this try, so a repeat of the same try is dropped by the queue and a new try never is.",
+            "Type": "Task",
+            "Resource": "arn:aws:states:::sqs:sendMessage.waitForTaskToken",
+            "Parameters": {
+              "QueueUrl": "${QueueUrl}",
+              "MessageGroupId.$": "States.Format('{}-{}', $.weddingId, $.guestId)",
+              "MessageDeduplicationId.$": "States.Hash($$.Task.Token, 'SHA-256')",
+              "MessageBody": { "weddingId.$": "$.weddingId", "replanId.$": "$.replanId", "guestId.$": "$.guestId", "token.$": "$$.Task.Token" }
+            },
+            "TimeoutSecondsPath": "$.wait",
+            "ResultSelector": {},
+            "Retry": [
+              { "ErrorEquals": ["States.Timeout"], "MaxAttempts": 0 },
+              { "ErrorEquals": ["States.ALL"], "IntervalSeconds": 2, "BackoffRate": 2, "MaxAttempts": 5, "MaxDelaySeconds": 60, "JitterStrategy": "FULL" }
+            ],
+            "Catch": [
+              { "ErrorEquals": ["States.Timeout"], "ResultPath": null, "Next": "No answer" },
+              { "ErrorEquals": ["States.ALL"], "ResultPath": null, "Next": "Could not ask" }
+            ],
+            "End": true
+          },
+          "No answer": { "Comment": "The last step of the run closes all of these together.", "Type": "Pass", "Result": {}, "End": true },
+          "Could not ask": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Parameters": { "FunctionName": "${SettleFunctionArn}", "Payload": { "action": "failed", "weddingId.$": "$.weddingId", "replanId.$": "$.replanId", "guestId.$": "$.guestId" } },
+            "ResultSelector": {},
+            "TimeoutSeconds": 60,
+            "Retry": [{ "ErrorEquals": ["States.ALL"], "IntervalSeconds": 2, "BackoffRate": 2, "MaxAttempts": 6, "MaxDelaySeconds": 60, "JitterStrategy": "FULL" }],
+            "Catch": [{ "ErrorEquals": ["States.ALL"], "ResultPath": null, "Next": "No answer" }],
+            "End": true
+          }
+        }
+      },
+      "ResultPath": null,
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "ResultPath": null, "Next": "Nobody left waiting" }],
+      "Next": "Nobody left waiting"
+    },
+    "Nobody left waiting": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": { "FunctionName": "${SettleFunctionArn}", "Payload": { "action": "sweep", "weddingId.$": "$.weddingId", "replanId.$": "$.replanId" } },
+      "OutputPath": "$.Payload",
+      "TimeoutSeconds": 120,
+      "Retry": [{ "ErrorEquals": ["States.ALL"], "IntervalSeconds": 3, "BackoffRate": 2, "MaxAttempts": 20, "MaxDelaySeconds": 300, "JitterStrategy": "FULL" }],
+      "End": true
+    }
+  }
+}
