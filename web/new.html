@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start your guest book | Nimantran</title><meta name="theme-color" content="#7a0f1c"><meta name="robots" content="noindex">
+<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="red bar"><div class="wrap"><a class="logo" href="/"><img src="/icon.svg" alt="">Nimantran</a></div></header>
+<main class="wrap narrow">
+  <h1>Start your guest book</h1><p class="lead">This goes on every invitation. You can change it later.</p>
+  <form id="form" novalidate>
+    <div class="grid2"><label class="field"><span>First name on the card</span><input name="one" maxlength="40" autocomplete="off" required></label><label class="field"><span>Second name on the card</span><input name="two" maxlength="40" autocomplete="off" required></label></div>
+    <div class="grid2"><label class="field"><span>Venue</span><input name="venue" maxlength="120" required></label><label class="field"><span>City</span><input name="city" maxlength="60" required></label></div>
+    <label class="field"><span>Ceremony starts</span><input name="start" type="datetime-local" required><small>Indian time. Every travel plan has to arrive before this.</small></label>
+    <div class="grid2"><label class="field"><span>Invited by</span><input name="host" maxlength="60" placeholder="Sharma family" required></label><label class="field"><span>Phone for guests to ring (optional)</span><input name="hostPhone" type="tel" maxlength="20" autocomplete="tel"><small>Guests with an invitation can see this.</small></label></div>
+    <fieldset class="field"><legend>Invitation language</legend><div class="seg"><label lang="hi"><input type="radio" name="lang" value="hi" checked>हिन्दी</label><label><input type="radio" name="lang" value="en">English</label></div><small>Guests can switch on their own page.</small></fieldset>
+    <p class="error" id="error" role="alert"></p>
+    <div class="actions"><button class="btn solid" type="submit">Create the guest book</button><button class="text" type="button" id="sample">Open a sample wedding instead</button></div>
+  </form>
+</main>
+<script type="module" src="/new.js"></script></body></html>

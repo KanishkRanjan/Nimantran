@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nimantran: every guest gets to the wedding</title>
+<meta name="description" content="A wedding guest book that knows how everyone is travelling. When a flight or train is cancelled, it finds who is stuck and plans another way there.">
+<meta name="theme-color" content="#7a0f1c"><meta name="robots" content="noindex">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/rozha-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/landing.css">
+</head>
+<body>
+<a class="skip" href="#room">Skip to the demo</a>
+<header class="red top" id="top">
+  <div class="wrap nav"><a class="logo" href="#top"><img src="/icon.svg" alt="">Nimantran</a><nav aria-label="Main"><a href="#card">The invitation</a><a href="#rules">Who decides</a><a href="#book">The guest book</a></nav><a class="btn small gold" href="/new">Start your guest book</a></div>
+  <canvas id="toran" aria-hidden="true"></canvas>
+  <div class="hero">
+    <h1>The flight is cancelled.<br>The wedding isn’t.</h1>
+    <p>Nimantran is a wedding guest book that knows how everyone is travelling. When a flight or train is cancelled, it finds who is stuck and plans another way there.</p>
+    <div class="cta"><a class="btn gold" href="/new">Start your guest book</a><a class="btn edge" href="#room">Cancel a flight and see</a></div>
+  </div>
+</header>
+<main>
+  <section class="stage" id="room" aria-label="Demo: a cancelled flight"><div class="wrap">
+    <div class="window red">
+      <div class="map"><canvas id="map" role="img" aria-label="Map of 400 guests travelling to Udaipur. Each flower is one guest."></canvas><div class="clock"><b id="clock"></b><span>Each flower is one guest</span></div>
+        <ul class="key" aria-label="Map key"><li><img data-tone="orange" alt="">Plans unchanged</li><li><img data-tone="wilt" alt="">Flight cancelled</li><li><img data-tone="lit" alt="">New plan confirmed</li><li><img data-tone="ask" alt="">Family to call</li></ul></div>
+      <div class="panel" id="panel"></div>
+    </div>
+    <p class="note"><span>This demo uses a made-up wedding, and its automatic phone calls are a preview. In the real guest book you send each plan from your own WhatsApp.</span><button class="text" id="reset" type="button">Start again</button></p>
+  </div></section>
+
+  <section class="wrap part" id="card">
+    <div class="card-copy"><h2>An invitation that asks one useful question.</h2><p class="lead">How are you coming? Each household gets its own link on WhatsApp. There’s nothing to install and no password.</p>
+      <dl class="facts"><div><dt>In Hindi or English</dt><dd>It can also read itself aloud, for guests who would rather listen.</dd></div><div><dt>Train or flight, once</dt><dd>That one answer is how you know who is stuck later.</dd></div><div><dt>“We’ve reached”</dt><dd>One tap at the gate, and the family’s book shows they’re safe.</dd></div></dl></div>
+    <figure class="patra"><div class="patra-in" lang="hi"><img src="/icon.svg" alt="" width="44"><p>सपरिवार सादर आमंत्रित</p><h3 class="names">मीरा <span>एवं</span> आरव</h3><p>27 दिसंबर 2026, शाम 5 बजे<br>उदयपुर</p><div class="sample-ans"><b>आप कैसे आ रहे हैं?</b><span>फ़्लाइट 214, दिल्ली से</span></div><div class="sample-btn">हम चार लोग आ रहे हैं</div></div><figcaption>An example invitation</figcaption></figure>
+  </section>
+
+  <section class="wrap part" id="rules">
+    <h2>Rules make the plan. The family approves it.</h2>
+    <ol class="steps">
+      <li><h3>You say what’s cancelled</h3><p>Pick the flight or train. The book already knows who is on it.</p></li>
+      <li><h3>You add the other ways there</h3><p>The next train, a shared car, a later flight, and how many seats you can get on each.</p></li>
+      <li><h3>Everyone gets a seat that suits them</h3><p>It must arrive before the ceremony and fit the whole household. Older guests choose first and never get a long road trip.</p></li>
+      <li><h3>You approve</h3><p>You see the full plan first, including anyone it can’t help. Nothing is final until you say so.</p></li>
+      <li><h3>You hear back from each guest</h3><p>They confirm on their link or ask for help. The book shows who hasn’t answered, so you know who to ring.</p></li>
+    </ol>
+  </section>
+</main>
+<section class="green book" id="book"><div class="wrap">
+  <div class="book-head"><h2>Every name in one red book.</h2><p class="lead">Like the bahi-khata on every family’s shelf, except this one knows who is on the 2 pm flight.</p></div>
+  <div class="khata" role="img" aria-label="Example page of the guest book"><table><thead><tr><th>Household</th><th>People</th><th>Coming by</th><th>Status</th></tr></thead><tbody><tr><td>Nani ji</td><td>2</td><td>Train 12963</td><td>New plan confirmed</td></tr><tr><td>Gupta family</td><td>5</td><td>Shared car</td><td>New plan sent</td></tr><tr><td>Imran and Neha</td><td>2</td><td>Flight 214</td><td class="alert">Cancelled</td></tr><tr><td>Bose family</td><td>4</td><td>By road</td><td>Reached</td></tr></tbody></table></div>
+  <ul class="promises"><li><b>Private by link</b>Only people with your family’s link can open the book.</li><li><b>Deleted after the wedding</b>Everything is erased 90 days later, or sooner if you ask.</li><li><b>No ads, no trackers</b>Guests’ numbers stay in your book.</li></ul>
+  <a class="btn gold" href="/new">Start your guest book</a>
+</div></section>
+<footer class="green"><div class="wrap foot"><span class="logo">Nimantran</span><p>An early version. Check every ticket yourself.</p><a href="/privacy">Privacy</a></div></footer>
+<script type="module" src="/landing.js"></script>
+</body></html>
