@@ -27,7 +27,7 @@ Everything runs on AWS in `us-east-1`, created by one CDK stack named `Nimantran
 
 ## Environment names
 
-Existing: `TABLE`, `AUDIO_BUCKET`, `QUEUE_URL`, `STATE_MACHINE_ARN`, `VOICE_SECRET_ARN`, `LIVE`, `LIVE_ENDPOINT`, `DDB_ENDPOINT` (local only), `WAIT_SECONDS`.
+Existing: `TABLE`, `AUDIO_BUCKET`, `QUEUE_URL`, `STATE_MACHINE_ARN`, `VOICE_SECRET_ARN`, `LIVE`, `LIVE_ENDPOINT`, `DDB_ENDPOINT` (local only), `WAIT_SECONDS`, `NEWS_MODEL_ID`.
 
 New names are `UPPER_SNAKE`, start with the lane when they belong to one lane (`RISK_ALERTS_URL`, `MAPS_TRACKER_NAME`), and are added to this list in the same PR.
 

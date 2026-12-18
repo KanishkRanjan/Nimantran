@@ -44,7 +44,7 @@ Write these down in the lane's `README.md` (`aws/src/<lane>/README.md`) as soon 
 ### risk
 
 - `score(leg, { now })` returns `{ score: 0..100, band: 'low'|'medium'|'high', reasons: [string], sources: [{ name, url, checked }] }`. Every number in `reasons` has a source or is computed in the same module.
-- News watch emits `news.match { eventId, guestIds, story: { headline, url, outlet, status: 'reported'|'confirmed' } }`. It stores only headline, link and our own one-line summary.
+- News watch emits `news.match { eventId, guestIds, story: { id, headline, url, outlet, summary, status: 'reported'|'confirmed', replay: null|{ of } } }` (source `nimantran.news`). It stores only headline, link and our own one-line summary. Detail in `aws/src/news/README.md`.
 
 ### maps
 
