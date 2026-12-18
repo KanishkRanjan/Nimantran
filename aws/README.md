@@ -71,6 +71,18 @@ To watch recovery: approve a plan, press the crash switch on the family page, an
 
 Turning it on can take 15 minutes or more, mostly CloudFront setting up its private connection. Turn it off when the demo ends. A deploy ends live calls after 20 seconds.
 
+## WhatsApp helpline
+
+Guests can ask the helpline on WhatsApp too (R16). It needs a WhatsApp Business Account linked to AWS End User Messaging Social. That link is the one step done in the console, because Meta's sign-up runs there and CloudFormation can't do it:
+
+1. In the AWS console, open AWS End User Messaging Social in `us-east-1`, choose **Add WhatsApp phone number**, and finish Meta's sign-up with the helpline's phone number. Skip the event destination step: the stack sets it.
+2. Copy the WABA id (`waba-…`), the phone number id (`phone-number-id-…`) and the number itself, digits only with the country code.
+3. Add them to every deploy, like this:
+
+       npm run deploy -- -c whatsappWaba=waba-… -c whatsappPhone=phone-number-id-… -c whatsappNumber=91…
+
+A deploy without them removes the WhatsApp topic and the guest page's WhatsApp button. Nothing bills while idle. Meta charges per conversation after its free ones; see the End User Messaging pricing page.
+
 ## Remove everything
 
     cd aws/infra && npm run destroy
