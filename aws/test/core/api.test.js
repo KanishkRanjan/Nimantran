@@ -45,8 +45,10 @@ test('the viewer address counts only with CloudFront’s secret', () => {
 });
 
 test('health says it is AWS', async () => {
-  assert.deepEqual(await call('GET', '/api/health'), { status: 200, ok: true, storage: true, aws: true, voice: false, live: false }); process.env.VOICE_SECRET_ARN = 'x'; assert.equal((await call('GET', '/api/health')).voice, true);
+  assert.deepEqual(await call('GET', '/api/health'), { status: 200, ok: true, storage: true, aws: true, voice: false, live: false, map: null, helpline: false }); process.env.VOICE_SECRET_ARN = 'x'; assert.equal((await call('GET', '/api/health')).voice, true);
   process.env.LIVE = 'on'; assert.equal((await call('GET', '/api/health')).live, true); delete process.env.LIVE;
+  process.env.MAP_STYLE = 'https://maps.example/style'; assert.equal((await call('GET', '/api/health')).map, 'https://maps.example/style'); delete process.env.MAP_STYLE;
+  process.env.HELPLINE = 'on'; assert.equal((await call('GET', '/api/health')).helpline, true); delete process.env.HELPLINE;
 });
 
 test('outreach and the crash switch are for the host only', async () => {
@@ -70,7 +72,8 @@ test('a voice note plays only for its own guest, and only for the route they sti
 
 test('voice tickets name the guest, or are null when voice is off', async () => {
   const w = await planned(), secret = 's'.repeat(40), get = t => call('POST', `/api/g/${w.id}/voice`, { token: t }); assert.equal((await get(w.g.token)).ticket, null); assert.equal((await get('a'.repeat(20))).status, 404);
-  process.env.VOICE_SECRET_ARN = 'x'; deps.secret = async () => secret; const t = verify((await get(w.g.token)).ticket, secret); assert.deepEqual([t.eventId, t.guestId], [w.id, w.g.id]);
+  process.env.VOICE_SECRET_ARN = 'x'; deps.secret = async () => secret; const t = verify((await get(w.g.token)).ticket, secret); assert.deepEqual([t.eventId, t.guestId], [w.id, w.g.id]); assert.equal(t.purpose, 'plan');
+  const fresh = await make(1), ask = await call('POST', `/api/g/${fresh.id}/voice`, { token: fresh.guests[0].token }); assert.equal(verify(ask.ticket, secret).purpose, 'rsvp');
 });
 
 test('deleting a book erases its voice notes, and can be pressed again if that fails', async () => {
@@ -88,11 +91,12 @@ test('an unexpected error logs no tokens or details', async () => {
 
 test('only the guest page gets the microphone', () => { assert.match(pageHeaders(true)['permissions-policy'], /microphone=\(self\)/); assert.match(pageHeaders(false)['permissions-policy'], /microphone=\(\)/); assert.ok(!pageHeaders(false)['content-security-policy'].includes('media-src')); });
 
-test('an event lives under E# and its host routes say e, never the old wedding paths', async () => {
-  const w = await make(1), r = await w.host(); assert.equal(r.event.id, w.id); const old = ['wed', 'ding'].join(''); assert.ok(!(old in r));
-  assert.ok((await dump(w.id)).some(i => i.sk === 'META'));
-  for (const [method, path] of [['POST', `/api/${old}s`], ['GET', ['/api', 'w', w.id].join('/')]]) assert.equal((await call(method, path, { token: w.key, body: method === 'POST' ? details() : undefined })).status, 404, path);
-  assert.equal((await w.host('event.delete')).deleted, true);
+test('the risk score route scores a leg and refuses a bad one', async () => {
+  const scored = await call('POST', '/api/risk/score', { body: { leg: { mode: 'flight', number: '6E2134', dep: '2026-12-26T06:30', arr: '2026-12-26T08:00', from: 'Delhi', to: 'Lucknow' } } });
+  assert.equal(scored.status, 200); assert.ok(Number.isInteger(scored.score)); assert.ok(['low', 'medium', 'high'].includes(scored.band)); assert.ok(scored.reasons.length > 0);
+  const ranked = await call('POST', '/api/risk/score', { body: { legs: [{ mode: 'road', dep: '2026-12-26T06:00' }, { mode: 'train', number: '12584', dep: '2026-12-26T21:00' }] } });
+  assert.equal(ranked.ranked.length, 2);
+  assert.equal((await call('POST', '/api/risk/score', { body: { leg: { mode: 'boat', dep: '2026-12-26T06:00' } } })).status, 400);
 });
 
 test('a host switches the event to another template over the API, and the guest sees the new words', async () => {

@@ -12,14 +12,16 @@ import { SecretsManagerClient, GetSecretValueCommand } from '@aws-sdk/client-sec
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Problem, hash } from '../../src/event.js';
 import { read, change, createBook, removeBook, ddb, TABLE } from './store.js';
+import { routes as mapsRoutes } from './maps/routes.js';
+import { routes as riskRoutes } from './risk/routes.js';
 
-const MAX_BODY = 400_000, AUDIO_SECONDS = 300;
+const MAX_BODY = 400_000, AUDIO_SECONDS = 300, RISK_PER_MINUTE = 30;
 const HEADERS = {
   'content-type': 'application/json', 'cache-control': 'no-store',
   'content-security-policy': "default-src 'none'; frame-ancestors 'none'", 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff',
   'x-robots-tag': 'noindex', 'strict-transport-security': 'max-age=31536000', 'permissions-policy': 'camera=(), microphone=(), geolocation=()'
 };
-const json = (body, statusCode = 200) => ({ statusCode, headers: HEADERS, body: JSON.stringify(body) });
+export const json = (body, statusCode = 200) => ({ statusCode, headers: HEADERS, body: JSON.stringify(body) });
 const NO_BOOK = 'This book doesn’t open with that link. Check you copied all of it.', NO_GUEST = 'This link doesn’t work. Ask the family for a new one.';
 
 let s3, secrets; const known = {};
@@ -38,13 +40,13 @@ export function caller(event) {
   const secret = process.env.ORIGIN_SECRET, h = event.headers || {};
   return net((secret && h['x-origin-secret'] === secret && h['x-viewer-ip']) || event.requestContext?.http?.sourceIp || 'local');
 }
-async function allowed(who, name, limit) {
+export async function allowed(who, name, limit) {
   const minute = Math.floor(Date.now() / 60000), pk = 'L#' + createHash('sha256').update(who).digest('hex').slice(0, 32);
   const r = await ddb.send(new UpdateCommand({ TableName: TABLE, Key: { pk, sk: `L#${name}#${minute}` }, UpdateExpression: 'ADD n :one SET #t = :t', ExpressionAttributeNames: { '#t': 'ttl' }, ExpressionAttributeValues: { ':one': 1, ':t': (minute + 5) * 60 }, ReturnValues: 'UPDATED_NEW' }));
   return r.Attributes.n <= limit;
 }
 
-function body(event) {
+export function body(event) {
   if (!(event.headers?.['content-type'] || '').startsWith('application/json')) throw new Problem(415, 'Send JSON.');
   const raw = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString() : event.body || ''; if (raw.length > MAX_BODY) throw new Problem(413, 'That’s too much at once. Split the list in two.');
   try { const v = JSON.parse(raw); if (v && typeof v === 'object') return v; } catch {} throw new Problem(400, 'That didn’t arrive properly. Try again.');
@@ -55,7 +57,7 @@ async function health() {
   const Key = { pk: 'L#health', sk: 'L#' + randomUUID() }, t = Date.now();
   await ddb.send(new PutCommand({ TableName: TABLE, Item: { ...Key, t, ttl: Math.floor(t / 1000) + 300 } }));
   const ok = (await ddb.send(new GetCommand({ TableName: TABLE, Key, ConsistentRead: true }))).Item?.t === t; await ddb.send(new DeleteCommand({ TableName: TABLE, Key }));
-  return json({ ok, storage: ok, aws: true, voice: !!process.env.VOICE_SECRET_ARN, live: process.env.LIVE === 'on' }, ok ? 200 : 503);
+  return json({ ok, storage: ok, aws: true, voice: !!process.env.VOICE_SECRET_ARN, live: process.env.LIVE === 'on', map: process.env.MAP_STYLE || null, helpline: process.env.HELPLINE === 'on' }, ok ? 200 : 503);
 }
 
 async function eraseAudio(id) {
@@ -88,7 +90,7 @@ async function audio(id, token) {
 }
 async function voice(id, token) {
   const g = await read(id, b => b.byToken(token), { missing: NO_GUEST }); if (!process.env.VOICE_SECRET_ARN) return { ticket: null };
-  return { ticket: await (await deps.ticket()).sign({ eventId: id, guestId: g.id }, await deps.secret(process.env.VOICE_SECRET_ARN)) };
+  return { ticket: await (await deps.ticket()).sign({ eventId: id, guestId: g.id, purpose: g.plan ? 'plan' : 'rsvp' }, await deps.secret(process.env.VOICE_SECRET_ARN)) };
 }
 
 async function api(event) {
@@ -100,6 +102,11 @@ async function api(event) {
     return json(await createBook(body(event)));
   }
   if (path === '/api/health' && !post) return health();
+  if (path === '/api/risk/score' && post) {
+    if (!await allowed(who, 'risk', RISK_PER_MINUTE)) throw new Problem(429, 'Too many requests. Wait a minute and try again.');
+    return json(await riskRoutes['POST /api/risk/score'](body(event)));
+  }
+  for (const r of mapsRoutes) { const p = r.method === method && path.match(r.path); if (p && r.limit && !await allowed(who, ...r.limit)) throw new Problem(429, 'Too many requests. Wait a minute and try again.'); if (p) return json(await r.run({ params: p.slice(1), token: (event.headers?.authorization || '').replace(/^Bearer /, ''), body: post ? body(event) : {} })); }
   const m = path.match(/^\/api\/(e|g)\/([a-z2-9]{12})(?:\/(audio|voice|outreach\/([a-z2-9]{8})(\/crash)?))?$/), extra = m?.[3]?.split('/')[0];
   if (!m || (extra && ((extra === 'outreach') !== (m[1] === 'e') || post !== (extra === 'voice' || !!m[5])))) throw new Problem(404, 'Not found.');
   const id = m[2], token = (event.headers?.authorization || '').replace(/^Bearer /, ''); if (!/^[a-z2-9]{20,32}$/.test(token)) throw new Problem(404, 'This link is incomplete. Copy all of it and try again.');

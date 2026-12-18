@@ -37,7 +37,8 @@ Lambda handler (payload 2.0). `test/smoke.js` checks every route on a running si
 Extra guest routes (Bearer guest token):
 - `GET /api/g/:id/audio` -> `{ url|null }`, short-lived presigned URL to their voice note
 - `POST /api/g/:id/voice` -> `{ ticket }|{ ticket: null }`, see Voice. Null when env `VOICE_SECRET_ARN` is unset.
-`GET /api/health` also returns `{ aws: true, voice: boolean, live: boolean }`. The frontend uses `voice` to show live calls only when they are on, and `live` to open the live channel.
+Lane routes mounted from a route table: places and directions in `aws/src/maps/routes.js`, listed in `aws/src/maps/README.md`.
+`GET /api/health` also returns `{ aws: true, voice: boolean, live: boolean, map: string|null, helpline: boolean }`. The frontend uses `voice` to show live calls only when they are on, `live` to open the live channel, `map` (an Amazon Location style URL with a browser key) to draw the control room map, and `helpline` to show the guest helpline and the hosts' Helpline dialog. The helpline's routes are in [src/helpline/README.md](src/helpline/README.md). `POST /api/risk/score` takes `{ leg }` or `{ legs }` and returns Safar Kundli's score or `{ ranked }`, at most 30 requests a minute per caller; its contract is in [src/risk/README.md](src/risk/README.md).
 
 ## Outreach flow (`aws/src/flow/`, agent FLOW)
 Outreach states: `queued`, `preparing`, `ready` (voice note made, waiting for the guest), `confirmed`, `help`, `noreply` (timed out: the family should ring them), `failed` (gave up after retries: the family should ring them). Final: confirmed, help, noreply, failed.
@@ -60,10 +61,10 @@ WebSocket at `/live` (API Gateway, through CloudFront). Pages open it with subpr
 ## Infra (`aws/infra/`, agent INFRA)
 AWS CDK in JavaScript, own `package.json`. One stack `Nimantran`. Outputs: `SiteUrl`, `TableName`, `StateMachineArn`. Least-privilege IAM, encryption, log retention 14 days, alarms on the dead-letter queue, a budget-conscious default, removal policy DESTROY (hackathon data). Lambdas bundled with esbuild.
 Lambda entry points: `aws/src/api.js`, `aws/src/flow/start.js`, `outreach.js`, `settle.js`, `aws/src/live/connect.js`, `fanout.js`, each exporting `handler`.
-Env names: `TABLE`, `AUDIO_BUCKET`, `QUEUE_URL`, `STATE_MACHINE_ARN`, `VOICE_SECRET_ARN`, `LIVE` (`on` when the live channel exists), `LIVE_ENDPOINT`, `DDB_ENDPOINT` (local only).
+Env names: `TABLE`, `AUDIO_BUCKET`, `QUEUE_URL`, `STATE_MACHINE_ARN`, `VOICE_SECRET_ARN`, `LIVE` (`on` when the live channel exists), `LIVE_ENDPOINT`, `MAP_STYLE`, `DDB_ENDPOINT` (local only).
 
-## Frontend (`web/`, agent UI)
-Same Indian theme. No AWS features shown unless `/api/health` says so.
+## Frontend (`web/` and `app/`, agent UI)
+Same Indian theme. No AWS features shown unless `/api/health` says so. `app/` is React, built by `npm run deploy` and served at `/room/`; the control room opens at `/room/#<eventId>.<host key>` from the host page.
 
 ## Dependencies
 `aws/package.json` (CORE owns) holds Lambda dependencies. `aws/infra/package.json` INFRA. `aws/voice/package.json` VOICE.

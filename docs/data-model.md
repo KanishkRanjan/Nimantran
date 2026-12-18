@@ -14,8 +14,13 @@ Exact detail in [aws/DESIGN.md](../aws/DESIGN.md).
 | `E#<eventId>` | `OUT#<replanId>` | outbox, written with the approval | core |
 | `E#<eventId>` | `O#<replanId>#<guestId>` | outreach state per household | flow |
 | `E#<eventId>` | `CRASH#<replanId>` | demo crash switch | flow |
+| `E#<eventId>` | `PLACE#<placeId>` | a gate, lot or landmark marked by the hosts; `ttl` copied from `META` ([aws/src/maps/README.md](../aws/src/maps/README.md)) | maps |
+| `E#<eventId>` | `RAD#<guestId>#<mode>\|<number>\|<date>#<kind>` | booking radar reminder state: `scheduled` or `sent` ([aws/src/radar/README.md](../aws/src/radar/README.md)) | flow |
+| `E#<eventId>` | `NEWS#<storyId>` | matched story: headline, link, our summary, status, guest ids | risk |
+| `NEWS` | `URL#<hash>` | one article's sorted form, so the model sees it once; 7 days | risk |
 | `L#<ip-hash>` | ... | rate limits | core |
 | `LIVE#<eventId>` | `<connectionId>` | an open live connection: `role`, and for a guest `guestId` and `shard`. Expires after two hours ([aws/src/live/README.md](../aws/src/live/README.md)) | ui |
+| `U#<travellerId>` | `DOC#<docId>` | a forwarded invite card: `{ kind: 'invite', key, invite, at }`, every field `{ value, confidence, low }` ([aws/src/intake/README.md](../aws/src/intake/README.md)). `ttl` 7 days after its last session, or 90 days after upload | intake |
 
 Every item expires 90 days after the last session starts.
 
@@ -26,6 +31,12 @@ Keys other lanes plan to add, each in the PR that writes them:
 | `E#<eventId>` | `PLACE#<placeId>` | gates, lots, landmarks marked by hosts | maps |
 | `E#<eventId>` | `NEWS#<storyId>` | matched story: headline, link, our summary, status | risk |
 | `E#<eventId>` | `KB#<factId>` | helpline facts: schedule, parking, menu, rooms | voice |
+| `E#<eventId>` | `ASK#<ms>-<rand>` | a helpline question handed to the hosts: guest id, reason, the question | voice |
+| `HELPLINE` | `SYNC` | a Knowledge Base sync is owed | voice |
+| `E#<eventId>` | `WACODE#<guestId>` | the guest's WhatsApp helpline code | voice |
+| `WACODE#<code>` | `CODE` | which event and guest a WhatsApp code belongs to | voice |
+| `WA#<sha256 of number>` | `LINK` | which guest a WhatsApp sender is; the number itself is never stored | voice |
+| `WAMSG#<hash>` | `SEEN` | a WhatsApp message already answered, kept 2 days | voice |
 | `U#<travellerId>` | `TRIP#<tripId>` | a traveller's trip, event or personal | intake |
 | `U#<travellerId>` | `RAD#<tripId>#<kind>` | booking radar reminder state | flow |
 | `U#<travellerId>` | `DOC#<docId>` | a forwarded invite or ticket, fields with confidence | intake |
@@ -59,7 +70,7 @@ Keys other lanes plan to add, each in the PR that writes them:
 ```
 
 - `sessions`: 1 to 12, kept in time order. `name` and `place` may be empty: the page then shows the type's name, and the event's venue. Ids are kept when a host edits a session.
-- `hosts`: 1 to 6. Guests see the hosts' names, and the first host with a phone gets the Ring button.
+- `hosts`: 1 to 6. A guest's view carries only the first host and the first host with a phone, so the page can name one and show the Ring button for the other; the helpline's "ring the family" number is that same phone.
 - `start` is computed: the first session. Every re-plan has to arrive before it.
 - No session can be moved into the past, because the erase date runs from the last session. A session that is already over can stay.
 - Sessions and hosts live inside META rather than as their own items: they are small, always read with the event, and keep any change inside one transaction.
@@ -71,6 +82,17 @@ Keys other lanes plan to add, each in the PR that writes them:
 Templates are files in `aws/src/templates/<name>.js`, not table items, so switching an event's template is one `event.save` with a new `template` and needs no data change. Today: `wedding` and `fest` (college fest). Contract in [aws/src/templates/README.md](../aws/src/templates/README.md).
 
 The host view carries `template: { hi, en }`, each `render(event, lang)`: `{ name, label, words, sessions, roles, schedule, facts, choices }`. The guest view carries the same without `facts` and `choices`. Pages, the voice note and the voice call take their event wording from there.
+
+## S3 objects
+
+| Bucket (env) | Key | Holds | Owner |
+| --- | --- | --- | --- |
+| `RISK_BUCKET` | `history/climate.json` | weather history per place and month, counted from Open-Meteo | risk |
+| `RISK_BUCKET` | `history/airlines.json` | DGCA cancellation rate per airline and month | risk |
+| `RISK_BUCKET` | `alerts/latest.json` | live alerts from SACHET and GDACS, pulled every 30 minutes | risk |
+| `RISK_BUCKET` | `notices/latest.json` | railway cancellation and diversion notices beyond the fog list | risk |
+
+No guest data is stored in `RISK_BUCKET`.
 
 ## Rules
 

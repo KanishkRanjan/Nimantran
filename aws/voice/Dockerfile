@@ -7,7 +7,7 @@ COPY aws/voice/package.json aws/voice/package-lock.json aws/
 RUN cd aws && npm ci --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
 COPY package.json ./
 COPY src/event.js src/
-COPY web/plan.js web/
+COPY web/plan.js web/fog.js web/
 COPY aws/src/store.js aws/src/
 COPY aws/src/templates/*.js aws/src/templates/
 COPY aws/voice/*.js aws/voice/

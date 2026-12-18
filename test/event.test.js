@@ -91,3 +91,10 @@ test('sessions and hosts are checked and capped', () => {
   assert.deepEqual(b.meta.hosts.map(h => [h.name, h.phone, h.role]), [['Asha', '919876543210', 'coordinator'], ['Ravi', '', 'lead']]);
   assert.deepEqual([SESSION_TYPES.length, ROLES.length], [5, 3]);
 });
+
+test('a guest sees the first host and the first host with a phone, not every host', () => {
+  const b = setup({ name: 'A' }); b.act('event.save', { ...details, hosts: [{ name: 'Ravi' }, { name: 'Asha', phone: '15550001111', role: 'coordinator' }, { name: 'Dev', phone: '15550002222', role: 'helper' }] });
+  assert.deepEqual(b.guestView(by(b, 'A').token).event.hosts, [{ name: 'Ravi', phone: '', role: 'lead' }, { name: 'Asha', phone: '15550001111', role: 'coordinator' }]);
+  b.act('event.save', { ...details, hosts: [{ name: 'Asha', phone: '15550001111' }, { name: 'Dev', phone: '15550002222' }] });
+  assert.deepEqual(b.guestView(by(b, 'A').token).event.hosts.map(h => h.name), ['Asha']);
+});

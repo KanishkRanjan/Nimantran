@@ -148,7 +148,8 @@ export class Book {
     const g = this.byToken(token), { title, hosts, venue, city, start, lang, sessions, template } = this.meta;
     let plan = null; if (g.plan) { const o = g.plan.option && this.store.get('r:' + g.plan.replan)?.options.find(x => x.id === g.plan.option); const r = this.store.get('r:' + g.plan.replan); plan = { id: g.plan.replan, state: g.plan.state, cancelled: r ? { mode: r.key.split('|')[0], number: r.key.split('|')[1] } : null, option: o ? { id: o.id, label: o.label, mode: o.mode, number: o.number, dep: o.dep, arr: o.arr, drop: o.drop, changes: o.changes } : null }; }
     const { hi, en } = this.wording(), guestWording = ({ facts, choices, ...shown }) => shown;
-    return { event: { title, hosts, venue, city, start, lang, sessions, template }, template: { hi: guestWording(hi), en: guestWording(en) }, guest: { name: g.name, size: g.size, city: g.city, elder: g.elder, rsvp: g.rsvp, trip: g.trip, arrived: !!g.arrived }, plan };
+    const shown = [...new Set([hosts[0], hosts.find(h => h.phone)].filter(Boolean))].map(({ name, phone, role }) => ({ name, phone, role }));
+    return { event: { title, hosts: shown, venue, city, start, lang, sessions, template }, template: { hi: guestWording(hi), en: guestWording(en) }, guest: { name: g.name, size: g.size, city: g.city, elder: g.elder, rsvp: g.rsvp, trip: g.trip, arrived: !!g.arrived }, plan };
   }
   guestAct(token, type, d) {
     d = d && typeof d === 'object' ? d : {};
