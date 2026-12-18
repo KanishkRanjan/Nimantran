@@ -20,6 +20,7 @@ import { SnsAction } from 'aws-cdk-lib/aws-cloudwatch-actions';
 import { EmailSubscription } from 'aws-cdk-lib/aws-sns-subscriptions';
 import { ROOT, edge, pagesCode, siteHeaders } from './pages.js';
 import { addVoice } from './voice.js';
+import { addRadar } from './radar.js';
 import { addUi } from './ui.js';
 import { addHelpline } from './helpline.js';
 import { addWhatsApp } from './whatsapp.js';
@@ -141,6 +142,7 @@ export class Nimantran extends Stack {
     this.alarm('ApiErrorAlarm', api.metricErrors({ period: Duration.minutes(5) }), 'The API crashed or timed out.', 3);
 
     if (voice) addVoice(this, { live, can });
+    addRadar(this, { fn, can });
     addUi(this, { fn, can, live });
     const helpline = addHelpline(this, { fn, can });
     if (whatsapp) addWhatsApp(this, { fn, can, helpline, ...whatsapp });
