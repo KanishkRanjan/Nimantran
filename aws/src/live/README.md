@@ -38,9 +38,9 @@ Messages to one connection are de-duplicated per batch, so a 32-shard approval s
 
 ## For other lanes
 
-To show something in the hosts' control room, put an event on the default bus with source `nimantran.<lane>`, a `detail-type` from [docs/lanes.md](../../../docs/lanes.md), and `eventId` in the detail. No code here has to change. Keep guest names, phones and places out of the detail: guest ids only. The control room looks names up from the book it already holds.
+To show something in the hosts' control room, put an event on the default bus with source `nimantran.<lane>`, a `detail-type` from [docs/lanes.md](../../../docs/lanes.md), and `eventId` in the detail. No code here has to change. Keep guest names and phone numbers out of the detail: guest ids only. The control room looks names up from the book it already holds. A position (`guest.location`) may carry `lat` and `lng`, because only the event's hosts receive it; sharing it at all needs the guest's consent, on travel days only (PRD, R10).
 
-`web/live.js` turns `news.match`, `guest.arrived`, `radar.planb` and `radar.waitlist.stuck` into one line each for the host page, with simulated feeds labelled. Other kinds still refresh the page.
+`web/live.js` turns `news.match`, `guest.arrived`, `radar.planb` and `radar.waitlist.stuck` into one line each for the host page, with simulated feeds labelled. Other kinds still refresh the page. The control room (`app/`) also shows `news.match` in its news panel and puts `guest.location` and `driver.location` on its map.
 
 ## Limits
 

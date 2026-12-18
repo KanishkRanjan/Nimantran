@@ -49,7 +49,7 @@ Data         DynamoDB (events, guests, trips) · S3 (history tables, invites, ti
 | R8 | Directions | `aws/src/maps/directions.js` | host-marked gates and landmarks |
 | R9 | Re-plan workflow | `aws/src/flow/` | today's replan, approval and outreach |
 | R10 | Arrival alerts | `aws/src/maps/arrival.js` | today's `arrived` action |
-| R11 | Control room | `web/host.*`, `aws/src/live/` | today's host page, plus the live channel (API Gateway WebSocket at `/live`) |
+| R11 | Control room | `app/` (React, at `/room/`), `aws/src/live/` | today's host page, plus the live channel (API Gateway WebSocket at `/live`) |
 | R12 | Forward the ticket | `aws/src/intake/ticket.js` | `trainNumber()` in `web/fog.js`, `setTrip` in `Book` |
 | R13 | Shared pickups | `aws/src/maps/pickups.js` | `packCars()` in `web/plan.js` |
 | R14 | Works anywhere | `aws/src/risk/`, time zones in core | IST is hard-coded today in `mins()` |
