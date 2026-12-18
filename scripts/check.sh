@@ -23,7 +23,7 @@ check_comments() {
   step "no new comments"
   local hits
   hits=$(
-    added_lines '*.js' '*.mjs' '*.cjs' | grep -E '^\+\s*(//|/\*)|[;,{}()]\s*//\s'
+    added_lines '*.js' '*.jsx' '*.mjs' '*.cjs' | grep -E '^\+\s*(//|/\*)|[;,{}()]\s*//\s'
     added_lines '*.css' | grep -E '/\*'
     added_lines '*.html' | grep -E '<!--'
     added_lines '*.sh' | grep -E '^\+\s*#([^!]|$)'
@@ -53,18 +53,18 @@ start_db() {
 install_all() {
   step "dependencies"
   local dir ok=1
-  for dir in . aws aws/infra aws/voice; do
+  for dir in . app aws aws/infra aws/voice; do
     if [ ! -d "$dir/node_modules" ]; then (cd "$dir" && npm ci --silent) || { failed+=("npm ci in $dir"); ok=""; }; fi
   done
   [ -n "$ok" ] && echo "ok"
 }
 
 suite() {
-  local name=$1 dir=$2
+  local name=$1 dir=$2 script=${3:-test}
   step "$name ($dir)"
   local log
   log=$(mktemp)
-  if (cd "$dir" && npm test >"$log" 2>&1); then
+  if (cd "$dir" && npm run "$script" >"$log" 2>&1); then
     tail -n 9 "$log"
   else
     cat "$log"
@@ -76,6 +76,8 @@ suite() {
 check_comments
 install_all
 suite root .
+suite app app
+suite "app build" app build
 suite infra aws/infra
 suite voice aws/voice
 step "DynamoDB Local"

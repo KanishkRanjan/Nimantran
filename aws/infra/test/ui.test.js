@@ -55,3 +55,15 @@ test('the site serves the socket at /live, uncached, with the viewer headers the
   assert.equal(b.ViewerProtocolPolicy, 'https-only');
   assert.equal(fnNamed('ApiFn')[1].Properties.Environment.Variables.LIVE, 'on');
 });
+
+test('the map key only loads Amazon Location tiles, only from this site, and only its own value is read back', () => {
+  const [, key] = all('AWS::Location::APIKey')[0];
+  const r = key.Properties.Restrictions;
+  assert.deepEqual(r.AllowActions, ['geo-maps:GetTile', 'geo-maps:GetStaticMap']);
+  assert.match(JSON.stringify(r.AllowResources), /geo-maps:us-east-1::provider\/default/);
+  assert.match(JSON.stringify(r.AllowReferers), /DomainName.*\/\*/);
+  const read = all('AWS::IAM::Policy').flatMap(([, p]) => p.Properties.PolicyDocument.Statement).filter(s => actions(s).includes('geo:DescribeKey'));
+  assert.equal(read.length, 1);
+  assert.match(JSON.stringify(read[0].Resource), /MapKey.*KeyArn/);
+  assert.match(JSON.stringify(fnNamed('ApiFn')[1].Properties.Environment.Variables.MAP_STYLE), /maps\.geo\.us-east-1\..*\/v2\/styles\/Standard\/descriptor\?key=/);
+});

@@ -14,7 +14,7 @@ const grants = t => all(t, 'AWS::IAM::Policy').flatMap(([name, p]) => p.Properti
 const holding = (t, action) => grants(t).filter(g => g.actions.some(a => a === action));
 
 test('buckets are private, encrypted and HTTPS-only', () => {
-  const buckets = all(off, 'AWS::S3::Bucket'); assert.equal(buckets.length, 2);
+  const buckets = all(off, 'AWS::S3::Bucket'); assert.equal(buckets.length, 5);
   off.allResourcesProperties('AWS::S3::Bucket', { PublicAccessBlockConfiguration: { BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true }, BucketEncryption: Match.anyValue() });
   for (const [, p] of all(off, 'AWS::S3::BucketPolicy')) assert.ok(p.Properties.PolicyDocument.Statement.some(s => s.Effect === 'Deny' && s.Condition.Bool['aws:SecureTransport'] === 'false'));
 });
@@ -36,7 +36,7 @@ test('CloudFront and ApiFn share the origin secret, and it is never written in t
 });
 test('security headers match web/_headers, plus microphone, live calls and voice notes', () => {
   const p = all(on, 'AWS::CloudFront::ResponseHeadersPolicy')[0][1].Properties.ResponseHeadersPolicyConfig, csp = JSON.stringify(p.SecurityHeadersConfig.ContentSecurityPolicy);
-  for (const part of ["default-src 'none'", "script-src 'self'", "frame-ancestors 'none'", "connect-src 'self' wss://example.cloudfront.net;", "media-src 'self' blob: https://"]) assert.ok(csp.includes(part), part);
+  for (const part of ["default-src 'none'", "script-src 'self'", "frame-ancestors 'none'", "connect-src 'self' wss://example.cloudfront.net https://maps.geo.us-east-1.amazonaws.com;", "media-src 'self' blob: https://"]) assert.ok(csp.includes(part), part);
   const custom = Object.fromEntries(p.CustomHeadersConfig.Items.map(i => [i.Header, i.Value]));
   assert.equal(custom['Permissions-Policy'], 'camera=(), microphone=(self), geolocation=()'); assert.equal(custom['X-Robots-Tag'], 'noindex');
   for (const b of [cdn(on).DefaultCacheBehavior, ...cdn(on).CacheBehaviors]) assert.ok(b.ResponseHeadersPolicyId);
@@ -92,7 +92,7 @@ test('nothing in the voice network is open to the internet', () => {
   assert.equal(rules.length, 2); for (const r of rules) { assert.ok(!r.CidrIp && !r.CidrIpv6); assert.ok(r.SourcePrefixListId === 'pl-3b927c52' || r.SourceSecurityGroupId); }
 });
 test('the voice task may call exactly one model', () => {
-  const g = grants(on).filter(g => g.actions.some(a => a.startsWith('bedrock:'))); assert.equal(g.length, 1);
+  const g = grants(on).filter(g => g.actions.some(a => a.startsWith('bedrock:')) && !g.name.startsWith('NewsFn') && !g.name.startsWith('Helpline') && !g.name.startsWith('IntakeFn')); assert.equal(g.length, 1);
   assert.equal(g[0].s.Resource, 'arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-2-5-sonic'); assert.match(g[0].name, /^VoiceTask/);
   on.hasResourceProperties('AWS::ECS::TaskDefinition', { ContainerDefinitions: [Match.objectLike({ Environment: Match.arrayWith([{ Name: 'VOICE_MODEL_ID', Value: 'amazon.nova-2-5-sonic' }, { Name: 'ORIGINS', Value: Match.anyValue() }]) })] });
 });

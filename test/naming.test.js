@@ -4,8 +4,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
-const SKIP_DIRS = new Set(['node_modules', '.git', 'fonts', 'cdk.out', 'shots']);
-const CODE = /\.(js|mjs|cjs|json|html|sh|yml)$|^Dockerfile/;
+const SKIP_DIRS = new Set(['node_modules', '.git', 'fonts', 'cdk.out', 'shots', 'dist']);
+const CODE = /\.(js|jsx|ts|tsx|mjs|cjs|json|html|sh|yml)$|^Dockerfile/;
 const ALLOWED = new Set(['aws/src/templates/wedding.js', 'test/naming.test.js']);
 const PROSE = new Set(['wedding', 'weddings', 'wedding’s', "wedding's"]);
 const TOKEN = /[\w$#/.\-]*wedding[\w$#/.\-:’']*/gi;

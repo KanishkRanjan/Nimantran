@@ -1,0 +1,14 @@
+import { outletOf } from './feeds.js';
+
+const DEC_2025 = [
+  ['2025-12-04', 'Chaos after India\'s biggest airline IndiGo cancels 1,200 flights', 'https://www.gulftoday.ae/news/2025/12/04/chaos-after-indias-biggest-airline-indigo-cancels-1200-flights', 'IndiGo crew shortfall under new duty rules grounds flights at Delhi, Mumbai, Bengaluru, Hyderabad and Pune.'],
+  ['2025-12-05', 'IndiGo cancels 550 flights across India, passengers face chaos as delays persist', 'https://www.businesstoday.in/latest/corporate/story/indigo-cancels-550-flights-across-india-passengers-face-chaos-as-delays-persist-505146-2025-12-05', 'More IndiGo cancellations at Delhi, Mumbai, Ahmedabad and Hyderabad as the crew crunch runs into a third day.'],
+  ['2025-12-05', 'IndiGo cancels over 400 flights as operational issues continue to cause widespread disruptions', 'https://www.businesstoday.in/latest/corporate/story/indigo-cancels-over-400-flights-as-operational-issues-continue-to-cause-widespread-disruptions-505197-2025-12-05', 'Delhi, Bengaluru and Hyderabad lose hundreds of IndiGo departures in one day.'],
+  ['2025-12-05', 'Civil Aviation Ministry Monitors IndiGo Flight Disruptions', 'https://www.newsonair.gov.in/civil-aviation-ministry-monitors-indigo-flight-disruptions/', 'The aviation ministry says it is tracking IndiGo cancellations and passenger help at airports nationwide.'],
+  ['2025-12-15', 'Winter fog disrupts Delhi Airport, over 60 flights cancelled and hundreds delayed', 'https://www.businesstoday.in/india/story/winter-fog-disrupts-delhi-airport-over-60-flights-cancelled-and-hundreds-delayed-506667-2025-12-15', 'Low visibility at Delhi airport cancels dozens of flights and delays hundreds more.'],
+  ['2025-12-18', 'Several Flights & Trains Experienced Disruptions Due to Dense Fog in Delhi & NCR Region', 'https://www.newsonair.gov.in/several-flights-trains-experienced-disruptions-due-to-dense-fog-in-delhi-ncr-region', 'Dense fog over Delhi and the NCR cancels flights and holds up trains.'],
+  ['2025-12-29', 'Dense fog engulfs several parts of northern India, disrupts flight and train operations; 64 flights cancelled', 'https://www.newsonair.gov.in/dense-fog-engulfs-several-parts-of-northern-india-disrupts-flight-and-train-operations-64-flights-cancelled', 'Fog across north India cancels flights at Delhi and leaves trains running hours late.'],
+  ['2025-12-30', 'Fog disruptions: 118 flights cancelled, many redirected at Delhi airport', 'https://www.businesstoday.in/india/story/fog-disruptions-118-flights-cancelled-many-redirected-at-delhi-airport-508619-2025-12-30', 'A second fog day at Delhi airport: over a hundred flights cancelled and several diverted.']
+];
+
+export const REPLAYS = { 'dec-2025': DEC_2025.map(([published, headline, url, snippet]) => ({ published, headline, url, outlet: outletOf(url), snippet })) };
