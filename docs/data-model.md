@@ -14,6 +14,7 @@ Exact detail in [aws/DESIGN.md](../aws/DESIGN.md).
 | `W#<eventId>` | `OUT#<replanId>` | outbox, written with the approval | core |
 | `W#<eventId>` | `O#<replanId>#<guestId>` | outreach state per household | flow |
 | `W#<eventId>` | `CRASH#<replanId>` | demo crash switch | flow |
+| `W#<eventId>` | `RAD#<guestId>#<mode>\|<number>\|<date>#<kind>` | booking radar reminder state: `scheduled` or `sent` ([aws/src/radar/README.md](../aws/src/radar/README.md)) | flow |
 | `L#<ip-hash>` | ... | rate limits | core |
 | `LIVE#<eventId>` | `<connectionId>` | an open live connection: `role`, and for a guest `guestId` and `shard`. Expires after two hours ([aws/src/live/README.md](../aws/src/live/README.md)) | ui |
 
@@ -55,6 +56,17 @@ Proposed keys:
 | `U#<travellerId>` | `DOC#<docId>` | a forwarded invite or ticket, fields with confidence | intake |
 
 Templates are files in `aws/src/templates/<name>.js` (wedding first, then `fest` or `meetup`), not table items, so switching a template needs no data change.
+
+## S3 objects
+
+| Bucket (env) | Key | Holds | Owner |
+| --- | --- | --- | --- |
+| `RISK_BUCKET` | `history/climate.json` | weather history per place and month, counted from Open-Meteo | risk |
+| `RISK_BUCKET` | `history/airlines.json` | DGCA cancellation rate per airline and month | risk |
+| `RISK_BUCKET` | `alerts/latest.json` | live alerts from SACHET and GDACS, pulled every 30 minutes | risk |
+| `RISK_BUCKET` | `notices/latest.json` | railway cancellation and diversion notices beyond the fog list | risk |
+
+No guest data is stored in `RISK_BUCKET`.
 
 ## Rules
 
