@@ -1,4 +1,4 @@
-import { test } from 'node:test'; import assert from 'node:assert/strict'; import { Book, Problem } from '../src/wedding.js'; import { packCars } from '../web/plan.js';
+import { test } from 'node:test'; import assert from 'node:assert/strict'; import { Book, Problem } from '../src/event.js'; import { packCars } from '../web/plan.js';
 const NOW = Date.parse('2026-12-26T09:00:00+05:30');
 const details = { one: 'Meera', two: 'Aarav', host: 'Sharma family', hostPhone: '98765 43210', venue: 'Lake Garden', city: 'Udaipur', start: '2026-12-27T17:00', lang: 'hi' };
 const fly = { mode: 'flight', number: 'nv 214', dep: '2026-12-26T14:00', arr: '2026-12-26T15:20', drop: 'Airport' };
@@ -45,10 +45,10 @@ test('a household that grows can’t push a route past its seats', () => {
   }
 });
 test('a mistyped past date can’t trigger the erase timer', () => {
-  const b = setup(); fails(() => b.act('wedding.save', { ...details, start: '2020-12-27T17:00' }), 400, /passed/); assert.equal(b.meta.start, details.start);
-  b.now = () => Date.parse('2026-12-29T09:00:00+05:30'); b.act('wedding.save', { ...details, venue: 'New Garden' }); assert.equal(b.meta.venue, 'New Garden');
+  const b = setup(); fails(() => b.act('event.save', { ...details, start: '2020-12-27T17:00' }), 400, /passed/); assert.equal(b.meta.start, details.start);
+  b.now = () => Date.parse('2026-12-29T09:00:00+05:30'); b.act('event.save', { ...details, venue: 'New Garden' }); assert.equal(b.meta.venue, 'New Garden');
 });
-test('empty data is refused, not a crash', () => { const b = setup({ name: 'A' }); for (const t of ['guests.add', 'guest.save', 'wedding.save', 'replan.draft']) assert.throws(() => b.act(t, null), Problem); assert.throws(() => b.guestAct(by(b, 'A').token, 'rsvp', null), Problem); });
+test('empty data is refused, not a crash', () => { const b = setup({ name: 'A' }); for (const t of ['guests.add', 'guest.save', 'event.save', 'replan.draft']) assert.throws(() => b.act(t, null), Problem); assert.throws(() => b.guestAct(by(b, 'A').token, 'rsvp', null), Problem); });
 test('correcting the time of a cancelled journey keeps the new plan', () => {
   for (const edit of [(b, g, trip) => b.guestAct(g.token, 'rsvp', { rsvp: 'yes', size: 2, trip }), (b, g, trip) => b.act('guest.save', { ...g, trip })]) { const b = setup({ name: 'A' }); approve(b, [train]); edit(b, by(b, 'A'), { ...fly, arr: '2026-12-26T15:35' }); assert.equal(by(b, 'A').plan?.option, 'o1'); assert.equal(by(b, 'A').plan.state, 'planned'); }
 });

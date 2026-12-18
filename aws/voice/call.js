@@ -6,7 +6,7 @@ import { agreed, opener, problem, rsvpSystem, speechPrompt, system } from './wor
 
 export const TOOLSETS = {
   plan: { specs, system, tools: toolbox },
-  rsvp: { specs: rsvpSpecs, system: rsvpSystem, tools: ({ weddingId, guestId, read, change }) => rsvpToolbox({ eventId: weddingId, guestId, read, change }) }
+  rsvp: { specs: rsvpSpecs, system: rsvpSystem, tools: ({ eventId, guestId, read, change }) => rsvpToolbox({ eventId, guestId, read, change }) }
 };
 
 // Milliseconds, except slow and queue, which are bytes.
@@ -25,9 +25,9 @@ export class Feed {
 
 export class Call {
   // send(object) and play(buffer) go to the browser; waiting() is how many bytes it hasn't taken yet.
-  constructor({ weddingId, guestId, purpose = 'plan', lang, read, change, openStream, send, play, waiting = () => 0, ended = () => {}, limits = {} }) {
+  constructor({ eventId, guestId, purpose = 'plan', lang, read, change, openStream, send, play, waiting = () => 0, ended = () => {}, limits = {} }) {
     const set = TOOLSETS[purpose === 'rsvp' ? 'rsvp' : 'plan'];
-    Object.assign(this, { lang, openStream, send, play, waiting, ended, set, max: { ...LIMITS, ...limits }, run: set.tools({ weddingId, guestId, read, change }) });
+    Object.assign(this, { lang, openStream, send, play, waiting, ended, set, max: { ...LIMITS, ...limits }, run: set.tools({ eventId, guestId, read, change }) });
     this.feed = new Feed(); this.abort = new AbortController(); this.prompt = randomUUID(); this.mic = randomUUID();
     this.blocks = new Map(); this.line = []; this.lined = 0; this.playhead = 0; this.muted = false; // speech on its way to the browser
     this.round = 0; this.heard = 0; this.part = 0; this.reply = null; this.fresh = true; this.done = false; this.work = Promise.resolve();

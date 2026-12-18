@@ -1,5 +1,5 @@
 import { PutCommand } from '@aws-sdk/lib-dynamodb';
-import { Problem, hash } from '../../../src/wedding.js';
+import { Problem, hash } from '../../../src/event.js';
 import { read, ddb, TABLE, shard } from '../store.js';
 
 export const PROTOCOL = 'nimantran-live';

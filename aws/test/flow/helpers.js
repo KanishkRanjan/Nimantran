@@ -27,7 +27,7 @@ export async function within(w, fn) {
     if (error) throw error; return out;
   } finally { globalThis.setTimeout = real.t; console.log = real.l; console.error = real.e; Math.random = real.r; crypto.getRandomValues = real.g; }
 }
-export async function wedding(w, households, lang = 'hi', optionSeats = [60, 60]) {
+export async function sampleEvent(w, households, lang = 'hi', optionSeats = [60, 60]) {
   const { id, key } = await store.createBook({ one: 'Meera', two: 'Aarav', host: 'Sharma family', hostPhone: '9876543210', venue: 'Lake Garden', city: 'Udaipur', start: stamp(w.time + 40 * HOUR), lang }, { now: () => w.time });
   const t = h => stamp(w.time + h * HOUR), trip = { mode: 'flight', number: 'NV 214', dep: t(12), arr: t(14), drop: 'Airport' };
   await w.change(id, b => b.act('guests.add', { guests: Array.from({ length: households }, (_, i) => ({ name: `Secretname ${i}`, phone: '98111' + String(10000 + i), size: 2, rsvp: 'yes', elder: i % 7 === 0, trip })) }));

@@ -6,7 +6,7 @@ import { io } from './io.js';
 import { isOfficial } from './feeds.js';
 
 const CACHE_DAYS = 7, CONFIRMING_OUTLETS = 2;
-const pk = eventId => 'W#' + eventId, newsKey = id => 'NEWS#' + id;
+const pk = eventId => 'E#' + eventId, newsKey = id => 'NEWS#' + id;
 const digest = s => createHash('sha256').update(s).digest('hex').slice(0, 24);
 export const storyId = url => 's-' + digest(url).slice(0, 16);
 const send = c => io.ddb.send(c);

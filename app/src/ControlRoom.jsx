@@ -40,12 +40,12 @@ export function ControlRoom({ eventId, hostKey, api = defaultApi, follow = liveF
   const [state, dispatch] = useReducer((s, { message, guests }) => feed(s, message, guests), emptyFeed), guests = useRef([]);
   guests.current = view?.guests ?? [];
 
-  const reload = useCallback(() => api.get(`/api/w/${eventId}`, hostKey).then(v => { setView(v); setError(''); }, e => setError(e.message)), [api, eventId, hostKey]);
+  const reload = useCallback(() => api.get(`/api/e/${eventId}`, hostKey).then(v => { setView(v); setError(''); }, e => setError(e.message)), [api, eventId, hostKey]);
 
   useEffect(() => {
     reload();
     api.get('/api/health').then(setHealth, () => setHealth({}));
-    api.get(`/api/w/${eventId}/places`, hostKey).then(r => setPlaces(r.places ?? []), () => setPlaces([]));
+    api.get(`/api/e/${eventId}/places`, hostKey).then(r => setPlaces(r.places ?? []), () => setPlaces([]));
   }, [reload]);
 
   useEffect(() => {
@@ -61,7 +61,7 @@ export function ControlRoom({ eventId, hostKey, api = defaultApi, follow = liveF
     <main className="room wrap">
       <header className="who">
         <div><h1>{words.room}</h1><p>{[ev.one, ev.two].filter(Boolean).join(' and ')}{ev.venue ? `, ${ev.venue}` : ''}</p></div>
-        <div className="when"><span className={`st ${health.live ? 'good' : 'calm'}`}>{health.live ? words.live : words.polling}</span><a className="btn small edge" href={`/w/${eventId}`}>{words.back}</a></div>
+        <div className="when"><span className={`st ${health.live ? 'good' : 'calm'}`}>{health.live ? words.live : words.polling}</span><a className="btn small edge" href={`/e/${eventId}`}>{words.back}</a></div>
       </header>
       <Tiles count={headcount(view.guests)} words={words} />
       <div className="grid">

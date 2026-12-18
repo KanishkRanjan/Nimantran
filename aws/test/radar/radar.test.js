@@ -18,7 +18,7 @@ beforeEach(() => {
   Object.assign(io, { now: () => NOW, feed, score: fakeScore({ '90201': 20, '90202': 70, ZB301: 45, ZZ401: 20 }) });
   io.scheduler = fakeScheduler(); io.events = fakeEvents();
 });
-const state = async (trip, kind) => (await ddb.send(new GetCommand({ TableName: TABLE, Key: { pk: 'W#' + eventId, sk: `RAD#${guestId}#train|${trip.number}|${trip.dep.slice(0, 10)}#${kind}` }, ConsistentRead: true }))).Item;
+const state = async (trip, kind) => (await ddb.send(new GetCommand({ TableName: TABLE, Key: { pk: 'E#' + eventId, sk: `RAD#${guestId}#train|${trip.number}|${trip.dep.slice(0, 10)}#${kind}` }, ConsistentRead: true }))).Item;
 
 test('given a trip and a fixed clock, exactly these schedules are created in EventBridge Scheduler', async () => {
   await watch({ eventId, guestId, trip: { ...stuck, arr: '2027-02-20T19:00', drop: 'Station' } }, { target });

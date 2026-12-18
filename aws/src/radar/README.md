@@ -49,7 +49,7 @@ Plan B ranking: `io.score` is R05's `score(leg, { now })` (see [docs/lanes.md](.
 
 ## State
 
-`W#<eventId>` / `RAD#<guestId>#<mode>|<number>|<date>#<kind>`: `{ state: 'scheduled' | 'sent', at, schedule, ttl }`, kept 90 days after the departure. See [docs/data-model.md](../../../docs/data-model.md).
+`E#<eventId>` / `RAD#<guestId>#<mode>|<number>|<date>#<kind>`: `{ state: 'scheduled' | 'sent', at, schedule, ttl }`, kept 90 days after the departure. See [docs/data-model.md](../../../docs/data-model.md).
 
 ## AWS
 

@@ -8,15 +8,15 @@ Exact detail in [aws/DESIGN.md](../aws/DESIGN.md).
 
 | pk | sk | Holds | Owner |
 | --- | --- | --- | --- |
-| `W#<eventId>` | `META` | `{ v, data }`: event details and book version | core |
-| `W#<eventId>` | `G#00`..`G#31` | guests, sharded by guest id so any change fits one transaction | core |
-| `W#<eventId>` | `R#<replanId>` | a re-plan | core |
-| `W#<eventId>` | `OUT#<replanId>` | outbox, written with the approval | core |
-| `W#<eventId>` | `O#<replanId>#<guestId>` | outreach state per household | flow |
-| `W#<eventId>` | `CRASH#<replanId>` | demo crash switch | flow |
-| `W#<eventId>` | `PLACE#<placeId>` | a gate, lot or landmark marked by the hosts; `ttl` copied from `META` ([aws/src/maps/README.md](../aws/src/maps/README.md)) | maps |
-| `W#<eventId>` | `RAD#<guestId>#<mode>\|<number>\|<date>#<kind>` | booking radar reminder state: `scheduled` or `sent` ([aws/src/radar/README.md](../aws/src/radar/README.md)) | flow |
-| `W#<eventId>` | `NEWS#<storyId>` | matched story: headline, link, our summary, status, guest ids (R06, moves to `E#` with R18) | risk |
+| `E#<eventId>` | `META` | `{ v, data }`: event details and book version | core |
+| `E#<eventId>` | `G#00`..`G#31` | guests, sharded by guest id so any change fits one transaction | core |
+| `E#<eventId>` | `R#<replanId>` | a re-plan | core |
+| `E#<eventId>` | `OUT#<replanId>` | outbox, written with the approval | core |
+| `E#<eventId>` | `O#<replanId>#<guestId>` | outreach state per household | flow |
+| `E#<eventId>` | `CRASH#<replanId>` | demo crash switch | flow |
+| `E#<eventId>` | `PLACE#<placeId>` | a gate, lot or landmark marked by the hosts; `ttl` copied from `META` ([aws/src/maps/README.md](../aws/src/maps/README.md)) | maps |
+| `E#<eventId>` | `RAD#<guestId>#<mode>\|<number>\|<date>#<kind>` | booking radar reminder state: `scheduled` or `sent` ([aws/src/radar/README.md](../aws/src/radar/README.md)) | flow |
+| `E#<eventId>` | `NEWS#<storyId>` | matched story: headline, link, our summary, status, guest ids | risk |
 | `NEWS` | `URL#<hash>` | one article's sorted form, so the model sees it once; 7 days | risk |
 | `L#<ip-hash>` | ... | rate limits | core |
 | `LIVE#<eventId>` | `<connectionId>` | an open live connection: `role`, and for a guest `guestId` and `shard`. Expires after two hours ([aws/src/live/README.md](../aws/src/live/README.md)) | ui |

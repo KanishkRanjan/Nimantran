@@ -48,3 +48,5 @@ With the real DynamoDB and Step Functions engines, locally:
     docker stop nimantran-flow-ddb nimantran-flow-sfn
 
 Step Functions Local can't run distributed maps, so that test runs the map inline. The distributed settings need a first run on AWS.
+
+The sweep at the end of a run throws while any household is still waiting, so the state machine retries it until every household is final.
