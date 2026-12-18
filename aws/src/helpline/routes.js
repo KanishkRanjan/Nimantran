@@ -3,6 +3,7 @@ import { read } from '../store.js';
 import { answer, greeting } from './answer.js';
 import { listFacts, putFact, removeFact, TOPICS } from './facts.js';
 import { listAsks, clearAsk } from './asks.js';
+import { whatsappFor } from './whatsapp.js';
 
 const NO_EVENT = 'This book doesn’t open with that link. Check you copied all of it.', NO_GUEST = 'This link doesn’t work. Ask the family for a new one.';
 const INCOMPLETE = 'This link is incomplete. Copy all of it and try again.', TOKEN = /^[a-z2-9]{20,32}$/;
@@ -27,7 +28,7 @@ const EDITS = {
 export const routes = [
   { method: 'GET', path: at('w'), run: async ({ params: [id], token }) => { await asHost(id, token); return board(id); } },
   { method: 'POST', path: at('w'), run: async ({ params: [id], token, body }) => { await asHost(id, token); const edit = EDITS[body.type]; if (!edit) throw new Problem(400, 'Unknown action.'); return edit(id, body.data); } },
-  { method: 'GET', path: at('g'), run: async ({ params: [id], token, query }) => { await asGuest(id, token); return { greeting: await greeting(id, lang(query.lang)) }; } },
+  { method: 'GET', path: at('g'), run: async ({ params: [id], token, query }) => { const { guestId, rsvp } = await asGuest(id, token); return { greeting: await greeting(id, lang(query.lang)), whatsapp: rsvp === 'no' ? null : await whatsappFor(id, guestId, lang(query.lang)) }; } },
   {
     method: 'POST', path: at('g'), run: async ({ params: [id], token, body }) => {
       const { guestId, rsvp } = await asGuest(id, token);

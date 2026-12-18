@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict';
-import { replyHtml, factRow, askRow, WORDS, EMERGENCY_NUMBER } from '../web/helpline.js';
+import { replyHtml, factRow, askRow, whatsappLink, WORDS, EMERGENCY_NUMBER } from '../web/helpline.js';
 import { headline } from '../web/live.js';
 
 test('a grounded answer says it was checked against the family’s details', () => {
@@ -36,4 +36,9 @@ test('the hosts’ list names the guest, quotes the question escaped, and flags 
   const row = askRow({ id: '1797000000000-abcdef', guestId: 'g1', reason: 'emergency', emergency: true, question: '<b>help</b>', at: 0 }, [{ id: 'g1', name: 'Nani ji' }]);
   assert.match(row, /class="urgent"/); assert.match(row, /Nani ji/); assert.match(row, /ring 112/); assert.ok(!row.includes('<b>help')); assert.match(row, /data-ask="1797000000000-abcdef"/);
   assert.match(askRow({ id: 'x', guestId: 'gone', reason: 'guardrail', question: 'q', at: 0 }), /A guest.*Guardrails/s);
+});
+
+test('the WhatsApp button opens a chat with the guest’s code already typed', () => {
+  assert.equal(whatsappLink({ number: '15550009999', text: 'नमस्ते! मेरा निमंत्रण कोड abcd2345 है' }), 'https://wa.me/15550009999?text=' + encodeURIComponent('नमस्ते! मेरा निमंत्रण कोड abcd2345 है'));
+  assert.match(askRow({ id: 'x', guestId: 'g', reason: 'not-in-facts', channel: 'whatsapp', question: 'q', at: 0 }), /on WhatsApp/);
 });

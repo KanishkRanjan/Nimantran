@@ -46,6 +46,10 @@ Proposed keys:
 | `E#<eventId>` | `KB#<factId>` | helpline facts: schedule, parking, menu, rooms | voice |
 | `E#<eventId>` | `ASK#<ms>-<rand>` | a helpline question handed to the hosts: guest id, reason, the question | voice |
 | `HELPLINE` | `SYNC` | a Knowledge Base sync is owed | voice |
+| `E#<eventId>` | `WACODE#<guestId>` | the guest's WhatsApp helpline code | voice |
+| `WACODE#<code>` | `CODE` | which event and guest a WhatsApp code belongs to | voice |
+| `WA#<sha256 of number>` | `LINK` | which guest a WhatsApp sender is; the number itself is never stored | voice |
+| `WAMSG#<hash>` | `SEEN` | a WhatsApp message already answered, kept 2 days | voice |
 | `U#<travellerId>` | `TRIP#<tripId>` | a traveller's trip, event or personal | intake |
 | `U#<travellerId>` | `RAD#<tripId>#<kind>` | booking radar reminder state | flow |
 | `U#<travellerId>` | `DOC#<docId>` | a forwarded invite or ticket, fields with confidence | intake |
