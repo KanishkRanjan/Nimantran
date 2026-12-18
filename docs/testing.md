@@ -16,7 +16,7 @@ From the repo root. It installs what's missing, starts DynamoDB Local in Docker 
 | --- | --- | --- | --- |
 | root | `npm test` | `src/wedding.js` rules, `web/plan.js`, `web/fog.js` | nothing |
 | aws | `cd aws && npm run db && npm test` | store, API, outreach flow, chaos runs, UI wiring | Docker (DynamoDB Local on 8101) |
-| infra | `cd aws/infra && npm test` | CDK stack: every resource, permission and alarm | nothing |
+| infra | `cd aws/infra && npm test` | CDK stack: every resource, permission and alarm | `npm ci` in the root and in `aws/` first: CDK bundles the Lambda code with the root's esbuild and `aws/`'s packages |
 | voice | `cd aws/voice && npm test` | voice server, call rules, tools, tickets | nothing |
 | smoke | `npm run smoke -- <url>` | the whole guest journey on a running site | a running site (local or deployed) |
 | flow, real engines | `FLOW_LOCAL=1 node --test test/flow/local.test.js` in `aws/` | Step Functions Local + DynamoDB Local | Docker, see `aws/src/flow/README.md` |

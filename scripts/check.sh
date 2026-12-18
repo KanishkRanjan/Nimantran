@@ -50,10 +50,18 @@ start_db() {
   return 1
 }
 
+install_all() {
+  step "dependencies"
+  local dir ok=1
+  for dir in . aws aws/infra aws/voice; do
+    if [ ! -d "$dir/node_modules" ]; then (cd "$dir" && npm ci --silent) || { failed+=("npm ci in $dir"); ok=""; }; fi
+  done
+  [ -n "$ok" ] && echo "ok"
+}
+
 suite() {
   local name=$1 dir=$2
   step "$name ($dir)"
-  if [ ! -d "$dir/node_modules" ]; then (cd "$dir" && npm ci --silent) || { failed+=("$name: npm ci"); return; }; fi
   local log
   log=$(mktemp)
   if (cd "$dir" && npm test >"$log" 2>&1); then
@@ -66,6 +74,7 @@ suite() {
 }
 
 check_comments
+install_all
 suite root .
 suite infra aws/infra
 suite voice aws/voice
