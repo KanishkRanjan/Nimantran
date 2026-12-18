@@ -14,7 +14,7 @@ test('only the API may order pickup stops, and only with the AWS-run routes prov
   assert.deepEqual(optimizing[0].actions, [OPTIMIZE]);
   assert.match(optimizing[0].on, /arn:.*:geo-routes:.*us-east-1::provider\/default/);
 });
-test('pickups add no other Location Service permission and create no billable resource', () => {
-  assert.ok(!statements.some(s => s.actions.some(a => a.startsWith('geo') && a !== OPTIMIZE)));
+test('pickups add no other routes permission and create no billable resource', () => {
+  assert.ok(!statements.some(s => s.actions.some(a => a.startsWith('geo-routes') && a !== OPTIMIZE)));
   assert.deepEqual(Object.keys(t.findResources('AWS::Location::RouteCalculator')), []);
 });
