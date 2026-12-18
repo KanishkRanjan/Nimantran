@@ -88,7 +88,7 @@ async function audio(id, token) {
 }
 async function voice(id, token) {
   const g = await read(id, b => b.byToken(token), { missing: NO_GUEST }); if (!process.env.VOICE_SECRET_ARN) return { ticket: null };
-  return { ticket: await (await deps.ticket()).sign({ weddingId: id, guestId: g.id }, await deps.secret(process.env.VOICE_SECRET_ARN)) };
+  return { ticket: await (await deps.ticket()).sign({ weddingId: id, guestId: g.id, purpose: g.plan ? 'plan' : 'rsvp' }, await deps.secret(process.env.VOICE_SECRET_ARN)) };
 }
 
 async function api(event) {
