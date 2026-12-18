@@ -29,7 +29,7 @@
     "venue": ""
    },
    {
-    "name": "Wedding",
+    "name": "Wedding Ceremony",
     "start": "2026-12-27T18:00",
     "end": "2026-12-27T23:00",
     "venue": ""
@@ -217,7 +217,7 @@
      "name": {
       "success": true,
       "confidence": 0.98,
-      "value": "Wedding",
+      "value": "Wedding Ceremony",
       "type": "string",
       "geometry": [
        {

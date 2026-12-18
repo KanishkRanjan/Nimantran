@@ -37,7 +37,7 @@ test('a low-confidence field is flagged for review and kept, not dropped', async
 test('three sample cards become calendar entries with a confidence for each field', async () => {
   const entries = {};
   for (const name of Object.keys(CARDS)) entries[name] = toCalendar((await read(name)).invite);
-  assert.deepEqual(entries.english.map(e => [e.title, e.start, e.end]), [['Haldi', '2026-12-26T10:00', '2026-12-26T13:00'], ['Sangeet', '2026-12-26T19:00', null], ['Wedding', '2026-12-27T18:00', '2026-12-27T23:00']]);
+  assert.deepEqual(entries.english.map(e => [e.title, e.start, e.end]), [['Haldi', '2026-12-26T10:00', '2026-12-26T13:00'], ['Sangeet', '2026-12-26T19:00', null], ['Wedding Ceremony', '2026-12-27T18:00', '2026-12-27T23:00']]);
   assert.deepEqual(entries.hindi.map(e => [e.title, e.start, e.review]), [['हल्दी', '2027-01-03T11:00', false], ['मेहंदी', '2027-01-03T17:00', true], ['पाणिग्रहण', '2027-01-04T20:00', false]]);
   assert.deepEqual(entries.mixed.map(e => e.venue), ['B-12, Shanti Nagar, Lucknow', 'Rangoli Banquet, Gomti Nagar, Lucknow']);
   for (const list of Object.values(entries)) for (const e of list) for (const k of ['title', 'start', 'end', 'venue']) assert.equal(typeof e.confidence[k], 'number', k);
