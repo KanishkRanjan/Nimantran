@@ -3,6 +3,7 @@ import { DeleteTableCommand } from '@aws-sdk/client-dynamodb';
 import { store, details, people } from '../core/setup.js';
 import { handler } from '../../src/api.js';
 import { io } from '../../src/maps/directions.js';
+import { DIRECTIONS_PER_MINUTE } from '../../src/maps/routes.js';
 import { fakeRoutes, fakePlaces, STATION_ROAD } from './fakes.js';
 
 after(() => store.ddb.send(new DeleteTableCommand({ TableName: store.TABLE })));
@@ -49,4 +50,10 @@ test('directions need a guest of this event or its host', async () => {
   assert.equal((await call('POST', `/api/w/${e.id}/directions`, { token: e.guest, body })).status, 404); assert.equal((await call('POST', `/api/g/${e.id}/directions`, { token: 'short', body })).status, 404);
   assert.deepEqual(await call('POST', `/api/g/${e.id}/directions`, { token: e.guest, body }), { status: 404, error: 'The hosts haven’t marked the gates yet. Ask them.' });
   assert.equal((await call('GET', `/api/g/${e.id}/directions`, { token: e.guest })).status, 404);
+});
+
+test('directions are rate limited, since each one makes paid Location calls', async () => {
+  const e = await event(), on = `/api/g/${e.id}/directions`, body = { from: 'Station Road' };
+  for (let i = 0; i < DIRECTIONS_PER_MINUTE; i++) assert.equal((await call('POST', on, { token: e.guest, body })).status, 404);
+  assert.deepEqual(await call('POST', on, { token: e.guest, body }), { status: 429, error: 'Too many requests. Wait a minute and try again.' });
 });

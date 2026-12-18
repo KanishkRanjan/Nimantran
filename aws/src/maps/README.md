@@ -54,7 +54,7 @@ Stored by `places.js` as `pk W#<eventId>`, `sk PLACE#<placeId>`, `{ place, ttl }
 
 ## Routes
 
-`routes.js` exports a route table, `{ method, path: RegExp, run({ params, token, body }) }`. `aws/src/api.js` mounts it with one line, after the rate limit. Every route checks its own caller: the host key for `/api/w/...`, a guest token for `/api/g/...`.
+`routes.js` exports a route table, `{ method, path: RegExp, run({ params, token, body }) }`. `aws/src/api.js` mounts it with one line, after the rate limit. A route with `limit: [name, perMinute]` gets its own limit per caller too: the directions routes allow `DIRECTIONS_PER_MINUTE` (12), since each one makes paid Location calls. Every route checks its own caller: the host key for `/api/w/...`, a guest token for `/api/g/...`.
 
 | Route | Caller | Body | Returns |
 | --- | --- | --- | --- |

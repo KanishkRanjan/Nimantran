@@ -23,9 +23,11 @@ import { addVoice } from './voice.js';
 import { addMaps } from './maps.js';
 import { addRadar } from './radar.js';
 import { addUi } from './ui.js';
+import { addNews } from './news.js';
 import { addHelpline } from './helpline.js';
 import { addWhatsApp } from './whatsapp.js';
 import { addRisk } from './risk.js';
+import { addIntake } from './intake.js';
 
 // Seconds. Lambda wants a queue to hide a message for six times as long as the function that reads it may run.
 const SPEAK = 20, SETTLE = 60;
@@ -150,6 +152,8 @@ export class Nimantran extends Stack {
     const helpline = addHelpline(this, { fn, can });
     if (whatsapp) addWhatsApp(this, { fn, can, helpline, ...whatsapp });
     addRisk(this, { fn, can });
+    addNews(this, { fn, can });
+    addIntake(this, { bucket, fn, can });
     new CfnOutput(this, 'SiteUrl', { value: 'https://' + cdn.distributionDomainName });
     new CfnOutput(this, 'TableName', { value: table.tableName });
     new CfnOutput(this, 'StateMachineArn', { value: machine.stateMachineArn });
