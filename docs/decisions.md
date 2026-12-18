@@ -39,3 +39,8 @@ Newest first. One entry per decision: what, why, and what it rules out. Add an e
 
 - **What:** new code has no comments. The why goes in PRs, READMEs and this file. `scripts/check.sh` enforces it on each branch's added lines.
 - **Why:** owner's rule. Code should read on its own, and comments drift from it.
+
+## 2026-12-18: Events, sessions, hosts and templates (R18)
+
+- **What:** the code says event, session and host. Keys are `E#<eventId>`. Sessions and hosts live inside the event's META item. Templates are files in `aws/src/templates/`: `wedding` (default) and `fest` (college fest). Session types (`arrival`, `daytime`, `evening`, `main`, `closing`) and roles (`lead`, `coordinator`, `helper`) are the same for every event; a template only names them.
+- **Why:** one platform for any gathering. Fixed types let an event switch template with one save and no data change, which is the 10-second switch in the demo. College fest over tech meetup was the team lead's call, for speed; a meetup template has the same shape and can be added beside it.

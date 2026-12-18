@@ -93,3 +93,11 @@ test('an event lives under E# and its host routes say e, never the old wedding p
   for (const [method, path] of [['POST', `/api/${old}s`], ['GET', ['/api', 'w', w.id].join('/')]]) assert.equal((await call(method, path, { token: w.key, body: method === 'POST' ? details() : undefined })).status, 404, path);
   assert.equal((await w.host('event.delete')).deleted, true);
 });
+
+test('a host switches the event to another template over the API, and the guest sees the new words', async () => {
+  const w = await make(1), before = await w.host(), next = before.template.en.choices.find(c => c.name !== before.event.template).name;
+  const { id, keyHash, created, start, ...editable } = before.event, after = await w.host('event.save', { ...editable, template: next });
+  assert.equal(after.event.template, next); assert.notEqual(after.template.en.words.invite, before.template.en.words.invite); assert.deepEqual(after.event.sessions, before.event.sessions);
+  const g = await call('GET', '/api/g/' + w.id, { token: w.guests[0].token }); assert.equal(g.template.en.words.thanks, after.template.en.words.thanks); assert.ok(!('facts' in g.template.en));
+  assert.equal((await w.host('event.save', { ...editable, template: 'nope' })).status, 400);
+});

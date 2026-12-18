@@ -36,7 +36,7 @@ export function addVoice(stack, { live, can }) {
 
   const task = new ecs.FargateTaskDefinition(stack, 'VoiceTask', { cpu: 256, memoryLimitMiB: 512, runtimePlatform: { cpuArchitecture: ecs.CpuArchitecture.ARM64, operatingSystemFamily: ecs.OperatingSystemFamily.LINUX } });
   task.addContainer('voice', {
-    image: ecs.ContainerImage.fromAsset(ROOT, { file: 'aws/voice/Dockerfile', platform: Platform.LINUX_ARM64, exclude: ['*', ...['package.json', 'src/event.js', 'web/plan.js', 'aws/src/store.js', 'aws/voice/*.js', 'aws/voice/package.json', 'aws/voice/package-lock.json', 'aws/voice/Dockerfile*'].map(f => '!' + f)] }),
+    image: ecs.ContainerImage.fromAsset(ROOT, { file: 'aws/voice/Dockerfile', platform: Platform.LINUX_ARM64, exclude: ['*', ...['package.json', 'src/event.js', 'web/plan.js', 'aws/src/store.js', 'aws/src/templates/*.js', 'aws/voice/*.js', 'aws/voice/package.json', 'aws/voice/package-lock.json', 'aws/voice/Dockerfile*'].map(f => '!' + f)] }),
     portMappings: [{ containerPort: PORT }], stopTimeout: Duration.seconds(30), readonlyRootFilesystem: true, // the server gives live calls 20 seconds to finish
     environment: { TABLE: table.tableName, VOICE_SECRET_ARN: secret.secretArn, VOICE_MODEL_ID: MODEL, ORIGINS: 'https://' + cdn.distributionDomainName, AWS_REGION: stack.region, PORT: String(PORT) },
     logging: ecs.LogDrivers.awsLogs({ streamPrefix: 'voice', logGroup: new LogGroup(stack, 'VoiceLogs', { retention: RetentionDays.TWO_WEEKS, removalPolicy: RemovalPolicy.DESTROY }) })

@@ -7,6 +7,7 @@ const ROOT = join(import.meta.dirname, '..');
 const SKIP_DIRS = new Set(['node_modules', '.git', 'fonts', 'cdk.out', 'shots']);
 const CODE = /\.(js|mjs|cjs|json|html|sh|yml)$|^Dockerfile/;
 const ALLOWED = new Set(['aws/src/templates/wedding.js', 'test/naming.test.js']);
+const REGISTRY = { file: 'aws/src/templates/index.js', token: "./wedding.js'" };
 const PROSE = new Set(['wedding', 'weddings', 'wedding’s', "wedding's"]);
 const TOKEN = /[\w$#/.\-]*wedding[\w$#/.\-:’']*/gi;
 const OLD_KEY = /['"`]W#|\/api\/w\/|\/w\/\$\{|['"`]\/w\/['"`]|\\\/w\\\//;
@@ -24,7 +25,7 @@ const codeFiles = () => walk(ROOT).filter(f => CODE.test(f.split('/').pop()) && 
 function namingProblems(file, text) {
   const out = [];
   text.split('\n').forEach((line, i) => {
-    for (const token of line.match(TOKEN) || []) if (!PROSE.has(token.replace(/[.:]+$/, '').toLowerCase()) || (/:$/.test(token) && /\.(js|json)$/.test(file))) out.push(`${file}:${i + 1} ${token}`);
+    for (const token of line.match(TOKEN) || []) if (!(file === REGISTRY.file && token === REGISTRY.token) && !PROSE.has(token.replace(/[.:]+$/, '').toLowerCase()) || (/:$/.test(token) && /\.(js|json)$/.test(file))) out.push(`${file}:${i + 1} ${token}`);
     if (OLD_KEY.test(line)) out.push(`${file}:${i + 1} old W# key or /w/ route`);
   });
   return out;

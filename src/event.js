@@ -1,4 +1,5 @@
 import { allocate, packCars } from '../web/plan.js';
+import { TEMPLATE_NAMES, DEFAULT_TEMPLATE, render } from '../aws/src/templates/index.js';
 
 export class Problem extends Error { constructor(status, message) { super(message); this.status = status; } }
 const bad = m => { throw new Problem(400, m); };
@@ -47,7 +48,7 @@ export class Book {
   save(g) { this.store.put('g:' + g.id, g); }
 
   details(d, old = {}) {
-    const m = { title: text(d.title, 'the event name', 80), venue: text(d.venue, 'the venue', 120), city: text(d.city, 'the city', 60), lang: pick(d.lang, ['hi', 'en'], 'a language'), sessions: sessions(d.sessions, old.sessions), hosts: hosts(d.hosts, old.hosts) };
+    const m = { template: pick(d.template || old.template || DEFAULT_TEMPLATE, TEMPLATE_NAMES, 'a kind of event'), title: text(d.title, 'the event name', 80), venue: text(d.venue, 'the venue', 120), city: text(d.city, 'the city', 60), lang: pick(d.lang, ['hi', 'en'], 'a language'), sessions: sessions(d.sessions, old.sessions), hosts: hosts(d.hosts, old.hosts) };
     m.start = m.sessions[0].start;
     if (lastStart(m) > this.now() / 60000 + 3 * MINUTES_IN_YEAR) bad('Choose dates within the next three years.');
     const moved = m.sessions.filter(x => !old.sessions?.some(o => o.start === x.start));
@@ -58,12 +59,13 @@ export class Book {
     if (this.meta) throw new Problem(409, 'Try again.');
     this.store.put('meta', { ...this.details(d), id, keyHash, created: this.now() });
   }
+  wording() { return { hi: render(this.meta, 'hi'), en: render(this.meta, 'en') }; }
   hostView() {
     const { keyHash, ...event } = this.meta, guests = this.guests(), names = Object.fromEntries(guests.map(g => [g.id, g.name]));
     // Meet people where the new plan brings them, never at a cancelled arrival. Skip anyone already here.
     const arrival = g => g.plan && g.plan.state !== 'confirmed' ? g.plan.option && this.replan(g.plan.replan).options.find(o => o.id === g.plan.option) : g.trip;
     const cars = packCars(guests.filter(g => g.rsvp === 'yes' && !g.arrived).map(g => ({ g, t: arrival(g) })).filter(x => x.t && x.t.drop !== 'Gate').map(({ g, t }) => ({ id: g.id, size: g.size, arr: mins(t.arr), drop: t.drop })));
-    return { event, guests: guests.map(g => ({ ...g, key: tripKey(g.trip) })), replans: this.replans().sort((a, b) => b.made - a.made).map(r => ({ ...r, used: this.used(r) })), cars: cars.map(c => ({ ...c, who: c.who.map(w => ({ ...w, name: names[w.id] })) })), now: this.now() };
+    return { event, template: this.wording(), guests: guests.map(g => ({ ...g, key: tripKey(g.trip) })), replans: this.replans().sort((a, b) => b.made - a.made).map(r => ({ ...r, used: this.used(r) })), cars: cars.map(c => ({ ...c, who: c.who.map(w => ({ ...w, name: names[w.id] })) })), now: this.now() };
   }
   used(r) { const u = Object.fromEntries(r.options.map(o => [o.id, 0])); for (const g of this.guests()) if (g.plan?.replan === r.id && g.plan.option) u[g.plan.option] += g.size; return u; }
 
@@ -143,9 +145,10 @@ export class Book {
 
   byToken(token) { return typeof token === 'string' && token.length === 20 && this.guests().find(g => g.token === token) || (() => { throw new Problem(404, 'This link doesn’t work. Ask the family for a new one.'); })(); }
   guestView(token) {
-    const g = this.byToken(token), { title, hosts, venue, city, start, lang, sessions } = this.meta;
+    const g = this.byToken(token), { title, hosts, venue, city, start, lang, sessions, template } = this.meta;
     let plan = null; if (g.plan) { const o = g.plan.option && this.store.get('r:' + g.plan.replan)?.options.find(x => x.id === g.plan.option); const r = this.store.get('r:' + g.plan.replan); plan = { id: g.plan.replan, state: g.plan.state, cancelled: r ? { mode: r.key.split('|')[0], number: r.key.split('|')[1] } : null, option: o ? { id: o.id, label: o.label, mode: o.mode, number: o.number, dep: o.dep, arr: o.arr, drop: o.drop, changes: o.changes } : null }; }
-    return { event: { title, hosts, venue, city, start, lang, sessions }, guest: { name: g.name, size: g.size, city: g.city, elder: g.elder, rsvp: g.rsvp, trip: g.trip, arrived: !!g.arrived }, plan };
+    const { hi, en } = this.wording(), guestWording = ({ facts, choices, ...shown }) => shown;
+    return { event: { title, hosts, venue, city, start, lang, sessions, template }, template: { hi: guestWording(hi), en: guestWording(en) }, guest: { name: g.name, size: g.size, city: g.city, elder: g.elder, rsvp: g.rsvp, trip: g.trip, arrived: !!g.arrived }, plan };
   }
   guestAct(token, type, d) {
     d = d && typeof d === 'object' ? d : {};

@@ -9,6 +9,7 @@ COPY package.json ./
 COPY src/event.js src/
 COPY web/plan.js web/
 COPY aws/src/store.js aws/src/
+COPY aws/src/templates/*.js aws/src/templates/
 COPY aws/voice/*.js aws/voice/
 USER node
 EXPOSE 8080
