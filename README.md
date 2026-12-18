@@ -46,7 +46,7 @@ It's tested on a computer with stand-ins for AWS. It hasn't been deployed to a r
 - Calls to real phone numbers. Guests talk in the browser, and the calls on the front page are a preview.
 - Live ticket availability. The family enters seats by hand.
 
-Built with help from Claude Code. Fonts: Rozha One and Anek (SIL Open Font License).
+Built with help from Claude Code. Fonts: Rozha One and Anek (SIL Open Font License). Weather history: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, ERA5 from Copernicus and ECMWF), see [aws/src/risk/WEATHER.md](aws/src/risk/WEATHER.md).
 
 ## Checking the backend
 
