@@ -14,6 +14,7 @@ Exact detail in [aws/DESIGN.md](../aws/DESIGN.md).
 | `W#<eventId>` | `OUT#<replanId>` | outbox, written with the approval | core |
 | `W#<eventId>` | `O#<replanId>#<guestId>` | outreach state per household | flow |
 | `W#<eventId>` | `CRASH#<replanId>` | demo crash switch | flow |
+| `W#<eventId>` | `PLACE#<placeId>` | a gate, lot or landmark marked by the hosts; `ttl` copied from `META` ([aws/src/maps/README.md](../aws/src/maps/README.md)) | maps |
 | `L#<ip-hash>` | ... | rate limits | core |
 
 Every item expires 90 days after the event starts.
