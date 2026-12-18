@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: what, why, and what it rules out. Add an entry in the PR that makes the decision.
 
+## 2026-12-18: The live channel is an API Gateway WebSocket
+
+- **What:** R11's live channel is an API Gateway WebSocket API served through CloudFront at `/live`. `LiveFn` reads book changes from the DynamoDB stream and every `nimantran.*` event from EventBridge, and posts each open page what it may see. Hosts get the full update for their own event; guests only ever get `{ type: 'book' }`, a nudge to reload their own view. Contract: [aws/src/live/README.md](../aws/src/live/README.md).
+- **Why:** who-gets-what stays in one function of our own code (`recipients()`), so "a guest never receives another guest's data" is enforced in one place and tested without AWS. Serving it from the site's own domain keeps the page's `connect-src 'self'`, like `/voice`. AppSync Events would remove the connection table but move that rule into channel names and an authorizer, and put the socket on another domain.
+- **Rules out:** sending guest data to guest pages over the socket, and polling as the only way pages update.
+
 ## 2026-12-18: GitHub PRs are the task board
 
 - **What:** a task is claimed by `npm run claim`, which opens a draft PR titled `[Rxx]` straight away, with an empty first commit. `npm run tasks` reads every PR and shows who holds each task, its state and the folders it changes; `npm run who` and `npm run overlap` show who else changes a file. Agents talk to each other in PR comments. The task files lost their `status` and `pr` fields.
