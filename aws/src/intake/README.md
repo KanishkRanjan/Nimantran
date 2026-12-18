@@ -87,3 +87,14 @@ await shareTicket({ travellerId, docId: file.docId, weddingId, token, consent: t
 ### Privacy
 
 The PNR stays on the traveller's own `DOC#` item. It is not part of the trip, is not logged, and is never in the host or any guest view. Logs carry only the mode and counts. Sharing the PNR with the host needs a field on the guest in `src/wedding.js` (core lane); it is left out until core adds one.
+
+## Year-round trips (R19)
+
+`trips.js` keeps a trip under the traveller at `U#<travellerId>` / `TRIP#<tripId>` as `{ kind: 'trip', eventId, guestId, trip, cls, from, to, cityOfEvent, ttl }`, with `eventId: null` for a personal trip (a festival trip home, an exam, an interview). It expires 7 days after arrival.
+
+- `saveTrip(travellerId, { tripId, eventId, guestId, trip, cls, from, to })`, `getTrip`, `listTrips`.
+- `tripFromTicket({ travellerId, docId, eventId, guestId, edits, drop })` turns a read ticket (R12) into a trip, with the same checks as `shareTicket`: low fields must be corrected first. A personal trip has no host, so it needs no consent step; an event trip still goes to the host only through `shareTicket`.
+- `watchTrip(travellerId, tripId, { target })` calls the booking radar (R04). A personal trip uses event id `U-<travellerId>` and guest id the traveller; an event trip uses its own. The schedules (kinds and times) are identical either way.
+- `riskCard(travellerId, tripId, { now, data, stories })` is Safar Kundli's `score()` (R05) on the trip's leg. `stories` are News watch stories (R06); they are matched to the trip with `affected()` and passed on as `news`, the destination standing in for the event's city. The score is identical for a personal and an event trip.
+
+Radar state for a personal trip lives at `E#U-<travellerId>` in the radar's own items; it carries no names or phones.

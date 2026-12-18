@@ -1,7 +1,7 @@
 import { GetCommand, PutCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { trainNumber } from '../../../web/fog.js';
 import { change, TABLE } from '../store.js';
-import { Problem } from '../../../src/wedding.js';
+import { Problem } from '../../../src/event.js';
 import { io, field, extract, checkFile, storeInvite, IntakeError, log } from './invite.js';
 
 export const storeTicket = storeInvite;
