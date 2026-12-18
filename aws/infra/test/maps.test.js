@@ -6,7 +6,7 @@ import { Nimantran } from '../lib/stack.js';
 
 const t = Template.fromStack(new Nimantran(new App(), 'Nimantran', { env: { account: '111111111111', region: 'us-east-1' } }));
 const statements = Object.entries(t.findResources('AWS::IAM::Policy')).flatMap(([name, p]) => p.Properties.PolicyDocument.Statement.map(s => ({ name, actions: [s.Action].flat(), resource: s.Resource })));
-const geo = statements.filter(s => s.actions.some(a => a.startsWith('geo')) && !s.name.startsWith('IntakeFn'));
+const geo = statements.filter(s => s.actions.some(a => a.startsWith('geo')) && !s.name.startsWith('IntakeFn') && !s.actions.includes('geo-routes:OptimizeWaypoints'));
 const arn = service => ({ 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, `:${service}:us-east-1::provider/default`]] });
 
 test('only the API may find a route, and only on the default Location Service routes', () => {
@@ -21,7 +21,7 @@ test('only the API may geocode a street, and only on the default Location Servic
   assert.deepEqual(places[0].actions, ['geo-places:Geocode']); assert.deepEqual(places[0].resource, arn('geo-places'));
 });
 
-test('maps adds no other permission and no resource beyond the control room map key (intake\'s own place search aside)', () => {
+test('maps adds no other permission and no resource beyond the control room map key (intake\'s place search and the pickups\' stop ordering aside)', () => {
   const others = geo.filter(s => !s.actions.some(a => a.startsWith('geo-routes') || a.startsWith('geo-places')));
   assert.equal(geo.length, 2 + others.length);
   assert.deepEqual(others.flatMap(s => s.actions), ['geo:DescribeKey']);
