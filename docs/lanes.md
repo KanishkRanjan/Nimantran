@@ -10,7 +10,7 @@ A lane is a slice of the repo that one agent can work in without stepping on ano
 | maps | `aws/src/maps/` | R8, R10, R13 | Backend |
 | voice | `aws/voice/`, `aws/src/helpline/` | R1, R7, R16, R17 | AI |
 | intake | `aws/src/intake/` | R2, R3, R12, R19 | AI |
-| ui | `web/` except `plan.js` and `fog.js`, `aws/src/live/`, `aws/infra/lib/ui.js` | R11, the screens of every other requirement | Kanishk |
+| ui | `app/`, `web/` except `plan.js` and `fog.js`, `aws/src/live/`, `aws/infra/lib/ui.js` | R11, the screens of every other requirement | Kanishk |
 | infra | `aws/infra/lib/stack.js`, `aws/infra/app.js`, `aws/infra/deploy.js`, `aws/infra/package.json` | wiring for all of the above | shared, see below |
 
 Each lane also owns its tests: `test/` for the root, `aws/test/<lane>/` for the Lambda code, `aws/voice/test/`, `aws/infra/test/<lane>.test.js`.
@@ -49,7 +49,8 @@ Write these down in the lane's `README.md` (`aws/src/<lane>/README.md`) as soon 
 ### maps
 
 - Venue, gates and host-marked landmarks per event. `directions(eventId, from)` returns a Google Maps link to the right gate plus spoken landmark steps.
-- Geofence entry emits `guest.arrived { eventId, guestId, gate, gateId, size, elder, vip, alert, simulated? }`, once per guest. Each shared position emits `guest.location { eventId, guestId, lat, lng, simulated? }`. Both go to hosts only. Contract: [aws/src/maps/ARRIVALS.md](../aws/src/maps/ARRIVALS.md).
+- Geofence entry emits `guest.arrived { eventId, guestId, gate, gateId, size, elder, vip, alert, simulated? }`, once per guest. Contract: [aws/src/maps/ARRIVALS.md](../aws/src/maps/ARRIVALS.md).
+- Live positions for the control room map: `guest.location { eventId, guestId, lat, lng, simulated? }` while a guest shares their location (R10), and `driver.location { eventId, driverId, lat, lng, simulated? }` for pickup cars. Only hosts receive them (`aws/src/live/README.md`).
 - Pickups: `groupPickups(arrivals)` returns cars, using Location Service `OptimizeWaypoints`.
 
 ### voice

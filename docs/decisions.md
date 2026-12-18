@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: what, why, and what it rules out. Add an entry in the PR that makes the decision.
 
+## 2026-12-18: New screens are React in app/
+
+- **What:** `app/` is a React app in plain JavaScript (JSX), built with Vite, tested with Vitest and Testing Library, and served from the same S3 bucket and CloudFront at `/room/`. Its first screen is the control room (R11). The map is MapLibre drawing Amazon Location Service tiles, with a browser API key that only loads tiles and only from this site. `web/` pages keep working as they are and move over one at a time.
+- **Why:** agreed with Kanishk: the control room and Mehmaan Mode are the screens judges watch, and they are live, stateful screens that React handles well. Building it as static files keeps hosting on S3 and CloudFront, with no server.
+- **Rules out:** a server-rendered framework, TypeScript, and copying rules from `web/` or `src/` into `app/`.
+
 ## 2026-12-18: The live channel is an API Gateway WebSocket
 
 - **What:** R11's live channel is an API Gateway WebSocket API served through CloudFront at `/live`. `LiveFn` reads book changes from the DynamoDB stream and every `nimantran.*` event from EventBridge, and posts each open page what it may see. Hosts get the full update for their own event; guests only ever get `{ type: 'book' }`, a nudge to reload their own view. Contract: [aws/src/live/README.md](../aws/src/live/README.md).

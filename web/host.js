@@ -160,4 +160,4 @@ setInterval(() => { if (!document.hidden && S && !dialog.open) load(true); }, 15
 const nudged = batched(() => { if (S && !dialog.open) load(true); });
 const heard = m => { const said = headline(m, S.guests); if (!said) return; toast(said); if (urgent(m)) notify(said); };
 extras().then(can => { if (!can.live || !canBuzz()) return; const b = Object.assign(document.createElement('button'), { className: 'btn small edge', type: 'button', textContent: 'Buzz me for older guests' }); b.onclick = async () => { b.hidden = (await Notification.requestPermission()) !== 'default'; }; $('#settings').before(b); });
-load().then(async () => { if (S && (await extras()).live) follow({ role: 'host', eventId: id, token: key, on: m => { heard(m); nudged(); } }); });
+load().then(async () => { const can = S && await extras(); if (can.aws) Object.assign($('#room'), { href: `/room/#${id}.${key}`, hidden: false }); if (can.live) follow({ role: 'host', eventId: id, token: key, on: m => { heard(m); nudged(); } }); });
