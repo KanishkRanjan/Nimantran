@@ -47,8 +47,9 @@ test('a burst of nudges reloads once', () => {
 test('lane events read as one line for the hosts, with simulated feeds labelled', () => {
   const guests = [{ id: 'g1', name: 'Nani ji' }];
   const event = (kind, detail) => ({ type: 'event', kind, detail });
-  assert.equal(headline(event('guest.arrived', { guestId: 'g1', gate: 2 }), guests), 'Nani ji just reached gate 2');
-  assert.equal(headline(event('guest.arrived', { guestId: 'zz' }), guests), 'A guest just reached');
+  assert.equal(headline(event('guest.arrived', { guestId: 'g1', gate: 'Gate 2' }), guests), 'Nani ji just reached Gate 2');
+  assert.equal(headline(event('guest.arrived', { guestId: 'g1', gate: 'Gate 2', simulated: true }), guests), 'Nani ji just reached Gate 2 (simulated walk)');
+  assert.equal(headline(event('guest.arrived', { guestId: 'zz' }), guests), 'A guest just reached the venue');
   assert.equal(headline(event('news.match', { story: { headline: 'Fog delays trains', status: 'reported' } })), 'Reported: Fog delays trains');
   assert.equal(headline(event('news.match', { story: { headline: 'Airport shut', status: 'confirmed' } })), 'Confirmed: Airport shut');
   assert.equal(headline(event('radar.planb', { guestIds: ['g1'], simulated: true })), 'Plan B ready for 1 household (simulated feed)');

@@ -23,7 +23,7 @@ export function headline(message, guests = []) {
   if (message.type !== 'event') return '';
   const d = message.detail ?? {}, name = id => guests.find(g => g.id === id)?.name ?? 'A guest';
   if (message.kind === 'news.match' && d.story) return `${d.story.status === 'confirmed' ? 'Confirmed' : 'Reported'}: ${d.story.headline}`;
-  if (message.kind === 'guest.arrived') return `${name(d.guestId)} just reached${d.gate ? ` gate ${d.gate}` : ''}`;
+  if (message.kind === 'guest.arrived') return `${name(d.guestId)} just reached ${d.gate ?? 'the venue'}${d.simulated ? ' (simulated walk)' : ''}`;
   if (message.kind === 'radar.planb') return `Plan B ready for ${d.guestIds?.length ?? 0} ${d.guestIds?.length === 1 ? 'household' : 'households'}${d.simulated ? ' (simulated feed)' : ''}`;
   if (message.kind === 'radar.waitlist.stuck') return `A waitlisted ticket is still not confirmed${d.simulated ? ' (simulated feed)' : ''}`;
   return '';

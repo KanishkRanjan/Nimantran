@@ -12,6 +12,7 @@ import { SecretsManagerClient, GetSecretValueCommand } from '@aws-sdk/client-sec
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Problem, hash } from '../../src/wedding.js';
 import { read, change, createBook, removeBook, ddb, TABLE } from './store.js';
+import { routes as arrivalRoutes } from './maps/arrival-routes.js';
 
 const MAX_BODY = 400_000, AUDIO_SECONDS = 300;
 const HEADERS = {
@@ -55,7 +56,7 @@ async function health() {
   const Key = { pk: 'L#health', sk: 'L#' + randomUUID() }, t = Date.now();
   await ddb.send(new PutCommand({ TableName: TABLE, Item: { ...Key, t, ttl: Math.floor(t / 1000) + 300 } }));
   const ok = (await ddb.send(new GetCommand({ TableName: TABLE, Key, ConsistentRead: true }))).Item?.t === t; await ddb.send(new DeleteCommand({ TableName: TABLE, Key }));
-  return json({ ok, storage: ok, aws: true, voice: !!process.env.VOICE_SECRET_ARN, live: process.env.LIVE === 'on' }, ok ? 200 : 503);
+  return json({ ok, storage: ok, aws: true, voice: !!process.env.VOICE_SECRET_ARN, live: process.env.LIVE === 'on', arrivals: !!process.env.TRACKER }, ok ? 200 : 503);
 }
 
 async function eraseAudio(id) {
@@ -100,6 +101,7 @@ async function api(event) {
     return json(await createBook(body(event)));
   }
   if (path === '/api/health' && !post) return health();
+  for (const r of arrivalRoutes) { const p = r.method === method && path.match(r.path); if (p) return json(await r.run({ params: p.slice(1), token: (event.headers?.authorization || '').replace(/^Bearer /, ''), body: post ? body(event) : {} })); }
   const m = path.match(/^\/api\/(w|g)\/([a-z2-9]{12})(?:\/(audio|voice|outreach\/([a-z2-9]{8})(\/crash)?))?$/), extra = m?.[3]?.split('/')[0];
   if (!m || (extra && ((extra === 'outreach') !== (m[1] === 'w') || post !== (extra === 'voice' || !!m[5])))) throw new Problem(404, 'Not found.');
   const id = m[2], token = (event.headers?.authorization || '').replace(/^Bearer /, ''); if (!/^[a-z2-9]{20,32}$/.test(token)) throw new Problem(404, 'This link is incomplete. Copy all of it and try again.');

@@ -1,6 +1,7 @@
 import { $, esc, count, call, extras, toast, when, stamp, copy, values } from './common.js';
 import { fogCheck, CHECKED } from './fog.js';
 import { follow, batched, headline } from './live.js';
+import { urgent, notify, canBuzz } from './arrive.js';
 const id = location.pathname.split('/')[2], app = $('#app'), dialog = $('#dialog'), store = 'nimantran:' + id;
 let key = location.hash.slice(1), S, tab = 'guests', find = '', show = 'all', last = '', fresh = false;
 try { if (key) localStorage.setItem(store, key); else key = localStorage.getItem(store) || ''; fresh = sessionStorage.getItem('nimantran:new') === id; } catch {}
@@ -87,10 +88,23 @@ function guestForm(g) {
   <label class="field"><span>Reply</span><select name="rsvp"><option value="none">No reply yet</option><option value="yes" ${g?.rsvp === 'yes' ? 'selected' : ''}>Coming</option><option value="no" ${g?.rsvp === 'no' ? 'selected' : ''}>Not coming</option></select></label>
   <div class="opt" id="trip"><label class="check"><input type="checkbox" name="hastrip" ${g?.trip ? 'checked' : ''}>I know how they’re travelling</label><div id="tripin"><div class="grid3">${modeSelect('mode', t.mode)}<label class="field" data-road><span>Number</span><input name="number" maxlength="24" value="${esc(t.number)}" placeholder="12963"></label>${dropSelect('drop', t.drop)}</div><div class="grid2">${field('dep', 'Leaves', t.dep, 'type="datetime-local"')}${field('arr', 'Arrives', t.arr, 'type="datetime-local"')}</div></div></div>
   ${g?.plan && g.plan.state !== 'confirmed' ? `<div class="opt"><b>${esc(status(g)[0])}</b>${optionOf(g) ? `<p>${esc(optionOf(g).label)}, arriving ${when(optionOf(g).arr)}</p><button class="btn small edge" type="button" data-do="phoneok" data-id="${g.id}">They confirmed by phone</button>` : ''}<button class="btn small edge" type="button" data-do="assign" data-id="${g.id}">Choose a different route</button></div>` : ''}
+  ${g ? `<div class="opt" id="welcome" hidden><b>At the venue</b><p>Shown to them when they reach the gate.</p><div class="grid2">${field('table', 'Table', '', 'maxlength="40"')}${field('room', 'Room', '', 'maxlength="40"')}</div><label class="check"><input type="checkbox" name="vip">Alert us when they arrive (VIP)</label><button class="btn small edge" type="button" data-do="walk" data-id="${g.id}" hidden>Walk them to the gate (simulated)</button></div>` : ''}
   ${foot(g ? 'Save' : 'Add to the book', g ? `<button class="btn edge" type="button" data-do="copyguest" data-id="${g.id}">Copy their link</button>${g.rsvp === 'yes' ? `<button class="btn edge" type="button" data-do="reached" data-id="${g.id}">${g.arrived ? 'Not here yet' : 'Mark as reached'}</button>` : ''}` : '')}${g ? `<div class="danger"><button class="text" type="button" data-do="remove" data-id="${g.id}">Remove from the book</button></div>` : ''}</form>`);
-  const f = submit(async f => { const d = values(f); await act(g ? 'guest.save' : 'guests.add', g ? { ...shape(d), id: g.id } : { guests: [shape(d)] }); shut(); toast(g ? 'Saved' : 'Added to the book'); });
+  const f = submit(async f => { const d = values(f); await act(g ? 'guest.save' : 'guests.add', g ? { ...shape(d), id: g.id } : { guests: [shape(d)] }); if (g) await keepWelcome(g, d); shut(); toast(g ? 'Saved' : 'Added to the book'); });
+  if (g) fillWelcome(f, g);
   const go = () => { $('#trip').hidden = f.elements.rsvp.value !== 'yes'; $('#tripin').hidden = !f.elements.hastrip.checked; }; f.addEventListener('change', go); go(); roadish(f);
 }
+const arrivals = (data) => call(`/api/w/${id}/arrivals`, key, data);
+const welcomeOf = d => ({ table: d.table || null, room: d.room || null, vip: !!d.vip });
+let welcomeWas = null;
+async function fillWelcome(f, g) {
+  const can = await extras(); if (!can.aws) return; welcomeWas = null;
+  let all; try { all = (await arrivals()).guests; } catch { return; }
+  const a = all[g.id] || {}, box = $('#welcome'); if (!box || !f.isConnected) return;
+  f.elements.table.value = a.table ?? ''; f.elements.room.value = a.room ?? ''; f.elements.vip.checked = !!a.vip; welcomeWas = JSON.stringify(welcomeOf(values(f)));
+  $('[data-do=walk]', box).hidden = !(can.arrivals && g.rsvp === 'yes' && !g.arrived); box.hidden = false;
+}
+async function keepWelcome(g, d) { const now = welcomeOf(d); if (welcomeWas === null || JSON.stringify(now) === welcomeWas) return; await arrivals({ type: 'welcome.put', data: { guestId: g.id, ...now } }); }
 const shape = d => ({ name: d.name, phone: d.phone, size: d.size, city: d.city, elder: !!d.elder, rsvp: d.rsvp, trip: d.rsvp === 'yes' && d.hastrip ? { mode: d.mode, number: d.number, dep: d.dep, arr: d.arr, drop: d.drop } : null });
 
 // Reads lines copied from a spreadsheet or typed with commas. Quoted cells may hold commas.
@@ -132,6 +146,7 @@ const doing = {
   todo: () => { tab = 'guests'; show = 'todo'; find = ''; render(); $('.tabs').scrollIntoView(); },
   savelink: async () => { if (await copy(link())) { toast('Family link copied. Save it somewhere safe.'); fresh = false; try { sessionStorage.removeItem('nimantran:new'); } catch {} render(); } else prompt('Copy this link and keep it safe:', link()); },
   copyguest: async e => { const l = guestLink(G(e)); if (await copy(l)) toast('Their link is copied'); else prompt('Copy their link:', l); },
+  walk: async e => { const g = G(e); e.disabled = true; toast('Walking them to the gate. This is simulated.'); try { await arrivals({ type: 'walk.demo', data: { guestId: g.id } }); shut(); } catch (x) { toast(x.message); e.disabled = false; } },
   reached: async e => { const g = G(e); if (await quick('guest.arrived', { id: g.id, arrived: !g.arrived }, g.arrived ? 'Changed back' : 'Marked as reached')) shut(); },
   phoneok: async e => { if (await quick('plan.confirm', { id: e.dataset.id }, 'New plan confirmed')) shut(); },
   remove: async e => { const g = G(e); if (confirm(`Remove ${g.name} from the book? Their link will stop working.`) && await quick('guest.remove', { id: g.id }, 'Removed')) shut(); },
@@ -143,4 +158,6 @@ app.addEventListener('input', e => { if (e.target.id === 'find') { find = e.targ
 $('#copykey').onclick = doing.savelink; $('#settings').onclick = settings;
 setInterval(() => { if (!document.hidden && S && !dialog.open) load(true); }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden && S && !dialog.open) load(true); });
 const nudged = batched(() => { if (S && !dialog.open) load(true); });
-load().then(async () => { if (S && (await extras()).live) follow({ role: 'host', eventId: id, token: key, on: m => { const said = headline(m, S.guests); if (said) toast(said); nudged(); } }); });
+const heard = m => { const said = headline(m, S.guests); if (!said) return; toast(said); if (urgent(m)) notify(said); };
+extras().then(can => { if (!can.live || !canBuzz()) return; const b = Object.assign(document.createElement('button'), { className: 'btn small edge', type: 'button', textContent: 'Buzz me for older guests' }); b.onclick = async () => { b.hidden = (await Notification.requestPermission()) !== 'default'; }; $('#settings').before(b); });
+load().then(async () => { if (S && (await extras()).live) follow({ role: 'host', eventId: id, token: key, on: m => { heard(m); nudged(); } }); });

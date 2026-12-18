@@ -37,7 +37,8 @@ Lambda handler (payload 2.0). `test/smoke.js` checks every route on a running si
 Extra guest routes (Bearer guest token):
 - `GET /api/g/:id/audio` -> `{ url|null }`, short-lived presigned URL to their voice note
 - `POST /api/g/:id/voice` -> `{ ticket }|{ ticket: null }`, see Voice. Null when env `VOICE_SECRET_ARN` is unset.
-`GET /api/health` also returns `{ aws: true, voice: boolean, live: boolean }`. The frontend uses `voice` to show live calls only when they are on, and `live` to open the live channel.
+- Arrivals (R10): `GET|POST /api/w/:id/arrivals`, `GET /api/g/:id/arrival`, `POST /api/g/:id/location`, see [src/maps/ARRIVALS.md](src/maps/ARRIVALS.md)
+`GET /api/health` also returns `{ aws: true, voice: boolean, live: boolean, arrivals: boolean }`. The frontend uses `voice` to show live calls only when they are on, and `live` to open the live channel.
 
 ## Outreach flow (`aws/src/flow/`, agent FLOW)
 Outreach states: `queued`, `preparing`, `ready` (voice note made, waiting for the guest), `confirmed`, `help`, `noreply` (timed out: the family should ring them), `failed` (gave up after retries: the family should ring them). Final: confirmed, help, noreply, failed.

@@ -15,6 +15,8 @@ Exact detail in [aws/DESIGN.md](../aws/DESIGN.md).
 | `W#<eventId>` | `O#<replanId>#<guestId>` | outreach state per household | flow |
 | `W#<eventId>` | `CRASH#<replanId>` | demo crash switch | flow |
 | `L#<ip-hash>` | ... | rate limits | core |
+| `W#<eventId>` | `ARRIVE#<guestId>` | table, room and VIP set by the hosts, location sharing consent, the gate they came in by; `ttl` copied from `META` ([aws/src/maps/ARRIVALS.md](../aws/src/maps/ARRIVALS.md)) | maps |
+| `W#<eventId>` | `FENCES` | which gate geofences were last written to Location Service | maps |
 | `LIVE#<eventId>` | `<connectionId>` | an open live connection: `role`, and for a guest `guestId` and `shard`. Expires after two hours ([aws/src/live/README.md](../aws/src/live/README.md)) | ui |
 
 Every item expires 90 days after the event starts.
