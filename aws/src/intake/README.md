@@ -1,0 +1,66 @@
+# Intake
+
+Reads what a traveller forwards (invitation cards now; tickets in R12) with Amazon Bedrock Data Automation, and keeps the result per traveller. R03 (clash detector), R12 (forward the ticket) and R19 (year-round travel) build on the contract below.
+
+## Contract
+
+```js
+import { storeInvite, readInvite, toCalendar, saveInvite } from './invite.js';
+
+const file = await storeInvite({ travellerId, type: 'application/pdf', body });
+const invite = await readInvite(file);
+const entries = toCalendar(invite);
+await saveInvite(file, invite);
+```
+
+`storeInvite({ travellerId, type, body })` puts the card in S3 and returns `file = { travellerId, docId, type, key }`. Types: `application/pdf`, `image/jpeg`, `image/png`, up to 10 MB. Ids are letters, digits and `-` only.
+
+`readInvite(file)` runs Data Automation on the card, then looks every venue up in Amazon Location. It returns:
+
+```js
+{
+  docId,
+  event: Field,
+  venue: Field,
+  sessions: [{ name: Field, start: Field, end: Field, venue: Field }],
+  review: ['sessions.1.start', 'venue'],
+  blueprint: { name, confidence }
+}
+```
+
+Every `Field` is `{ value, confidence, low }`:
+
+- `value` is what the card says, or `null` when it says nothing. Dates are local times as printed, `YYYY-MM-DDTHH:mm` (or `YYYY-MM-DD` with no time). No time zone: that comes from the event (R14).
+- `confidence` is Data Automation's own score, `0` to `1`. We never make one up: a field it gave no score gets `0`.
+- `low` is `true` when `confidence` is under `LOW_CONFIDENCE` (0.7), when a date isn't a date, or when a value the card must have is missing (`event`, `venue`, a session's `name` and `start`). A session's `end` and `venue` may be empty without being low: many cards say "onwards", and a session without its own place is at the main venue. Low fields are kept and listed in `review` by path, so a screen can ask the traveller to check them. Nothing is dropped.
+- A venue field also has `place: { lat, lon, label, placeId }` from Location's place search, or `null` when nothing was found. Location gives no score here, so there is none.
+
+A file Data Automation doesn't match to the invite blueprint throws an error named `NotAnInvite`.
+
+`toCalendar(invite)` returns one entry per session: `{ title, start, end, venue, place, confidence: { title, start, end, venue }, review }`. A session with no venue of its own takes the card's venue. `review` is `true` if any of its fields is low.
+
+`saveInvite(file, invite)` writes the result to DynamoDB at `U#<travellerId>` / `DOC#<docId>` as `{ kind: 'invite', state: 'read', key, invite, at, ttl }`. A card that isn't an invite is saved with `state: 'unreadable'` and `invite: null`. Writing it twice leaves one item.
+
+## Lambda
+
+`IntakeFn` (`handler` in `invite.js`) takes `{ travellerId, docId, type }` for a card already stored by `storeInvite`, reads it and saves it. It returns `{ docId, state: 'read' | 'unreadable', review }`. Data Automation runs asynchronously; the function polls it every 2 seconds for up to 4 minutes. The same `docId` is the Data Automation client token, so a retried call doesn't start a second job.
+
+## Storage and expiry
+
+| Where | What | Gone after |
+| --- | --- | --- |
+| S3 `cards/<travellerId>/<docId>.<ext>` | the forwarded card | 90 days (bucket lifecycle) |
+| S3 `bda/<travellerId>/<docId>/` | Data Automation's raw output | 1 day |
+| DynamoDB `U#<travellerId>` / `DOC#<docId>` | the fields with confidence | 7 days after the last session, or 90 days after upload when the card has no date |
+
+## The blueprint
+
+`blueprint.json` is the Data Automation blueprint for invitation cards, deployed by `aws/infra/lib/intake.js`. It asks for the event, the main venue, and each session with its own venue when the card gives one. Cards in Hindi, English or both are read as printed; dates are turned into ISO form, with Devanagari numerals and Hindi month names understood. The project routes JPEG and PNG to the document blueprint, so a photo of a card and a PDF are read the same way.
+
+## Environment
+
+`INTAKE_BUCKET`, `INTAKE_PROJECT_ARN`, `INTAKE_PROFILE_ARN`, plus `TABLE`.
+
+## Tests
+
+`aws/test/intake/`. The three fictional cards in `fixtures/` (English PDF, Hindi PNG, mixed Hindi and English JPEG) come with the Data Automation output they are expected to produce (`*.bda.json`), and `fakes.js` plays Data Automation, S3 and Location from those files. The DynamoDB test runs on DynamoDB Local.

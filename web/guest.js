@@ -33,18 +33,18 @@ function draw() { garland($('#garland'), V.guest.rsvp === 'no' && view !== 'form
 function render() {
   const w = V.event; L = T[lang]; document.documentElement.lang = lang; document.title = `${w.one} ${L.and} ${w.two}`;
   app.innerHTML = `<div class="gtop"><span></span><button class="text" data-a="lang" lang="${lang === 'hi' ? 'en' : 'hi'}">${L.other}</button></div><canvas id="garland" aria-hidden="true"></canvas><article class="card"><p class="blessing">${L.blessing}</p><h1 lang="${lang}">${esc(w.one)}<span>${L.and}</span>${esc(w.two)}</h1><p class="place">${when(w.start, lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}<br>${clock(w.start)}<br>${esc(w.venue)}, ${esc(w.city)}</p><p class="dear"><b>${esc(L.dear(V.guest.name))}</b><br>${esc(L.from(w.host))}</p><button class="text" data-a="listen" ${voice() ? '' : 'hidden'}>${L.listen}</button></article><section class="sheet" lang="${lang}">${sheet()}</section>`;
-  draw(); drawNote(); panel?.update(lang, pending() && can.voice); askLang(); const f = $('form', app); if (!f) return;
+  draw(); drawNote(); panel?.update(lang, talkable() && can.voice); askLang(); const f = $('form', app); if (!f) return;
   const go = () => { const m = f.elements.mode.value; $('#num').hidden = $('#drop').hidden = m === 'road'; if (m !== 'road') $('#num span').textContent = L.num[m]; };
   f.addEventListener('change', e => { if (e.target.name === 'mode') { f.elements.drop.value = { flight: 'Airport', train: 'Station', bus: 'Bus stand', road: 'Gate' }[e.target.value]; go(); } if (e.target.name === 'dep' && !f.elements.arr.value) f.elements.arr.value = e.target.value; }); go(); if (!f.elements.dep.value) f.elements.dep.min = stamp(Date.now());
   f.addEventListener('submit', e => { e.preventDefault(); $('.error', app).textContent = ''; const d = values(f); act('rsvp', { rsvp: 'yes', size, city: d.city, elder: !!d.elder, trip: { mode: d.mode, number: d.number, dep: d.dep, arr: d.arr, drop: d.drop } }, L.saved); });
 }
 // Extras that only the AWS version has: a voice note about the new plan, and a call about it.
-let can = {}, note = {}, panel; const player = new Audio(), pending = () => { const g = V.guest, p = V.plan; return !!(g.rsvp === 'yes' && !g.arrived && p?.option && p.state !== 'confirmed'); };
+let can = {}, note = {}, panel; const player = new Audio(), pending = () => { const g = V.guest, p = V.plan; return !!(g.rsvp === 'yes' && !g.arrived && p?.option && p.state !== 'confirmed'); }, talkable = () => pending() || (V.guest.rsvp === 'none' && !V.plan);
 const NOTE_LIFE = 4 * 60000, findNote = async () => { const option = V.plan.option.id, { url } = await call(`/api/g/${id}/audio`, token); note = { url, option, at: Date.now() }; return url; };
 async function more() {
-  if (!pending()) return; can = await extras(); if (!can.aws) return;
+  if (!talkable()) return; can = await extras(); if (!can.aws) return;
   if (can.voice && !panel) try { const { talk } = await import('./talk.js'); if (!panel) { panel = talk({ ticket: async () => (await call(`/api/g/${id}/voice`, token, {})).ticket, refresh, quiet: () => { window.speechSynthesis?.cancel(); player.pause(); } }); app.after(panel.el); } } catch {}
-  panel?.update(lang, pending() && can.voice); if (!player.paused || !pending()) return; try { await findNote(); } catch {} drawNote();
+  panel?.update(lang, talkable() && can.voice); if (!player.paused || !pending()) return; try { await findNote(); } catch {} drawNote();
 }
 // What the voice said doesn't count. Show what the book now holds, without losing the page if the network blinks.
 async function refresh() { const was = V.plan?.state; try { const v = await call('/api/g/' + id, token); V = v; if (view === 'form') return; size = v.guest.size; render(); if (v.plan?.state !== was) toast(L.saved); } catch (e) { toast(e.message); } }
@@ -69,5 +69,5 @@ addEventListener('resize', () => V && draw());
 document.addEventListener('visibilitychange', () => { if (!document.hidden && V && view !== 'form') load(); });
 const nudged = batched(() => { if (V && view !== 'form') load(); });
 let help, helpLang; const askLang = () => { if (help && helpLang !== lang) { helpLang = lang; help.update(lang); } if (help) help.el.hidden = V.guest.rsvp === 'no'; };
-async function helpline() { const { helpline: make } = await import('./helpline.js'); help = make({ greet: async l => (await call(`/api/g/${id}/helpline?lang=${l}`, token)).greeting, ask: (question, l) => call(`/api/g/${id}/helpline`, token, { question, lang: l }), hostPhone: V.event.hostPhone }); document.body.insertBefore(help.el, $('#toast')); askLang(); }
+async function helpline() { const { helpline: make } = await import('./helpline.js'); help = make({ greet: l => call(`/api/g/${id}/helpline?lang=${l}`, token), ask: (question, l) => call(`/api/g/${id}/helpline`, token, { question, lang: l }), hostPhone: V.event.hostPhone }); document.body.insertBefore(help.el, $('#toast')); askLang(); }
 load().then(async () => { const can = V ? await extras() : {}; if (can.helpline) helpline().catch(() => {}); if (can.live) follow({ role: 'guest', eventId: id, token, on: nudged }); });

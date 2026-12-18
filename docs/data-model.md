@@ -14,8 +14,13 @@ Exact detail in [aws/DESIGN.md](../aws/DESIGN.md).
 | `E#<eventId>` | `OUT#<replanId>` | outbox, written with the approval | core |
 | `E#<eventId>` | `O#<replanId>#<guestId>` | outreach state per household | flow |
 | `E#<eventId>` | `CRASH#<replanId>` | demo crash switch | flow |
+| `E#<eventId>` | `PLACE#<placeId>` | a gate, lot or landmark marked by the hosts; `ttl` copied from `META` ([aws/src/maps/README.md](../aws/src/maps/README.md)) | maps |
+| `E#<eventId>` | `RAD#<guestId>#<mode>\|<number>\|<date>#<kind>` | booking radar reminder state: `scheduled` or `sent` ([aws/src/radar/README.md](../aws/src/radar/README.md)) | flow |
+| `E#<eventId>` | `NEWS#<storyId>` | matched story: headline, link, our summary, status, guest ids | risk |
+| `NEWS` | `URL#<hash>` | one article's sorted form, so the model sees it once; 7 days | risk |
 | `L#<ip-hash>` | ... | rate limits | core |
 | `LIVE#<eventId>` | `<connectionId>` | an open live connection: `role`, and for a guest `guestId` and `shard`. Expires after two hours ([aws/src/live/README.md](../aws/src/live/README.md)) | ui |
+| `U#<travellerId>` | `DOC#<docId>` | a forwarded invite card: `{ kind: 'invite', key, invite, at }`, every field `{ value, confidence, low }` ([aws/src/intake/README.md](../aws/src/intake/README.md)). `ttl` 7 days after its last session, or 90 days after upload | intake |
 
 Every item expires 90 days after the event starts.
 
@@ -46,11 +51,26 @@ Proposed keys:
 | `E#<eventId>` | `KB#<factId>` | helpline facts: schedule, parking, menu, rooms | voice |
 | `E#<eventId>` | `ASK#<ms>-<rand>` | a helpline question handed to the hosts: guest id, reason, the question | voice |
 | `HELPLINE` | `SYNC` | a Knowledge Base sync is owed | voice |
+| `E#<eventId>` | `WACODE#<guestId>` | the guest's WhatsApp helpline code | voice |
+| `WACODE#<code>` | `CODE` | which event and guest a WhatsApp code belongs to | voice |
+| `WA#<sha256 of number>` | `LINK` | which guest a WhatsApp sender is; the number itself is never stored | voice |
+| `WAMSG#<hash>` | `SEEN` | a WhatsApp message already answered, kept 2 days | voice |
 | `U#<travellerId>` | `TRIP#<tripId>` | a traveller's trip, event or personal | intake |
 | `U#<travellerId>` | `RAD#<tripId>#<kind>` | booking radar reminder state | flow |
 | `U#<travellerId>` | `DOC#<docId>` | a forwarded invite or ticket, fields with confidence | intake |
 
 Templates are files in `aws/src/templates/<name>.js` (wedding first, then `fest` or `meetup`), not table items, so switching a template needs no data change.
+
+## S3 objects
+
+| Bucket (env) | Key | Holds | Owner |
+| --- | --- | --- | --- |
+| `RISK_BUCKET` | `history/climate.json` | weather history per place and month, counted from Open-Meteo | risk |
+| `RISK_BUCKET` | `history/airlines.json` | DGCA cancellation rate per airline and month | risk |
+| `RISK_BUCKET` | `alerts/latest.json` | live alerts from SACHET and GDACS, pulled every 30 minutes | risk |
+| `RISK_BUCKET` | `notices/latest.json` | railway cancellation and diversion notices beyond the fog list | risk |
+
+No guest data is stored in `RISK_BUCKET`.
 
 ## Rules
 

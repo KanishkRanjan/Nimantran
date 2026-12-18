@@ -8,11 +8,11 @@ const NOW = Date.parse('2026-12-26T09:00:00+05:30'), KEY = 'flight|NV214|2026-12
 const fly = { mode: 'flight', number: 'nv 214', dep: '2026-12-26T14:00', arr: '2026-12-26T15:20', drop: 'Airport' };
 export const train = { label: 'Night train', mode: 'train', number: '12963', dep: '2026-12-26T19:00', arr: '2026-12-27T07:40', drop: 'Station', seats: 20, changes: 0 };
 
-export function sampleEvent(names = ['Nani'], options = [train]) {
+export function sampleEvent(names = ['Nani'], options = [train], invited = { size: 2, rsvp: 'yes', trip: fly }) {
   const m = new Map(), copy = v => v && structuredClone(v);
   const book = new Book({ get: k => copy(m.get(k)), put: (k, v) => m.set(k, copy(v)), delete: k => m.delete(k), list: p => [...m].filter(([k]) => k.startsWith(p)).map(([, v]) => copy(v)) }, () => NOW);
   book.create({ one: 'Meera', two: 'Aarav', host: 'The family', hostPhone: '', venue: 'Lake Garden', city: 'Udaipur', start: '2026-12-27T17:00', lang: 'hi' }, W, 'x');
-  book.act('guests.add', { guests: names.map(name => ({ name, size: 2, rsvp: 'yes', trip: fly })) });
+  book.act('guests.add', { guests: names.map(name => ({ name, ...invited })) });
   const replan = (key = KEY, o = options) => { book.act('replan.draft', { key, options: o }); book.act('replan.approve', { id: book.replans().find(r => r.status === 'draft').id }); };
   if (options) replan();
   return { book, replan, guest: (n = names[0]) => book.guests().find(g => g.name === n) };

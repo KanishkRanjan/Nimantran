@@ -1,10 +1,12 @@
 import { Problem } from '../../../src/event.js';
 import { json, body, caller, allowed } from '../api.js';
 import { routes } from './routes.js';
+import { handler as whatsapp } from './whatsapp.js';
 
 export const ASKS_PER_MINUTE = 12;
 
 export async function handler(event) {
+  if (event.Records?.[0]?.Sns) return whatsapp(event);
   try {
     const method = event.requestContext.http.method, path = event.rawPath, post = method === 'POST';
     if (!await allowed(caller(event), 'helpline', ASKS_PER_MINUTE)) throw new Problem(429, 'Too many questions at once. Wait a minute and ask again.');

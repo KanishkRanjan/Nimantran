@@ -73,7 +73,31 @@ The layer ARN is a constant, `OTEL_LAYER` in `aws/infra/lib/helpline.js`, taken 
 
 One JSON line per answer: `{ event: 'helpline', channel, grounded, handover, reason?, grounding?, relevance?, passages? }`. Never the question, the answer, a name or a token.
 
+## WhatsApp (R16)
+
+`whatsapp.js`. The same `answer()` as the guest page, with `channel: 'whatsapp'`.
+
+- **Linking a number to a guest.** The guest page's helpline box shows "Ask on WhatsApp" when the stack has a WhatsApp number. It opens `wa.me/<number>` with "Namaste! My invitation code is `<code>`" (or the Hindi line) already typed. The code is 8 letters, one per guest (`guestCode`). The first message with a valid code links that sender to the guest. Later messages from the same number use the link, and a new code moves the link.
+- **Replies.**
+  - The first reply after linking is the AI greeting, so every conversation opens by saying it's an AI answering for the hosts.
+  - After that, each text message is answered, and a handover adds the family's number.
+  - A sender with no link gets a bilingual message pointing to the invitation, never an answer.
+  - So do pictures and voice notes: they get a bilingual "text only" message.
+  - A guest who said no is told the helpline is for guests who are coming.
+- **Privacy.** The sender's number is kept only as a SHA-256 hash (`WA#<hash>`), never stored, logged or put in an event. Logs hold `{ event: 'whatsapp', outcome }` only.
+- **Delivery.** End User Messaging Social publishes every WhatsApp event to an SNS topic, which invokes `HelplineFn`. Its handler hands SNS records to `whatsapp.js`. Each WhatsApp message id is handled once (`WAMSG#`, kept 2 days). If the reply fails to send, the mark is cleared and the error rethrown, so Lambda's retry sends it. 6 messages a minute per sender.
+- **Sending.** `SendWhatsAppMessage` with Meta's text message JSON, API `v20.0`, from the stack's one phone number. Replies go out within WhatsApp's 24-hour window, because the guest wrote first, so no message templates are needed.
+
+| pk | sk | Holds |
+| --- | --- | --- |
+| `E#<eventId>` | `WACODE#<guestId>` | `{ code }`, the guest's code |
+| `WACODE#<code>` | `CODE` | `{ eventId, guestId }` |
+| `WA#<sha256 of number>` | `LINK` | `{ eventId, guestId }` |
+| `WAMSG#<hash of message id>` | `SEEN` | handled once, 2 days |
+
+`GET /api/g/:id/helpline` also returns `whatsapp: { number, code, text } | null`.
+
 ## Not here yet
 
-- Voice calls (R01's call server) and WhatsApp (R16) will call `answer()` with `channel: 'call'` or `'whatsapp'`. The call integration waits for R01, which is changing `aws/voice/`.
+- Voice calls (R01's call server) will call `answer()` with `channel: 'call'`. The call integration waits for R01, which is changing `aws/voice/`.
 - Landmark directions beyond "go to Gate 2" use R08's places once it merges. Until then, `PLACE#` items are read if present.

@@ -12,8 +12,10 @@ import { SecretsManagerClient, GetSecretValueCommand } from '@aws-sdk/client-sec
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Problem, hash } from '../../src/event.js';
 import { read, change, createBook, removeBook, ddb, TABLE } from './store.js';
+import { routes as mapsRoutes } from './maps/routes.js';
+import { routes as riskRoutes } from './risk/routes.js';
 
-const MAX_BODY = 400_000, AUDIO_SECONDS = 300;
+const MAX_BODY = 400_000, AUDIO_SECONDS = 300, RISK_PER_MINUTE = 30;
 const HEADERS = {
   'content-type': 'application/json', 'cache-control': 'no-store',
   'content-security-policy': "default-src 'none'; frame-ancestors 'none'", 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff',
@@ -88,7 +90,7 @@ async function audio(id, token) {
 }
 async function voice(id, token) {
   const g = await read(id, b => b.byToken(token), { missing: NO_GUEST }); if (!process.env.VOICE_SECRET_ARN) return { ticket: null };
-  return { ticket: await (await deps.ticket()).sign({ eventId: id, guestId: g.id }, await deps.secret(process.env.VOICE_SECRET_ARN)) };
+  return { ticket: await (await deps.ticket()).sign({ eventId: id, guestId: g.id, purpose: g.plan ? 'plan' : 'rsvp' }, await deps.secret(process.env.VOICE_SECRET_ARN)) };
 }
 
 async function api(event) {
@@ -100,6 +102,11 @@ async function api(event) {
     return json(await createBook(body(event)));
   }
   if (path === '/api/health' && !post) return health();
+  if (path === '/api/risk/score' && post) {
+    if (!await allowed(who, 'risk', RISK_PER_MINUTE)) throw new Problem(429, 'Too many requests. Wait a minute and try again.');
+    return json(await riskRoutes['POST /api/risk/score'](body(event)));
+  }
+  for (const r of mapsRoutes) { const p = r.method === method && path.match(r.path); if (p && r.limit && !await allowed(who, ...r.limit)) throw new Problem(429, 'Too many requests. Wait a minute and try again.'); if (p) return json(await r.run({ params: p.slice(1), token: (event.headers?.authorization || '').replace(/^Bearer /, ''), body: post ? body(event) : {} })); }
   const m = path.match(/^\/api\/(e|g)\/([a-z2-9]{12})(?:\/(audio|voice|outreach\/([a-z2-9]{8})(\/crash)?))?$/), extra = m?.[3]?.split('/')[0];
   if (!m || (extra && ((extra === 'outreach') !== (m[1] === 'e') || post !== (extra === 'voice' || !!m[5])))) throw new Problem(404, 'Not found.');
   const id = m[2], token = (event.headers?.authorization || '').replace(/^Bearer /, ''); if (!/^[a-z2-9]{20,32}$/.test(token)) throw new Problem(404, 'This link is incomplete. Copy all of it and try again.');
