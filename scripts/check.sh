@@ -54,8 +54,15 @@ suite() {
   local name=$1 dir=$2
   step "$name ($dir)"
   if [ ! -d "$dir/node_modules" ]; then (cd "$dir" && npm ci --silent) || { failed+=("$name: npm ci"); return; }; fi
-  (cd "$dir" && npm test 2>&1) | tail -n 9
-  [ "${PIPESTATUS[0]}" -eq 0 ] || failed+=("$name")
+  local log
+  log=$(mktemp)
+  if (cd "$dir" && npm test >"$log" 2>&1); then
+    tail -n 9 "$log"
+  else
+    cat "$log"
+    failed+=("$name")
+  fi
+  rm -f "$log"
 }
 
 check_comments
