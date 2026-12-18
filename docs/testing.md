@@ -14,7 +14,7 @@ From the repo root. It installs what's missing, starts DynamoDB Local in Docker 
 
 | Suite | Command | Covers | Needs |
 | --- | --- | --- | --- |
-| root | `npm test` | `src/wedding.js` rules, `web/plan.js`, `web/fog.js`, the task board in `scripts/tasks.js` (with a fake `gh` and `git`) | nothing |
+| root | `npm test` | `src/event.js` rules, `web/plan.js`, `web/fog.js`, the task board in `scripts/tasks.js` (with a fake `gh` and `git`) | nothing |
 | aws | `cd aws && npm run db && npm test` | store, API, outreach flow, chaos runs, UI wiring | Docker (DynamoDB Local on 8101) |
 | infra | `cd aws/infra && npm test` | CDK stack: every resource, permission and alarm | `npm ci` in the root and in `aws/` first: CDK bundles the Lambda code with the root's esbuild and `aws/`'s packages |
 | voice | `cd aws/voice && npm test` | voice server, call rules, tools, tickets | nothing |

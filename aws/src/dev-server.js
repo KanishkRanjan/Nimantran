@@ -25,7 +25,7 @@ export function pageHeaders(guest) {
 }
 
 async function page(path) {
-  const guest = /^\/g\/[a-z2-9]{12}\/?$/.test(path), name = guest ? 'guest.html' : /^\/w\/[a-z2-9]{12}\/?$/.test(path) ? 'host.html' : PAGES[path] || normalize(path).replace(/^\/+/, '');
+  const guest = /^\/g\/[a-z2-9]{12}\/?$/.test(path), name = guest ? 'guest.html' : /^\/e\/[a-z2-9]{12}\/?$/.test(path) ? 'host.html' : PAGES[path] || normalize(path).replace(/^\/+/, '');
   const send = async (file, status) => ({ status, headers: { ...pageHeaders(guest), 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache' }, body: await readFile(join(WEB, file)) });
   try { if (!TYPES[extname(name)]) throw 0; return await send(name, 200); } catch { return send('404.html', 404); }
 }

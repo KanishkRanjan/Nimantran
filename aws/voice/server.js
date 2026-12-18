@@ -43,11 +43,11 @@ export function voiceServer({ secret, origins, read, change, spend, openStream, 
     held = true; taken++;
     try {
       const claim = verify(query.get('ticket'), secret); if (!claim || !await spend(claim)) return refuse('ticket');
-      key = claim.weddingId + '.' + claim.guestId; if (often(key)) return refuse('often');
-      const home = await read(claim.weddingId, book => { book.guest(claim.guestId); return book.meta.lang; }); if (asked !== 'hi' && asked !== 'en') lang = home;
+      key = claim.eventId + '.' + claim.guestId; if (often(key)) return refuse('often');
+      const home = await read(claim.eventId, book => { book.guest(claim.guestId); return book.meta.lang; }); if (asked !== 'hi' && asked !== 'en') lang = home;
       if (ws.readyState !== ws.OPEN) return free(); if (draining) return refuse('busy');
       live.get(key)?.end('replaced'); // the same household called again, perhaps after a reload
-      call = new Call({ weddingId: claim.weddingId, guestId: claim.guestId, lang, read, change, openStream, limits, send, play: b => { if (ws.readyState === ws.OPEN) ws.send(b, { binary: true }); }, waiting: () => ws.bufferedAmount,
+      call = new Call({ eventId: claim.eventId, guestId: claim.guestId, lang, read, change, openStream, limits, send, play: b => { if (ws.readyState === ws.OPEN) ws.send(b, { binary: true }); }, waiting: () => ws.bufferedAmount,
         ended: ({ reason, error }) => { if (live.get(key) === call) live.delete(key); free(); hang(); log({ event: 'call', reason, error, seconds: Math.round((Date.now() - began) / 1000) }); } });
       live.set(key, call); call.start();
     } catch (e) { log({ event: 'fault', error: e?.name }); refuse(e?.status === 404 ? 'gone' : 'model'); }

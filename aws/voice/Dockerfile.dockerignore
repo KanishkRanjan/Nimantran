@@ -1,6 +1,6 @@
 *
 !package.json
-!src/wedding.js
+!src/event.js
 !web/plan.js
 !aws/src/store.js
 !aws/voice/*.js

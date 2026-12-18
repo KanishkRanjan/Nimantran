@@ -6,7 +6,7 @@ function handler(event) {
   const request = event.request, path = request.uri;
   let file = path;
   if (path === '/') file = '/index.html';
-  else if (/^\/w\/[a-z2-9]{12}\/?$/.test(path)) file = '/host.html';
+  else if (/^\/e\/[a-z2-9]{12}\/?$/.test(path)) file = '/host.html';
   else if (/^\/g\/[a-z2-9]{12}\/?$/.test(path)) file = '/guest.html';
   else if (FILES.includes(path + '.html')) file = path + '.html';
   if (!FILES.includes(file)) return NOT_FOUND;

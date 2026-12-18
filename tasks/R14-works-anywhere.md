@@ -13,7 +13,7 @@ GDACS and WMO alerts, time zones, and an overseas guest flow with a visa reminde
 
 ## Exists today
 
-Times assume IST: `mins()` in `src/wedding.js` adds `+05:30`.
+Times assume IST: `mins()` in `src/event.js` adds `+05:30`.
 
 ## Build
 

@@ -5,7 +5,7 @@
     "Every household": {
       "Type": "Map",
       "ItemsPath": "$.guestIds",
-      "ItemSelector": { "weddingId.$": "$.weddingId", "replanId.$": "$.replanId", "wait.$": "$.wait", "guestId.$": "$$.Map.Item.Value" },
+      "ItemSelector": { "eventId.$": "$.eventId", "replanId.$": "$.replanId", "wait.$": "$.wait", "guestId.$": "$$.Map.Item.Value" },
       "MaxConcurrency": 1000,
       "ToleratedFailurePercentage": 100,
       "Label": "Households",
@@ -19,9 +19,9 @@
             "Resource": "arn:aws:states:::sqs:sendMessage.waitForTaskToken",
             "Parameters": {
               "QueueUrl": "${QueueUrl}",
-              "MessageGroupId.$": "States.Format('{}-{}', $.weddingId, $.guestId)",
+              "MessageGroupId.$": "States.Format('{}-{}', $.eventId, $.guestId)",
               "MessageDeduplicationId.$": "States.Hash($$.Task.Token, 'SHA-256')",
-              "MessageBody": { "weddingId.$": "$.weddingId", "replanId.$": "$.replanId", "guestId.$": "$.guestId", "token.$": "$$.Task.Token" }
+              "MessageBody": { "eventId.$": "$.eventId", "replanId.$": "$.replanId", "guestId.$": "$.guestId", "token.$": "$$.Task.Token" }
             },
             "TimeoutSecondsPath": "$.wait",
             "ResultSelector": {},
@@ -39,7 +39,7 @@
           "Could not ask": {
             "Type": "Task",
             "Resource": "arn:aws:states:::lambda:invoke",
-            "Parameters": { "FunctionName": "${SettleFunctionArn}", "Payload": { "action": "failed", "weddingId.$": "$.weddingId", "replanId.$": "$.replanId", "guestId.$": "$.guestId" } },
+            "Parameters": { "FunctionName": "${SettleFunctionArn}", "Payload": { "action": "failed", "eventId.$": "$.eventId", "replanId.$": "$.replanId", "guestId.$": "$.guestId" } },
             "ResultSelector": {},
             "TimeoutSeconds": 60,
             "Retry": [{ "ErrorEquals": ["States.ALL"], "IntervalSeconds": 2, "BackoffRate": 2, "MaxAttempts": 6, "MaxDelaySeconds": 60, "JitterStrategy": "FULL" }],
@@ -55,7 +55,7 @@
     "Nobody left waiting": {
       "Type": "Task",
       "Resource": "arn:aws:states:::lambda:invoke",
-      "Parameters": { "FunctionName": "${SettleFunctionArn}", "Payload": { "action": "sweep", "weddingId.$": "$.weddingId", "replanId.$": "$.replanId" } },
+      "Parameters": { "FunctionName": "${SettleFunctionArn}", "Payload": { "action": "sweep", "eventId.$": "$.eventId", "replanId.$": "$.replanId" } },
       "OutputPath": "$.Payload",
       "TimeoutSeconds": 120,
       "Retry": [{ "ErrorEquals": ["States.ALL"], "IntervalSeconds": 3, "BackoffRate": 2, "MaxAttempts": 20, "MaxDelaySeconds": 300, "JitterStrategy": "FULL" }],

@@ -19,8 +19,8 @@ export class Feed {
 
 export class Call {
   // send(object) and play(buffer) go to the browser; waiting() is how many bytes it hasn't taken yet.
-  constructor({ weddingId, guestId, lang, read, change, openStream, send, play, waiting = () => 0, ended = () => {}, limits = {} }) {
-    Object.assign(this, { lang, openStream, send, play, waiting, ended, max: { ...LIMITS, ...limits }, run: toolbox({ weddingId, guestId, read, change }) });
+  constructor({ eventId, guestId, lang, read, change, openStream, send, play, waiting = () => 0, ended = () => {}, limits = {} }) {
+    Object.assign(this, { lang, openStream, send, play, waiting, ended, max: { ...LIMITS, ...limits }, run: toolbox({ eventId, guestId, read, change }) });
     this.feed = new Feed(); this.abort = new AbortController(); this.prompt = randomUUID(); this.mic = randomUUID();
     this.blocks = new Map(); this.line = []; this.lined = 0; this.playhead = 0; this.muted = false; // speech on its way to the browser
     this.round = 0; this.heard = 0; this.part = 0; this.reply = null; this.fresh = true; this.done = false; this.work = Promise.resolve();

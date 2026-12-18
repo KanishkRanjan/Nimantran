@@ -4,13 +4,13 @@ A guest taps Talk on the invitation page and hears their new travel plan in Hind
 
 ## Files
 
-- `ticket.js`: 60-second, single-use call tickets. The API imports it.
+- `ticket.js`: 60-second, single-use call tickets, shaped `eventId.guestId.expiry.nonce.mac`. One ticket opens one call for one household. `verify` returns `{ eventId, guestId, nonce, expires }`, or null for anything forged, changed or late. The API imports it.
 - `server.js`: who may connect, and how much they may send. `call.js`: one call. `tools.js`: what the model may do. `words.js`: the prompt and every travel sentence.
 - `bedrock.js`: the only file that talks to Bedrock. `index.js`: settings and start-up.
 
 ## Rules the server enforces, whatever the model says
 
-- The household comes from the ticket. Tools take no guest or wedding id.
+- The household comes from the ticket. Tools take no guest or event id.
 - `confirm_plan` needs the option id `get_plan` returned in this call, on the same replan. It works only after at least 4 seconds of speech reached the browser without interruption and the guest then spoke.
 - The guest's latest answer must also contain a clear yes, in Hindi or English, with no "no", doubt or question in it (`agreed` in `words.js`). Anything else is asked again.
 - The server can't judge whether the speech was really the plan, or fix a misheard answer. The page still shows the plan and its buttons.
@@ -36,7 +36,7 @@ Access logs of a load balancer or CDN would record the ticket in the URL. Leave 
 
 ## Messages
 
-Connect to `/voice?ticket=...&lang=hi|en`. `lang` is optional and falls back to the wedding's language. Wait for `ready`, then send 16 kHz mono PCM16 frames of at most 16 KB (about 32 ms each is best) without a break, silence included. Speech comes back as 24 kHz mono PCM16.
+Connect to `/voice?ticket=...&lang=hi|en`. `lang` is optional and falls back to the event's language. Wait for `ready`, then send 16 kHz mono PCM16 frames of at most 16 KB (about 32 ms each is best) without a break, silence included. Speech comes back as 24 kHz mono PCM16.
 
 On `interrupted`, drop any audio you have queued. After `plan`, reload the invitation. An `error` is always followed by `end`, whose reason is `guest`, `done`, `ended`, `idle`, `time`, `replaced`, `restart` or `error`.
 

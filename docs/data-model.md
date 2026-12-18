@@ -8,12 +8,12 @@ Exact detail in [aws/DESIGN.md](../aws/DESIGN.md).
 
 | pk | sk | Holds | Owner |
 | --- | --- | --- | --- |
-| `W#<eventId>` | `META` | `{ v, data }`: event details and book version | core |
-| `W#<eventId>` | `G#00`..`G#31` | guests, sharded by guest id so any change fits one transaction | core |
-| `W#<eventId>` | `R#<replanId>` | a re-plan | core |
-| `W#<eventId>` | `OUT#<replanId>` | outbox, written with the approval | core |
-| `W#<eventId>` | `O#<replanId>#<guestId>` | outreach state per household | flow |
-| `W#<eventId>` | `CRASH#<replanId>` | demo crash switch | flow |
+| `E#<eventId>` | `META` | `{ v, data }`: event details and book version | core |
+| `E#<eventId>` | `G#00`..`G#31` | guests, sharded by guest id so any change fits one transaction | core |
+| `E#<eventId>` | `R#<replanId>` | a re-plan | core |
+| `E#<eventId>` | `OUT#<replanId>` | outbox, written with the approval | core |
+| `E#<eventId>` | `O#<replanId>#<guestId>` | outreach state per household | flow |
+| `E#<eventId>` | `CRASH#<replanId>` | demo crash switch | flow |
 | `L#<ip-hash>` | ... | rate limits | core |
 
 Every item expires 90 days after the event starts.

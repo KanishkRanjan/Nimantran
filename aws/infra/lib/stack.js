@@ -33,7 +33,7 @@ export class Nimantran extends Stack {
   get availabilityZones() { return ['us-east-1a', 'us-east-1b']; }
 
   constructor(scope, id, { voice = false, siteHost, alarmEmail, waitSeconds, ...props }) {
-    super(scope, id, { description: 'Nimantran: wedding guest travel', ...props });
+    super(scope, id, { description: 'Nimantran: event guest travel', ...props });
     const DESTROY = RemovalPolicy.DESTROY;
 
     // Storage

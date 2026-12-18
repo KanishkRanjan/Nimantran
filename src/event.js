@@ -44,11 +44,11 @@ export class Book {
     this.store.put('meta', { ...m, id, keyHash, created: this.now() });
   }
   hostView() {
-    const { keyHash, ...wedding } = this.meta, guests = this.guests(), names = Object.fromEntries(guests.map(g => [g.id, g.name]));
+    const { keyHash, ...event } = this.meta, guests = this.guests(), names = Object.fromEntries(guests.map(g => [g.id, g.name]));
     // Meet people where the new plan brings them, never at a cancelled arrival. Skip anyone already here.
     const arrival = g => g.plan && g.plan.state !== 'confirmed' ? g.plan.option && this.replan(g.plan.replan).options.find(o => o.id === g.plan.option) : g.trip;
     const cars = packCars(guests.filter(g => g.rsvp === 'yes' && !g.arrived).map(g => ({ g, t: arrival(g) })).filter(x => x.t && x.t.drop !== 'Gate').map(({ g, t }) => ({ id: g.id, size: g.size, arr: mins(t.arr), drop: t.drop })));
-    return { wedding, guests: guests.map(g => ({ ...g, key: tripKey(g.trip) })), replans: this.replans().sort((a, b) => b.made - a.made).map(r => ({ ...r, used: this.used(r) })), cars: cars.map(c => ({ ...c, who: c.who.map(w => ({ ...w, name: names[w.id] })) })), now: this.now() };
+    return { event, guests: guests.map(g => ({ ...g, key: tripKey(g.trip) })), replans: this.replans().sort((a, b) => b.made - a.made).map(r => ({ ...r, used: this.used(r) })), cars: cars.map(c => ({ ...c, who: c.who.map(w => ({ ...w, name: names[w.id] })) })), now: this.now() };
   }
   used(r) { const u = Object.fromEntries(r.options.map(o => [o.id, 0])); for (const g of this.guests()) if (g.plan?.replan === r.id && g.plan.option) u[g.plan.option] += g.size; return u; }
 
@@ -74,7 +74,7 @@ export class Book {
   act(type, d) {
     d = d && typeof d === 'object' ? d : {};
     const actions = {
-      'wedding.save': () => {
+      'event.save': () => {
         const m = this.details(d); // the erase timer runs from this date, so a mistyped old year must never get through
         if (m.start !== this.meta.start && mins(m.start) < this.now() / 60000) bad('Choose a ceremony time that hasn’t passed.');
         this.store.put('meta', { ...this.meta, ...m });
@@ -134,7 +134,7 @@ export class Book {
   guestView(token) {
     const g = this.byToken(token), { one, two, host, hostPhone, venue, city, start, lang } = this.meta;
     let plan = null; if (g.plan) { const o = g.plan.option && this.store.get('r:' + g.plan.replan)?.options.find(x => x.id === g.plan.option); const r = this.store.get('r:' + g.plan.replan); plan = { id: g.plan.replan, state: g.plan.state, cancelled: r ? { mode: r.key.split('|')[0], number: r.key.split('|')[1] } : null, option: o ? { id: o.id, label: o.label, mode: o.mode, number: o.number, dep: o.dep, arr: o.arr, drop: o.drop, changes: o.changes } : null }; }
-    return { wedding: { one, two, host, hostPhone, venue, city, start, lang }, guest: { name: g.name, size: g.size, city: g.city, elder: g.elder, rsvp: g.rsvp, trip: g.trip, arrived: !!g.arrived }, plan };
+    return { event: { one, two, host, hostPhone, venue, city, start, lang }, guest: { name: g.name, size: g.size, city: g.city, elder: g.elder, rsvp: g.rsvp, trip: g.trip, arrived: !!g.arrived }, plan };
   }
   guestAct(token, type, d) {
     d = d && typeof d === 'object' ? d : {};

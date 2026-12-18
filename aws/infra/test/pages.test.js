@@ -8,10 +8,10 @@ const run = (code, uri, headers = {}) => JSON.parse(JSON.stringify(vm.runInNewCo
 const code = pagesCode(), id = 'abc234defg56';
 
 test('each address opens the right page', () => {
-  for (const [uri, file] of Object.entries({ '/': '/index.html', '/new': '/new.html', '/privacy': '/privacy.html', [`/w/${id}`]: '/host.html', [`/w/${id}/`]: '/host.html', [`/g/${id}`]: '/guest.html', '/app.css': '/app.css', '/fonts/rozha-latin.woff2': '/fonts/rozha-latin.woff2' })) assert.equal(run(code, uri).uri, file, uri);
+  for (const [uri, file] of Object.entries({ '/': '/index.html', '/new': '/new.html', '/privacy': '/privacy.html', [`/e/${id}`]: '/host.html', [`/e/${id}/`]: '/host.html', [`/g/${id}`]: '/guest.html', '/app.css': '/app.css', '/fonts/rozha-latin.woff2': '/fonts/rozha-latin.woff2' })) assert.equal(run(code, uri).uri, file, uri);
 });
 test('anything else is a real 404 with the security headers', () => {
-  for (const uri of ['/nope', '/w/short', `/w/${id}/x`, '/w/ABC234DEFG56', '/_headers', '/.DS_Store', '/../api.js', '/fonts/', '//']) {
+  for (const uri of ['/nope', '/e/short', `/e/${id}/x`, '/e/ABC234DEFG56', '/_headers', '/.DS_Store', '/../api.js', '/fonts/', '//']) {
     const r = run(code, uri); assert.equal(r.statusCode, 404, uri); assert.match(r.body.data, /guest list/); assert.match(r.headers['content-security-policy'].value, /default-src 'none'/);
   }
 });
