@@ -64,3 +64,26 @@ A file Data Automation doesn't match to the invite blueprint throws an error nam
 ## Tests
 
 `aws/test/intake/`. The three fictional cards in `fixtures/` (English PDF, Hindi PNG, mixed Hindi and English JPEG) come with the Data Automation output they are expected to produce (`*.bda.json`), and `fakes.js` plays Data Automation, S3 and Location from those files. The DynamoDB test runs on DynamoDB Local.
+
+## Tickets (R12)
+
+```js
+import { storeTicket, readTicket, saveTicket, shareTicket } from './ticket.js';
+
+const file = await storeTicket({ travellerId, type: 'application/pdf', body });
+const ticket = await readTicket(file);
+await saveTicket(file, ticket);
+await shareTicket({ travellerId, docId: file.docId, weddingId, token, consent: true, edits: { arr: '2026-12-26T08:05' }, drop: 'Station' });
+```
+
+`readTicket(file)` returns `{ docId, mode, pnr, number, from, to, dep, arr, review, blueprint }`. Every field is `{ value, confidence, low }` as for invites. `mode` is `train` when `trainNumber()` from `web/fog.js` finds one five-digit number, `flight` when the number is an airline code and one to four digits (`6E2045`), otherwise `null` and `number` is low. `pnr` is low unless it is ten digits or six letters and digits. `dep` and `arr` must be `YYYY-MM-DDTHH:mm` Indian time and `arr` after `dep`, or they are low. Low fields are kept and listed in `review`. A file that matches no ticket blueprint throws `NotATicket`.
+
+`TicketFn` (`handler` in `ticket.js`) reads and saves a stored ticket at `U#<travellerId>` / `DOC#<docId>` as `{ kind: 'ticket', state: 'read' | 'unreadable' | 'shared', ticket }`, expiring 7 days after arrival. It uses the same project as invites; the project holds both blueprints and the matched blueprint name decides which reader accepts the file.
+
+### Consent
+
+`shareTicket` does nothing, and returns `{ shared: false }`, unless `consent === true`. With consent it saves the trip through the book's guest `rsvp` action (so the trip rules apply, and a bad trip changes nothing), with the guest's size, city and elder flag kept. The drop defaults to Station for trains and Airport for flights, so the guest appears in the host's Pickups (`packCars`). A low field has to be corrected in `edits` (`number`, `dep`, `arr`) before sharing, or the call fails with `Check the ... before sharing`.
+
+### Privacy
+
+The PNR stays on the traveller's own `DOC#` item. It is not part of the trip, is not logged, and is never in the host or any guest view. Logs carry only the mode and counts. Sharing the PNR with the host needs a field on the guest in `src/wedding.js` (core lane); it is left out until core adds one.

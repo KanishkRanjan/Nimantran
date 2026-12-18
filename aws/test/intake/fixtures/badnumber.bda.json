@@ -1,0 +1,58 @@
+{
+ "matched_blueprint": {
+  "arn": "arn:aws:bedrock:us-east-1:111111111111:blueprint/ticket",
+  "name": "nimantran-travel-ticket",
+  "confidence": 1
+ },
+ "document_class": {
+  "type": "Travel ticket"
+ },
+ "inference_result": {
+  "pnr": "12",
+  "number": "Rajdhani",
+  "from": "Delhi",
+  "to": "Jaipur",
+  "departure": "2026-12-26T06:15",
+  "arrival": "2026-12-26T05:00"
+ },
+ "explainability_info": [
+  {
+   "pnr": {
+    "success": true,
+    "confidence": 0.95,
+    "value": "12",
+    "type": "string"
+   },
+   "number": {
+    "success": true,
+    "confidence": 0.95,
+    "value": "Rajdhani",
+    "type": "string"
+   },
+   "from": {
+    "success": true,
+    "confidence": 0.95,
+    "value": "Delhi",
+    "type": "string"
+   },
+   "to": {
+    "success": true,
+    "confidence": 0.95,
+    "value": "Jaipur",
+    "type": "string"
+   },
+   "departure": {
+    "success": true,
+    "confidence": 0.95,
+    "value": "2026-12-26T06:15",
+    "type": "string"
+   },
+   "arrival": {
+    "success": true,
+    "confidence": 0.95,
+    "value": "2026-12-26T05:00",
+    "type": "string"
+   }
+  }
+ ]
+}

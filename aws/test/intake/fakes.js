@@ -73,3 +73,12 @@ export function fakeWorld(io, more = {}) {
   Object.assign(io, { s3, bda, places, sleep: async () => {} });
   return { s3, bda, places, outputs };
 }
+
+export const TICKETS = { train: 'application/pdf', flight: 'image/jpeg', badnumber: 'image/png' };
+
+export function fakeTicketWorld(io, more = {}) {
+  const s3 = new FakeS3(), outputs = Object.fromEntries(Object.keys(TICKETS).map(n => [n, output(n)]));
+  const bda = new FakeDataAutomation(s3, outputs, more);
+  Object.assign(io, { s3, bda, sleep: async () => {} });
+  return { s3, bda, outputs };
+}
