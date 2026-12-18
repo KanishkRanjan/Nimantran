@@ -49,7 +49,7 @@ Data         DynamoDB (events, guests, trips) · S3 (history tables, invites, ti
 | R8 | Directions | `aws/src/maps/directions.js` | host-marked gates and landmarks |
 | R9 | Re-plan workflow | `aws/src/flow/` | today's replan, approval and outreach |
 | R10 | Arrival alerts | `aws/src/maps/arrival.js` | today's `arrived` action |
-| R11 | Control room | `web/host.*` | today's host page, plus a live channel |
+| R11 | Control room | `web/host.*`, `aws/src/live/` | today's host page, plus the live channel (API Gateway WebSocket at `/live`) |
 | R12 | Forward the ticket | `aws/src/intake/ticket.js` | `trainNumber()` in `web/fog.js`, `setTrip` in `Book` |
 | R13 | Shared pickups | `aws/src/maps/pickups.js` | `packCars()` in `web/plan.js` |
 | R14 | Works anywhere | `aws/src/risk/`, time zones in core | IST is hard-coded today in `mins()` |
@@ -63,4 +63,4 @@ Data         DynamoDB (events, guests, trips) · S3 (history tables, invites, ti
 
 - Lanes don't call each other's internals. They use the contract functions in [lanes.md](lanes.md), or events.
 - Events between lanes go through EventBridge on the default bus with source `nimantran.<lane>` and a `detail-type` named in [lanes.md](lanes.md) (`radar.planb`, `news.match`, `guest.arrived`). The detail always carries `eventId`, never personal data beyond guest ids.
-- The browser hears about changes through one live channel (R11). Until that exists, pages poll `GET` routes.
+- The browser hears about changes through one live channel (R11): `aws/src/live/` forwards book changes and lane events to open pages. Pages still poll `GET` routes as a fallback.

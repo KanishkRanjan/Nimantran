@@ -15,6 +15,7 @@ Exact detail in [aws/DESIGN.md](../aws/DESIGN.md).
 | `E#<eventId>` | `O#<replanId>#<guestId>` | outreach state per household | flow |
 | `E#<eventId>` | `CRASH#<replanId>` | demo crash switch | flow |
 | `L#<ip-hash>` | ... | rate limits | core |
+| `LIVE#<eventId>` | `<connectionId>` | an open live connection: `role`, and for a guest `guestId` and `shard`. Expires after two hours ([aws/src/live/README.md](../aws/src/live/README.md)) | ui |
 
 Every item expires 90 days after the last session starts.
 

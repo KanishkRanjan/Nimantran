@@ -1,5 +1,6 @@
 import { $, esc, count, call, extras, toast, when, stamp, copy, values } from './common.js';
 import { fogCheck, CHECKED } from './fog.js';
+import { follow, batched, headline } from './live.js';
 const id = location.pathname.split('/')[2], app = $('#app'), dialog = $('#dialog'), store = 'nimantran:' + id;
 let key = location.hash.slice(1), S, tab = 'guests', find = '', show = 'all', last = '', fresh = false;
 try { if (key) localStorage.setItem(store, key); else key = localStorage.getItem(store) || ''; fresh = sessionStorage.getItem('nimantran:new') === id; } catch {}
@@ -153,4 +154,5 @@ app.addEventListener('keydown', e => { if (e.target.role !== 'tab' && e.target.g
 app.addEventListener('input', e => { if (e.target.id === 'find') { find = e.target.value; render(); } if (e.target.id === 'show') { show = e.target.value; render(); } });
 $('#copykey').onclick = doing.savelink; $('#settings').onclick = settings;
 setInterval(() => { if (!document.hidden && S && !dialog.open) load(true); }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden && S && !dialog.open) load(true); });
-load();
+const nudged = batched(() => { if (S && !dialog.open) load(true); });
+load().then(async () => { if (S && (await extras()).live) follow({ role: 'host', eventId: id, token: key, on: m => { const said = headline(m, S.guests); if (said) toast(said); nudged(); } }); });
