@@ -10,7 +10,7 @@ A lane is a slice of the repo that one agent can work in without stepping on ano
 | maps | `aws/src/maps/` | R8, R10, R13 | Backend |
 | voice | `aws/voice/`, `aws/src/helpline/` | R1, R7, R16, R17 | AI |
 | intake | `aws/src/intake/` | R2, R3, R12, R19 | AI |
-| ui | `web/` except `plan.js` and `fog.js` | R11, the screens of every other requirement | Kanishk |
+| ui | `app/`, `web/` except `plan.js` and `fog.js`, `aws/src/live/`, `aws/infra/lib/ui.js` | R11, the screens of every other requirement | Kanishk |
 | infra | `aws/infra/lib/stack.js`, `aws/infra/app.js`, `aws/infra/deploy.js`, `aws/infra/package.json` | wiring for all of the above | shared, see below |
 
 Each lane also owns its tests: `test/` for the root, `aws/test/<lane>/` for the Lambda code, `aws/voice/test/`, `aws/infra/test/<lane>.test.js`.
@@ -44,18 +44,20 @@ Write these down in the lane's `README.md` (`aws/src/<lane>/README.md`) as soon 
 ### risk
 
 - `score(leg, { now })` returns `{ score: 0..100, band: 'low'|'medium'|'high', reasons: [string], sources: [{ name, url, checked }] }`. Every number in `reasons` has a source or is computed in the same module.
-- News watch emits `news.match { eventId, guestIds, story: { headline, url, outlet, status: 'reported'|'confirmed' } }`. It stores only headline, link and our own one-line summary.
+- News watch emits `news.match { eventId, guestIds, story: { id, headline, url, outlet, summary, status: 'reported'|'confirmed', replay: null|{ of } } }` (source `nimantran.news`). It stores only headline, link and our own one-line summary. Detail in `aws/src/news/README.md`.
 
 ### maps
 
 - Venue, gates and host-marked landmarks per event. `directions(eventId, from)` returns a Google Maps link to the right gate plus spoken landmark steps.
 - Geofence entry emits `guest.arrived { eventId, guestId, gate }`.
+- Live positions for the control room map: `guest.location { eventId, guestId, lat, lng, simulated? }` while a guest shares their location, and `driver.location { eventId, driverId, lat, lng, simulated? }` for pickup cars. Only hosts receive them (`aws/src/live/README.md`).
 - Pickups: `groupPickups(arrivals)` returns cars, using Location Service `OptimizeWaypoints`.
 
 ### voice
 
 - RSVP call tools write through `change()` only, for the guest named by the call ticket, never by the model.
-- Helpline: `answer({ eventId, guestId, channel, question })` returns `{ text, grounded: boolean, handover: boolean }`. The same function serves calls (R7) and WhatsApp (R16).
+- Helpline: `answer({ eventId, guestId, channel, question, lang? })` returns `{ text, grounded: boolean, handover: boolean, emergency?: true }`. The same function serves the guest page and calls (R7) and WhatsApp (R16). Contract: [aws/src/helpline/README.md](../aws/src/helpline/README.md).
+- Handovers and emergencies emit `helpline.handover { eventId, guestId, channel, reason, askId }` and `helpline.emergency { eventId, guestId, channel, askId }`. The question itself stays in the `ASK#` item, for the hosts.
 
 ### intake
 
@@ -65,7 +67,7 @@ Write these down in the lane's `README.md` (`aws/src/<lane>/README.md`) as soon 
 ### ui
 
 - No AWS-only feature shows unless `GET /api/health` says it is available.
-- The control room updates without a page refresh.
+- The control room updates without a page refresh. Any EventBridge event with source `nimantran.<lane>` and `detail.eventId` reaches the hosts' pages as `{ type: 'event', kind, detail }`; guest pages only get a nudge to reload their own view ([aws/src/live/README.md](../aws/src/live/README.md)).
 - All wording comes from the event's template.
 
 ### infra
