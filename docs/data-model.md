@@ -14,6 +14,7 @@ Exact detail in [aws/DESIGN.md](../aws/DESIGN.md).
 | `W#<eventId>` | `OUT#<replanId>` | outbox, written with the approval | core |
 | `W#<eventId>` | `O#<replanId>#<guestId>` | outreach state per household | flow |
 | `W#<eventId>` | `CRASH#<replanId>` | demo crash switch | flow |
+| `W#<eventId>` | `RAD#<guestId>#<mode>\|<number>\|<date>#<kind>` | booking radar reminder state: `scheduled` or `sent` ([aws/src/radar/README.md](../aws/src/radar/README.md)) | flow |
 | `L#<ip-hash>` | ... | rate limits | core |
 
 Every item expires 90 days after the event starts.
