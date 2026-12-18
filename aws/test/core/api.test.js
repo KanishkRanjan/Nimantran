@@ -45,9 +45,10 @@ test('the viewer address counts only with CloudFront’s secret', () => {
 });
 
 test('health says it is AWS', async () => {
-  assert.deepEqual(await call('GET', '/api/health'), { status: 200, ok: true, storage: true, aws: true, voice: false, live: false, map: null }); process.env.VOICE_SECRET_ARN = 'x'; assert.equal((await call('GET', '/api/health')).voice, true);
+  assert.deepEqual(await call('GET', '/api/health'), { status: 200, ok: true, storage: true, aws: true, voice: false, live: false, map: null, helpline: false }); process.env.VOICE_SECRET_ARN = 'x'; assert.equal((await call('GET', '/api/health')).voice, true);
   process.env.LIVE = 'on'; assert.equal((await call('GET', '/api/health')).live, true); delete process.env.LIVE;
   process.env.MAP_STYLE = 'https://maps.example/style'; assert.equal((await call('GET', '/api/health')).map, 'https://maps.example/style'); delete process.env.MAP_STYLE;
+  process.env.HELPLINE = 'on'; assert.equal((await call('GET', '/api/health')).helpline, true); delete process.env.HELPLINE;
 });
 
 test('outreach and the crash switch are for the host only', async () => {
