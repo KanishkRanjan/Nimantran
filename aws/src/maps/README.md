@@ -49,6 +49,7 @@ Stored by `places.js` as `pk W#<eventId>`, `sk PLACE#<placeId>`, `{ place, ttl }
 - `name.en` is required, `name.hi` optional (English is used when it is missing). `note` is spoken after the place's step.
 - `main` marks the gate for guests who give no starting point. Without one, the first gate is used.
 - `stepFree` on a gate: no steps to get in. On a lot: a step-free path to its gate.
+- `positions(places)` returns `{ [English name]: [lng, lat] }`, the shape `groupPickups` takes (shared pickups, R13: [PICKUPS.md](PICKUPS.md)).
 - Up to 60 places per event. `id` is lower-case letters, digits and `-`, made up when missing.
 
 ## Routes

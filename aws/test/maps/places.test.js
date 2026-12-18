@@ -1,7 +1,7 @@
 import { test, after } from 'node:test'; import assert from 'node:assert/strict';
 import { DeleteTableCommand } from '@aws-sdk/client-dynamodb';
 import { store, details, dump } from '../core/setup.js';
-import { listPlaces, putPlace, removePlace, loadDemo, checkPlace, MAX_PLACES } from '../../src/maps/places.js';
+import { listPlaces, putPlace, removePlace, loadDemo, checkPlace, positions, MAX_PLACES } from '../../src/maps/places.js';
 import { DEMO_PLACES } from '../../src/maps/demo.js';
 import { Problem } from '../../../src/wedding.js';
 
@@ -54,4 +54,8 @@ test('places are never written to an event that is gone, and go when it is erase
   await assert.rejects(putPlace('nothinghere2', gate()), refused(404, /isn’t here/));
   const id = await event(); await loadDemo(id); await store.removeBook(id); assert.deepEqual(await dump(id), []); await assert.rejects(loadDemo(id), refused(404, /isn’t here/));
   await assert.rejects(removePlace(id, 'Bad Id'), refused(400, /which place/));
+});
+
+test('places read as named positions for shared pickups', () => {
+  const p = positions(DEMO_PLACES); assert.deepEqual(p['Gate 2'], [73.7012, 24.5995]); assert.deepEqual(p['Lot B'], [73.702, 24.599]); assert.equal(Object.keys(p).length, DEMO_PLACES.length);
 });

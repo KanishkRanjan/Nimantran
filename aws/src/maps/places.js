@@ -73,3 +73,5 @@ export async function loadDemo(eventId) {
   if (kept.length + DEMO_PLACES.length > MAX_PLACES) throw new Problem(409, `An event holds up to ${MAX_PLACES} places.`);
   await save(eventId, DEMO_PLACES);
 }
+
+export const positions = places => Object.fromEntries(places.map(p => [p.name.en, [p.lng, p.lat]]));
