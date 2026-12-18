@@ -4,7 +4,7 @@ title: Control room
 priority: P0
 lane: ui
 owner: AI person (UI lane)
-depends on: a live channel (decide here); data from R05, R06, R10
+depends on: data from R05, R06, R10
 ---
 
 ## Goal
@@ -17,7 +17,7 @@ A live map of drivers and guests, the headcount, a news panel and alerts.
 
 ## Build
 
-- Choose the live channel (API Gateway WebSocket or AppSync Events) and record it in `docs/decisions.md`.
+- Live channel: API Gateway WebSocket at `/live`, decided in `docs/decisions.md`. Contract and privacy rule in `aws/src/live/README.md`.
 - Map of guests and drivers, headcount, news panel ("reported" and "confirmed" labels), alerts, simulated feeds labelled.
 - All wording from the event's template (R18), so the template switch changes it.
 
