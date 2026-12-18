@@ -1,0 +1,213 @@
+{
+ "matched_blueprint": {
+  "arn": "arn:aws:bedrock:us-east-1:111111111111:blueprint/invite-card",
+  "name": "nimantran-invite-card",
+  "confidence": 1
+ },
+ "document_class": {
+  "type": "Invitation card"
+ },
+ "split_document": {
+  "page_indices": [
+   0
+  ]
+ },
+ "inference_result": {
+  "event": "Shubh Vivah: Kabir weds Ananya",
+  "venue": "Rangoli Banquet, Gomti Nagar, Lucknow",
+  "sessions": [
+   {
+    "name": "Mehendi | मेहंदी",
+    "start": "2027-01-09T16:00",
+    "end": "",
+    "venue": "B-12, Shanti Nagar, Lucknow"
+   },
+   {
+    "name": "Shaadi | विवाह",
+    "start": "2027-01-10T19:00",
+    "end": "",
+    "venue": ""
+   }
+  ]
+ },
+ "explainability_info": [
+  {
+   "event": {
+    "success": true,
+    "confidence": 0.92,
+    "value": "Shubh Vivah: Kabir weds Ananya",
+    "type": "string",
+    "geometry": [
+     {
+      "page": 0,
+      "boundingBox": {
+       "left": 0.1,
+       "top": 0.1,
+       "width": 0.5,
+       "height": 0.04
+      }
+     }
+    ]
+   },
+   "venue": {
+    "success": true,
+    "confidence": 0.9,
+    "value": "Rangoli Banquet, Gomti Nagar, Lucknow",
+    "type": "string",
+    "geometry": [
+     {
+      "page": 0,
+      "boundingBox": {
+       "left": 0.1,
+       "top": 0.1,
+       "width": 0.5,
+       "height": 0.04
+      }
+     }
+    ]
+   },
+   "sessions": [
+    {
+     "name": {
+      "success": true,
+      "confidence": 0.89,
+      "value": "Mehendi | मेहंदी",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "start": {
+      "success": true,
+      "confidence": 0.87,
+      "value": "2027-01-09T16:00",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "end": {
+      "success": true,
+      "confidence": 0.0,
+      "value": "",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "venue": {
+      "success": true,
+      "confidence": 0.66,
+      "value": "B-12, Shanti Nagar, Lucknow",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     }
+    },
+    {
+     "name": {
+      "success": true,
+      "confidence": 0.9,
+      "value": "Shaadi | विवाह",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "start": {
+      "success": true,
+      "confidence": 0.88,
+      "value": "2027-01-10T19:00",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "end": {
+      "success": true,
+      "confidence": 0.0,
+      "value": "",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "venue": {
+      "success": true,
+      "confidence": 0.0,
+      "value": "",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
