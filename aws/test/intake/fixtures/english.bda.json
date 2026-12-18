@@ -1,0 +1,289 @@
+{
+ "matched_blueprint": {
+  "arn": "arn:aws:bedrock:us-east-1:111111111111:blueprint/invite-card",
+  "name": "nimantran-invite-card",
+  "confidence": 1
+ },
+ "document_class": {
+  "type": "Invitation card"
+ },
+ "split_document": {
+  "page_indices": [
+   0
+  ]
+ },
+ "inference_result": {
+  "event": "Aarav & Meera wedding celebrations",
+  "venue": "Neelkamal Lawns, Fatehpura Road, Udaipur, Rajasthan",
+  "sessions": [
+   {
+    "name": "Haldi",
+    "start": "2026-12-26T10:00",
+    "end": "2026-12-26T13:00",
+    "venue": ""
+   },
+   {
+    "name": "Sangeet",
+    "start": "2026-12-26T19:00",
+    "end": "",
+    "venue": ""
+   },
+   {
+    "name": "Wedding",
+    "start": "2026-12-27T18:00",
+    "end": "2026-12-27T23:00",
+    "venue": ""
+   }
+  ]
+ },
+ "explainability_info": [
+  {
+   "event": {
+    "success": true,
+    "confidence": 0.94,
+    "value": "Aarav & Meera wedding celebrations",
+    "type": "string",
+    "geometry": [
+     {
+      "page": 0,
+      "boundingBox": {
+       "left": 0.1,
+       "top": 0.1,
+       "width": 0.5,
+       "height": 0.04
+      }
+     }
+    ]
+   },
+   "venue": {
+    "success": true,
+    "confidence": 0.97,
+    "value": "Neelkamal Lawns, Fatehpura Road, Udaipur, Rajasthan",
+    "type": "string",
+    "geometry": [
+     {
+      "page": 0,
+      "boundingBox": {
+       "left": 0.1,
+       "top": 0.1,
+       "width": 0.5,
+       "height": 0.04
+      }
+     }
+    ]
+   },
+   "sessions": [
+    {
+     "name": {
+      "success": true,
+      "confidence": 0.98,
+      "value": "Haldi",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "start": {
+      "success": true,
+      "confidence": 0.95,
+      "value": "2026-12-26T10:00",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "end": {
+      "success": true,
+      "confidence": 0.93,
+      "value": "2026-12-26T13:00",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "venue": {
+      "success": true,
+      "confidence": 0.0,
+      "value": "",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     }
+    },
+    {
+     "name": {
+      "success": true,
+      "confidence": 0.97,
+      "value": "Sangeet",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "start": {
+      "success": true,
+      "confidence": 0.95,
+      "value": "2026-12-26T19:00",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "end": {
+      "success": true,
+      "confidence": 0.0,
+      "value": "",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "venue": {
+      "success": true,
+      "confidence": 0.0,
+      "value": "",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     }
+    },
+    {
+     "name": {
+      "success": true,
+      "confidence": 0.98,
+      "value": "Wedding",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "start": {
+      "success": true,
+      "confidence": 0.96,
+      "value": "2026-12-27T18:00",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "end": {
+      "success": true,
+      "confidence": 0.91,
+      "value": "2026-12-27T23:00",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "venue": {
+      "success": true,
+      "confidence": 0.0,
+      "value": "",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
