@@ -26,9 +26,9 @@ async function ready() {
 test('the same ticket as a personal trip and as an event trip gets the same schedules and the same score', async () => {
   await ready();
   await tripFromTicket({ travellerId: 'trav-9', docId: 'train', tripId: 'personal' });
-  await tripFromTicket({ travellerId: 'trav-9', docId: 'train', tripId: 'event', eventId: 'ev-wedding', guestId: 'g-1' });
+  await tripFromTicket({ travellerId: 'trav-9', docId: 'train', tripId: 'event', eventId: 'ev-1', guestId: 'g-1' });
   const personal = await getTrip('trav-9', 'personal'), event = await getTrip('trav-9', 'event');
-  assert.equal(personal.eventId, null); assert.equal(event.eventId, 'ev-wedding');
+  assert.equal(personal.eventId, null); assert.equal(event.eventId, 'ev-1');
   assert.deepEqual(personal.trip, event.trip);
 
   const a = await watchTrip('trav-9', 'personal', { target }), b = await watchTrip('trav-9', 'event', { target });
@@ -37,7 +37,7 @@ test('the same ticket as a personal trip and as an event trip gets the same sche
   const expressions = radar.io.scheduler.calls.map(c => [JSON.parse(c.Target.Input).fire.kind, c.ScheduleExpression]);
   assert.deepEqual(expressions.slice(0, a.length), expressions.slice(a.length));
   assert.equal(JSON.parse(radar.io.scheduler.calls[0].Target.Input).fire.eventId, 'U-trav-9');
-  assert.equal(JSON.parse(radar.io.scheduler.calls[a.length].Target.Input).fire.eventId, 'ev-wedding');
+  assert.equal(JSON.parse(radar.io.scheduler.calls[a.length].Target.Input).fire.eventId, 'ev-1');
 
   assert.deepEqual(await riskCard('trav-9', 'personal', { now: NOW }), await riskCard('trav-9', 'event', { now: NOW }));
 });
@@ -45,7 +45,7 @@ test('the same ticket as a personal trip and as an event trip gets the same sche
 test('news matching treats a personal trip and an event trip alike, and a match changes the score', async () => {
   await ready();
   await tripFromTicket({ travellerId: 'trav-9', docId: 'train', tripId: 'p2' });
-  await tripFromTicket({ travellerId: 'trav-9', docId: 'train', tripId: 'e2', eventId: 'ev-wedding', guestId: 'g-1' });
+  await tripFromTicket({ travellerId: 'trav-9', docId: 'train', tripId: 'e2', eventId: 'ev-1', guestId: 'g-1' });
   const plain = await riskCard('trav-9', 'p2', { now: NOW }), p = await riskCard('trav-9', 'p2', { now: NOW, stories: [story] }), e = await riskCard('trav-9', 'e2', { now: NOW, stories: [story] });
   assert.deepEqual(p, e);
   assert.ok(p.reasons.some(r => r.includes('Dense fog slows trains into Udaipur')));
@@ -57,8 +57,8 @@ test('news matching treats a personal trip and an event trip alike, and a match 
 test('trips live under the traveller with or without an event, and expire a week after arrival', async () => {
   const trip = { mode: 'flight', number: 'AI441', dep: '2027-01-10T06:00', arr: '2027-01-10T08:00', drop: 'Airport' };
   await saveTrip('trav-10', { tripId: 'exam', trip, from: 'Delhi', to: 'Pune' });
-  await saveTrip('trav-10', { tripId: 'wedding', eventId: 'ev-1', trip, from: 'Delhi', to: 'Udaipur' });
-  assert.deepEqual((await listTrips('trav-10')).map(t => [t.tripId, t.eventId]).sort(), [['exam', null], ['wedding', 'ev-1']]);
+  await saveTrip('trav-10', { tripId: 'gathering', eventId: 'ev-1', trip, from: 'Delhi', to: 'Udaipur' });
+  assert.deepEqual((await listTrips('trav-10')).map(t => [t.tripId, t.eventId]).sort(), [['exam', null], ['gathering', 'ev-1']]);
   assert.equal((await getTrip('trav-10', 'exam')).ttl, Date.parse('2027-01-10T08:00:00+05:30') / 1000 + 7 * 86400);
   assert.equal(legOf(await getTrip('trav-10', 'exam')).to, 'Pune');
   await assert.rejects(getTrip('trav-10', 'nope'), /no such trip/);

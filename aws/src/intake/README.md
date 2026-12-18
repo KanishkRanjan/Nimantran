@@ -73,7 +73,7 @@ import { storeTicket, readTicket, saveTicket, shareTicket } from './ticket.js';
 const file = await storeTicket({ travellerId, type: 'application/pdf', body });
 const ticket = await readTicket(file);
 await saveTicket(file, ticket);
-await shareTicket({ travellerId, docId: file.docId, weddingId, token, consent: true, edits: { arr: '2026-12-26T08:05' }, drop: 'Station' });
+await shareTicket({ travellerId, docId: file.docId, eventId, token, consent: true, edits: { arr: '2026-12-26T08:05' }, drop: 'Station' });
 ```
 
 `readTicket(file)` returns `{ docId, mode, pnr, number, from, to, dep, arr, review, blueprint }`. Every field is `{ value, confidence, low }` as for invites. `mode` is `train` when `trainNumber()` from `web/fog.js` finds one five-digit number, `flight` when the number is an airline code and one to four digits (`6E2045`), otherwise `null` and `number` is low. `pnr` is low unless it is ten digits or six letters and digits. `dep` and `arr` must be `YYYY-MM-DDTHH:mm` Indian time and `arr` after `dep`, or they are low. Low fields are kept and listed in `review`. A file that matches no ticket blueprint throws `NotATicket`.
