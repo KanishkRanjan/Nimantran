@@ -1,9 +1,9 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { sign, verify } from '../ticket.js'; import { flightNumber, shape } from '../rsvp.js'; import { readback } from '../words.js';
-import { SECRET, W, model, open, wait, wedding } from './fakes.js';
+import { SECRET, W, model, open, wait, sampleEvent } from './fakes.js';
 
-const unanswered = (names = ['Nani', 'Dev']) => wedding(names, null, { size: 2, rsvp: 'none' });
-const rsvpTicket = guest => sign({ weddingId: W, guestId: guest.id, purpose: 'rsvp' }, SECRET);
+const unanswered = (names = ['Nani', 'Dev']) => sampleEvent(names, null, { size: 2, rsvp: 'none' });
+const rsvpTicket = guest => sign({ eventId: W, guestId: guest.id, purpose: 'rsvp' }, SECRET);
 const trainTrip = { coming: 'yes', people: 3, mode: 'train', number: '१२९६३', leaves: '2026-12-26T19:00', arrives: '2026-12-27T07:40' };
 async function run(t, home, script, { lang = 'hi', guest = home.guest(), ...more } = {}) {
   const brain = model(async m => { await script(m); m.finished = true; }), call = await open(t, { home, brain, ...more }), c = call.dial({ pass: rsvpTicket(guest), lang });
@@ -89,7 +89,7 @@ test('a reply made on the page during the call is not overwritten', async t => {
 });
 
 test('the ticket picks the toolset: plan tools can’t save a reply, rsvp tools can’t confirm a plan', async t => {
-  const home = wedding(['Nani']), out = [];
+  const home = sampleEvent(['Nani']), out = [];
   const brain = model(async m => { out.push(await m.tool('save_reply')); out.push(await m.tool('check_reply', trainTrip)); m.finished = true; }), call = await open(t, { home, brain }); call.dial();
   for (let i = 0; i < 300 && !brain.finished && !brain.failed; i++) await wait(5);
   assert.ok(out.every(r => r.saved === false)); assert.deepEqual(brain.sent.find(e => e.promptStart).promptStart.toolConfiguration.tools.map(x => x.toolSpec.name), ['get_plan', 'confirm_plan', 'ask_for_help']);
@@ -98,7 +98,7 @@ test('the ticket picks the toolset: plan tools can’t save a reply, rsvp tools 
 });
 
 test('an rsvp ticket says so, and its purpose can’t be changed', () => {
-  const now = Date.now(), ids = { weddingId: W, guestId: 'guest234' }, r = sign({ ...ids, purpose: 'rsvp' }, SECRET, now), p = sign(ids, SECRET, now);
+  const now = Date.now(), ids = { eventId: W, guestId: 'guest234' }, r = sign({ ...ids, purpose: 'rsvp' }, SECRET, now), p = sign(ids, SECRET, now);
   assert.equal(verify(r, SECRET, now).purpose, 'rsvp'); assert.equal(verify(p, SECRET, now).purpose, 'plan'); assert.equal(p.split('.').length, 5);
   assert.equal(verify(r.replace('.rsvp.', '.'), SECRET, now), null); const parts = p.split('.'); assert.equal(verify([...parts.slice(0, 4), 'rsvp', parts[4]].join('.'), SECRET, now), null);
   assert.throws(() => sign({ ...ids, purpose: 'admin' }, SECRET));

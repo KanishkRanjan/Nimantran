@@ -17,7 +17,7 @@ export const io = {
 };
 
 const tripId = trip => `${trip.mode}|${trip.number}|${trip.dep.slice(0, 10)}`;
-const key = (eventId, guestId, trip, kind) => ({ pk: 'W#' + eventId, sk: `RAD#${guestId}#${tripId(trip)}#${kind}` });
+const key = (eventId, guestId, trip, kind) => ({ pk: 'E#' + eventId, sk: `RAD#${guestId}#${tripId(trip)}#${kind}` });
 const ttlOf = trip => Math.floor(Date.parse(trip.dep + ':00+05:30') / 1000) + KEEP_DAYS * DAY_SECONDS;
 export const scheduleName = (eventId, guestId, trip, kind) => `rad-${kind}-` + createHash('sha256').update([eventId, guestId, tripId(trip), kind].join('|')).digest('hex').slice(0, NAME_HASH);
 const legOf = ({ mode, number, dep, cls }) => ({ mode, number, dep, ...(cls && { cls }) });

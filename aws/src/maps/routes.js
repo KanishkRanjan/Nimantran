@@ -1,4 +1,4 @@
-import { Problem, hash } from '../../../src/wedding.js';
+import { Problem, hash } from '../../../src/event.js';
 import { read } from '../store.js';
 import { listPlaces, putPlace, removePlace, loadDemo } from './places.js';
 import { directions } from './directions.js';
@@ -19,13 +19,13 @@ const asked = body => ({ stepFree: body.stepFree, travel: body.travel, lang: bod
 const EDITS = { 'place.put': (id, data) => putPlace(id, data), 'place.remove': (id, data) => removePlace(id, data?.id), 'places.demo': id => loadDemo(id) };
 
 export const routes = [
-  { method: 'GET', path: at('w', 'places'), run: async ({ params: [id], token }) => { await asHost(id, token); return { places: await listPlaces(id) }; } },
+  { method: 'GET', path: at('e', 'places'), run: async ({ params: [id], token }) => { await asHost(id, token); return { places: await listPlaces(id) }; } },
   {
-    method: 'POST', path: at('w', 'places'), run: async ({ params: [id], token, body }) => {
+    method: 'POST', path: at('e', 'places'), run: async ({ params: [id], token, body }) => {
       await asHost(id, token); const edit = EDITS[body.type]; if (!edit) throw new Problem(400, 'Unknown action.');
       await edit(id, body.data); return { places: await listPlaces(id) };
     }
   },
-  { method: 'POST', path: at('w', 'directions'), limit: ['directions', DIRECTIONS_PER_MINUTE], run: async ({ params: [id], token, body }) => { await asHost(id, token); return directions(id, body.from, asked(body)); } },
+  { method: 'POST', path: at('e', 'directions'), limit: ['directions', DIRECTIONS_PER_MINUTE], run: async ({ params: [id], token, body }) => { await asHost(id, token); return directions(id, body.from, asked(body)); } },
   { method: 'POST', path: at('g', 'directions'), limit: ['directions', DIRECTIONS_PER_MINUTE], run: async ({ params: [id], token, body }) => directions(id, body.from, { ...asked(body), guestId: await asGuest(id, token) }) }
 ];

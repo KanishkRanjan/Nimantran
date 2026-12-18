@@ -15,7 +15,7 @@ export const MODEL = 'amazon.nova-2-lite-v1:0', PROFILE = 'us.' + MODEL, PROFILE
 export const EMBEDDINGS = 'amazon.titan-embed-text-v2:0', DIMENSIONS = 1024;
 export const GROUNDING = 0.75, RELEVANCE = 0.5, TRACE_PERCENT = 1;
 export const OTEL_LAYER = 'arn:aws:lambda:us-east-1:615299751070:layer:AWSOpenTelemetryDistroJs:16';
-export const HELPLINE_PATHS = ['/api/w/{id}/helpline', '/api/g/{id}/helpline'];
+export const HELPLINE_PATHS = ['/api/e/{id}/helpline', '/api/g/{id}/helpline'];
 const BEDROCK_TEXT_KEYS = ['AMAZON_BEDROCK_TEXT', 'AMAZON_BEDROCK_METADATA'];
 const BLOCKED = 'I’m not sure about that, so I’ve asked the family to get back to you.';
 

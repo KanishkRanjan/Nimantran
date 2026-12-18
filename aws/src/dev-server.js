@@ -25,12 +25,12 @@ export function pageHeaders(guest) {
 }
 
 async function page(path) {
-  const guest = /^\/g\/[a-z2-9]{12}\/?$/.test(path), name = guest ? 'guest.html' : /^\/w\/[a-z2-9]{12}\/?$/.test(path) ? 'host.html' : PAGES[path] || normalize(path).replace(/^\/+/, '');
+  const guest = /^\/g\/[a-z2-9]{12}\/?$/.test(path), name = guest ? 'guest.html' : /^\/e\/[a-z2-9]{12}\/?$/.test(path) ? 'host.html' : PAGES[path] || normalize(path).replace(/^\/+/, '');
   const send = async (file, status) => ({ status, headers: { ...pageHeaders(guest), 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache' }, body: await readFile(join(WEB, file)) });
   try { if (!TYPES[extname(name)]) throw 0; return await send(name, 200); } catch { return send('404.html', 404); }
 }
 
-const HELPLINE = /^\/api\/[wg]\/[a-z2-9]{12}\/helpline$/;
+const HELPLINE = /^\/api\/[eg]\/[a-z2-9]{12}\/helpline$/;
 async function api(req, url) {
   const chunks = []; for await (const c of req) chunks.push(c);
   const r = await (HELPLINE.test(url.pathname) ? (await import('./helpline/handler.js')).handler : handler)({ version: '2.0', rawPath: url.pathname, rawQueryString: url.search.slice(1), headers: req.headers, body: Buffer.concat(chunks).toString('base64'), isBase64Encoded: true, requestContext: { requestId: 'local', http: { method: req.method, path: url.pathname, sourceIp: req.socket.remoteAddress } } });

@@ -1,7 +1,7 @@
 import { test, beforeEach } from 'node:test'; import assert from 'node:assert/strict';
 import { directions, io, along, landmarksOn, mapsLink, NEAR_METRES } from '../../src/maps/directions.js';
 import { DEMO_PLACES } from '../../src/maps/demo.js';
-import { Problem } from '../../../src/wedding.js';
+import { Problem } from '../../../src/event.js';
 import { fakeRoutes, fakePlaces, STATION_ROAD, LAKE_ROAD } from './fakes.js';
 
 const real = { ...io }; let routes, geo, places, guests, eventLang;

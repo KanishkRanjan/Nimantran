@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { travelDesk } from '../../src/maps/pickups.js';
-import { Problem } from '../../../src/wedding.js';
+import { Problem } from '../../../src/event.js';
 
 const guest = (id, city, size, arr, more = {}) => ({ id, city, size, trip: arr && { mode: 'train', arr, drop: 'Station' }, ...more });
 

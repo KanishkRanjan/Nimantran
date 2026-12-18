@@ -1,6 +1,6 @@
 import { GeoRoutesClient, OptimizeWaypointsCommand } from '@aws-sdk/client-geo-routes';
 import { packCars } from '../../../web/plan.js';
-import { Problem } from '../../../src/wedding.js';
+import { Problem } from '../../../src/event.js';
 
 export const WINDOW = 60, VENUE = 'venue', AT_ONCE = 5, MAX_ARRIVALS = 800;
 

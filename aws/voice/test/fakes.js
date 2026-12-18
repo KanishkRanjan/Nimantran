@@ -1,14 +1,14 @@
 // A real Book in memory, a scripted model in place of Bedrock, and a browser.
 import { WebSocket } from 'ws';
-import { Book } from '../../../src/wedding.js';
+import { Book } from '../../../src/event.js';
 import { sign } from '../ticket.js';
 import { voiceServer } from '../server.js';
-export const SECRET = 'a-test-secret-that-is-long-enough-123', ORIGIN = 'https://example.test', W = 'wedding2abcd', wait = ms => new Promise(r => setTimeout(r, ms));
+export const SECRET = 'a-test-secret-that-is-long-enough-123', ORIGIN = 'https://example.test', W = 'eventtest234', wait = ms => new Promise(r => setTimeout(r, ms));
 const NOW = Date.parse('2026-12-26T09:00:00+05:30'), KEY = 'flight|NV214|2026-12-26';
 const fly = { mode: 'flight', number: 'nv 214', dep: '2026-12-26T14:00', arr: '2026-12-26T15:20', drop: 'Airport' };
 export const train = { label: 'Night train', mode: 'train', number: '12963', dep: '2026-12-26T19:00', arr: '2026-12-27T07:40', drop: 'Station', seats: 20, changes: 0 };
 
-export function wedding(names = ['Nani'], options = [train], invited = { size: 2, rsvp: 'yes', trip: fly }) {
+export function sampleEvent(names = ['Nani'], options = [train], invited = { size: 2, rsvp: 'yes', trip: fly }) {
   const m = new Map(), copy = v => v && structuredClone(v);
   const book = new Book({ get: k => copy(m.get(k)), put: (k, v) => m.set(k, copy(v)), delete: k => m.delete(k), list: p => [...m].filter(([k]) => k.startsWith(p)).map(([, v]) => copy(v)) }, () => NOW);
   book.create({ one: 'Meera', two: 'Aarav', host: 'The family', hostPhone: '', venue: 'Lake Garden', city: 'Udaipur', start: '2026-12-27T17:00', lang: 'hi' }, W, 'x');
@@ -44,11 +44,11 @@ export function model(script) {
 }
 
 const FAST = { heard: 60, lead: 20, close: 50 };
-export async function open(t, { home = wedding(), brain = model(async () => {}), limits = {}, ...more } = {}) {
+export async function open(t, { home = sampleEvent(), brain = model(async () => {}), limits = {}, ...more } = {}) {
   const used = new Set(), logs = [], change = more.change || (async (w, fn) => fn(home.book));
   const { server, stop } = voiceServer({ secret: SECRET, origins: [ORIGIN], read: async (w, fn) => fn(home.book), spend: async c => !used.has(c.nonce) && !!used.add(c.nonce), openStream: brain.openStream, log: o => logs.push(o), limits: { ...FAST, ...limits }, ...more, change });
   await new Promise(r => server.listen(0, '127.0.0.1', r)); t.after(() => stop(0)); const port = server.address().port;
-  const ticket = (guest = home.guest()) => sign({ weddingId: W, guestId: guest.id }, SECRET);
+  const ticket = (guest = home.guest()) => sign({ eventId: W, guestId: guest.id }, SECRET);
   function dial({ pass = ticket(), origin = ORIGIN, lang = 'en', mic = true, path = '/voice' } = {}) {
     const ws = new WebSocket(`ws://127.0.0.1:${port}${path}?ticket=${pass}${lang ? '&lang=' + lang : ''}`, { origin }), got = []; let audio = 0, timer;
     ws.on('message', (d, bin) => { if (bin) { audio += d.length; return; } const m = JSON.parse(d); got.push(m); if (m.type === 'ready' && mic) timer = setInterval(() => ws.readyState === 1 && ws.send(Buffer.alloc(640)), 20); });

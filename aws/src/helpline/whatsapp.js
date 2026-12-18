@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { GetCommand, PutCommand, DeleteCommand } from '@aws-sdk/lib-dynamodb';
 import { SocialMessagingClient, SendWhatsAppMessageCommand } from '@aws-sdk/client-socialmessaging';
-import { Problem, newId } from '../../../src/wedding.js';
+import { Problem, newId } from '../../../src/event.js';
 import { read, ddb, TABLE } from '../store.js';
 import { allowed } from '../api.js';
 import { answer, greeting, langOf } from './answer.js';
@@ -43,7 +43,7 @@ export const senderKey = from => 'WA#' + createHash('sha256').update(String(from
 const seenKey = id => ({ pk: 'WAMSG#' + createHash('sha256').update(String(id)).digest('hex').slice(0, 40), sk: 'SEEN' });
 
 export async function guestCode(eventId, guestId) {
-  const mine = { pk: 'W#' + eventId, sk: 'WACODE#' + guestId };
+  const mine = { pk: 'E#' + eventId, sk: 'WACODE#' + guestId };
   const { Item } = await ddb.send(new GetCommand({ TableName: TABLE, Key: mine, ConsistentRead: true }));
   if (Item?.code) return Item.code;
   const code = newId(CODE_LENGTH), ttl = await eventTtl(eventId);

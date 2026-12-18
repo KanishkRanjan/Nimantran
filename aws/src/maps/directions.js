@@ -1,6 +1,6 @@
 import { GeoRoutesClient, CalculateRoutesCommand, CalculateRouteMatrixCommand } from '@aws-sdk/client-geo-routes';
 import { GeoPlacesClient, GeocodeCommand } from '@aws-sdk/client-geo-places';
-import { Problem } from '../../../src/wedding.js';
+import { Problem } from '../../../src/event.js';
 import { read } from '../store.js';
 import { listPlaces } from './places.js';
 
