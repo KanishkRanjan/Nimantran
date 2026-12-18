@@ -2,6 +2,7 @@
 !package.json
 !src/wedding.js
 !web/plan.js
+!web/fog.js
 !aws/src/store.js
 !aws/voice/*.js
 !aws/voice/package.json
