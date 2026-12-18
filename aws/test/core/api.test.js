@@ -90,3 +90,11 @@ test('an unexpected error logs no tokens or details', async () => {
 });
 
 test('only the guest page gets the microphone', () => { assert.match(pageHeaders(true)['permissions-policy'], /microphone=\(self\)/); assert.match(pageHeaders(false)['permissions-policy'], /microphone=\(\)/); assert.ok(!pageHeaders(false)['content-security-policy'].includes('media-src')); });
+
+test('the risk score route scores a leg and refuses a bad one', async () => {
+  const scored = await call('POST', '/api/risk/score', { body: { leg: { mode: 'flight', number: '6E2134', dep: '2026-12-26T06:30', arr: '2026-12-26T08:00', from: 'Delhi', to: 'Lucknow' } } });
+  assert.equal(scored.status, 200); assert.ok(Number.isInteger(scored.score)); assert.ok(['low', 'medium', 'high'].includes(scored.band)); assert.ok(scored.reasons.length > 0);
+  const ranked = await call('POST', '/api/risk/score', { body: { legs: [{ mode: 'road', dep: '2026-12-26T06:00' }, { mode: 'train', number: '12584', dep: '2026-12-26T21:00' }] } });
+  assert.equal(ranked.ranked.length, 2);
+  assert.equal((await call('POST', '/api/risk/score', { body: { leg: { mode: 'boat', dep: '2026-12-26T06:00' } } })).status, 400);
+});
