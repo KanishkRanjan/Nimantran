@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "An invitation card for a gathering such as a wedding, a festival or a meetup, in Hindi, English or both. It names the occasion, a main venue, and one or more sessions with a date, a time and sometimes their own venue.",
+  "class": "Invitation card",
+  "type": "object",
+  "definitions": {
+    "Session": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "inferenceType": "explicit", "instruction": "The name of this part of the occasion exactly as printed, in the script printed, for example Haldi, Sangeet, Reception or the Hindi name" },
+        "start": { "type": "string", "inferenceType": "inferred", "instruction": "When this session starts, as local date and time in the form YYYY-MM-DDTHH:mm, or YYYY-MM-DD if no time is printed. Read Devanagari numerals and Hindi month names. Morning, evening or night words decide AM or PM. No time zone" },
+        "end": { "type": "string", "inferenceType": "inferred", "instruction": "When this session ends, in the same form as start. Empty if the card gives no end time or says onwards" },
+        "venue": { "type": "string", "inferenceType": "explicit", "instruction": "The place of this session as printed, with its address and city, only if the card gives this session its own place. Empty otherwise" }
+      }
+    }
+  },
+  "properties": {
+    "event": { "type": "string", "inferenceType": "explicit", "instruction": "What the card invites to, as printed in its heading, for example the occasion and the names of the people it celebrates" },
+    "venue": { "type": "string", "inferenceType": "explicit", "instruction": "The main place of the occasion as printed, with its address and city" },
+    "sessions": { "type": "array", "instruction": "Every session the card lists, in the order printed", "items": { "$ref": "#/definitions/Session" } }
+  }
+}
