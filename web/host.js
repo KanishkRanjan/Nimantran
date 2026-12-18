@@ -142,5 +142,5 @@ app.addEventListener('keydown', e => { if (e.target.role !== 'tab' && e.target.g
 app.addEventListener('input', e => { if (e.target.id === 'find') { find = e.target.value; render(); } if (e.target.id === 'show') { show = e.target.value; render(); } });
 $('#copykey').onclick = doing.savelink; $('#settings').onclick = settings;
 setInterval(() => { if (!document.hidden && S && !dialog.open) load(true); }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden && S && !dialog.open) load(true); });
-const refresh = batched(() => { if (S && !dialog.open) load(true); });
-load().then(async () => { if (S && (await extras()).live) follow({ role: 'host', eventId: id, token: key, on: m => { const said = headline(m, S.guests); if (said) toast(said); refresh(); } }); });
+const nudged = batched(() => { if (S && !dialog.open) load(true); });
+load().then(async () => { if (S && (await extras()).live) follow({ role: 'host', eventId: id, token: key, on: m => { const said = headline(m, S.guests); if (said) toast(said); nudged(); } }); });

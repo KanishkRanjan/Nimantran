@@ -67,5 +67,5 @@ app.addEventListener('click', e => {
 window.speechSynthesis?.addEventListener?.('voiceschanged', () => { const b = $('[data-a=listen]'); if (b) b.hidden = !voice(); });
 addEventListener('resize', () => V && draw());
 document.addEventListener('visibilitychange', () => { if (!document.hidden && V && view !== 'form') load(); });
-const refresh = batched(() => { if (V && view !== 'form') load(); });
-load().then(async () => { if (V && (await extras()).live) follow({ role: 'guest', eventId: id, token, on: refresh }); });
+const nudged = batched(() => { if (V && view !== 'form') load(); });
+load().then(async () => { if (V && (await extras()).live) follow({ role: 'guest', eventId: id, token, on: nudged }); });
