@@ -4,11 +4,11 @@ import * as replan from '../../src/flow/replan.js';
 import { sign, verify } from '../../voice/ticket.js';
 
 const run = (fn, seed = Number(process.env.SEED) || 1) => { const w = build(seed); return within(w, () => fn(w)); };
-const SECRET = Buffer.from('s'.repeat(32));
+const SECRET = 's'.repeat(40);
 
 function wire(w) {
   const sent = [];
-  Object.assign(replan.io, { now: () => w.time, change: (id, fn) => w.change(id, fn), events: { send: async c => { sent.push(...c.input.Entries.map(e => ({ type: e.DetailType, source: e.Source, ...JSON.parse(e.Detail) }))); return { FailedEntryCount: 0 }; } }, movePickup: null });
+  Object.assign(replan.io, { now: () => w.time, change: (id, fn) => w.change(id, fn), events: { send: async c => { sent.push(...c.input.Entries.map(e => ({ type: e.DetailType, source: e.Source, ...JSON.parse(e.Detail) }))); return { FailedEntryCount: 0 }; } }, movePickup: null, firstSession: m => m.start });
   w.stream(replan.handler, (r, sk) => r.eventName === 'INSERT' && sk.startsWith('OUT#'));
   return sent;
 }
@@ -17,7 +17,7 @@ const disruption = (b, guest, extra = {}) => ({ id: 'evt-1', 'detail-type': 'rep
 
 test('a simulated cancellation is drafted, approved by the host, moved, offered a call, and the late arrival alerted', () => run(async w => {
   const sent = wire(w), b = await wedding(w, 4), [g] = await b.guests();
-  replan.io.alternatives = () => alternatives(w, [45]);
+  replan.io.alternatives = () => alternatives(w, [30]); replan.io.firstSession = () => stamp(w.time + 24 * HOUR);
   assert.equal(await replan.onDisruption(disruption(b, g)), 'drafted');
   const draft = await store.read(b.id, k => k.replans()); assert.equal(draft.length, 1); assert.equal(draft[0].status, 'draft'); assert.ok(draft[0].options.every(o => o.label.endsWith('(simulated)')));
   assert.deepEqual(sent.map(e => [e.type, e.kind, e.simulated]), [['host.alert', 'replan.drafted', true]]);

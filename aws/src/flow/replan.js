@@ -1,5 +1,5 @@
 import { EventBridgeClient, PutEventsCommand } from '@aws-sdk/client-eventbridge';
-import { PutCommand } from '@aws-sdk/lib-dynamodb';
+import { GetCommand, PutCommand } from '@aws-sdk/lib-dynamodb';
 import { mins, tripKey } from '../../../src/wedding.js';
 import { ddb, TABLE, read, change } from '../store.js';
 import * as simulatedFeed from '../radar/feed.js';
@@ -11,7 +11,7 @@ const MAX_OPTIONS = 12, DAY = 86_400;
 
 let events;
 export const io = {
-  ddb, read, change, alternatives: simulatedFeed.alternatives, now: () => Date.now(), movePickup: null,
+  ddb, read, change, alternatives: simulatedFeed.alternatives, now: () => Date.now(), movePickup: null, firstSession: meta => meta.sessions?.[0]?.start || meta.start,
   get events() { return events ||= new EventBridgeClient({}); }, set events(v) { events = v; }
 };
 
@@ -30,14 +30,12 @@ export function optionsFor(alternatives, trip, seats, simulated) {
   }));
 }
 
-async function claimTrigger(eventId, id, replanId) {
-  try {
-    await io.ddb.send(new PutCommand({ TableName: TABLE, Item: { pk: pk(eventId), sk: 'TRG#' + id, replanId, ttl: ttlOf() }, ConditionExpression: 'attribute_not_exists(pk)' }));
-    return true;
-  } catch (e) { if (e.name === 'ConditionalCheckFailedException') return false; throw e; }
-}
+const triggerKey = (eventId, id) => ({ pk: pk(eventId), sk: 'TRG#' + id });
+const handled = async (eventId, id) => !!(await io.ddb.send(new GetCommand({ TableName: TABLE, Key: triggerKey(eventId, id), ConsistentRead: true }))).Item;
+const markHandled = (eventId, id, replanId) => io.ddb.send(new PutCommand({ TableName: TABLE, Item: { ...triggerKey(eventId, id), replanId, ttl: ttlOf() } }));
 
 export async function draft({ eventId, guestIds = [], alternatives, simulated = false, id }) {
+  if (await handled(eventId, id)) return 'already handled';
   const target = await io.read(eventId, b => {
     const guests = b.guests().filter(g => guestIds.includes(g.id) && g.rsvp === 'yes' && !g.arrived && tripKey(g.trip));
     const first = guests[0]; if (!first) return null;
@@ -50,10 +48,7 @@ export async function draft({ eventId, guestIds = [], alternatives, simulated = 
   try {
     await io.change(eventId, b => { b.act('replan.draft', { key: target.key, options }); replanId = b.replans().find(r => r.status === 'draft')?.id; });
   } catch (e) { if (e.status === 409) return 'nobody affected'; throw e; }
-  if (!await claimTrigger(eventId, id, replanId)) {
-    await io.change(eventId, b => { const r = replanId && b.replans().find(x => x.id === replanId); if (r?.status === 'draft') b.act('replan.discard', { id: replanId }); }).catch(() => {});
-    return 'already handled';
-  }
+  await markHandled(eventId, id, replanId);
   await emit('host.alert', { eventId, id: `${id}-draft`, kind: 'replan.drafted', replanId, guestIds: guestIds.slice(), simulated });
   return 'drafted';
 }
@@ -72,7 +67,7 @@ async function moveDefault({ eventId, guestId, replanId, option, size, ttl }) {
 export async function afterApproval({ eventId, replanId, ttl }) {
   const book = await io.read(eventId, b => {
     const r = b.replans().find(x => x.id === replanId); if (!r || r.status !== 'approved') return null;
-    return { start: b.meta.start, guests: b.guests().filter(g => g.plan?.replan === replanId && g.plan.option).map(g => ({ id: g.id, size: g.size, option: r.options.find(o => o.id === g.plan.option) })).filter(g => g.option) };
+    return { start: io.firstSession(b.meta), guests: b.guests().filter(g => g.plan?.replan === replanId && g.plan.option).map(g => ({ id: g.id, size: g.size, option: r.options.find(o => o.id === g.plan.option) })).filter(g => g.option) };
   }).catch(e => { if (e.status === 404) return null; throw e; });
   if (!book) return { moved: 0, offered: 0, late: 0 };
   const done = { moved: 0, offered: 0, late: 0 }, move = io.movePickup || moveDefault, expires = ttl || ttlOf();

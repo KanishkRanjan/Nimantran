@@ -20,6 +20,18 @@ When a plan is approved, every household on it gets a voice note and is followed
 
 A final state describes this plan's outreach, not the guest for ever. Someone marked `noreply` can still confirm later, and the book will say so.
 
+## Re-plan from a disruption
+
+`replan.js` is `ReplanFn`. It starts a re-plan draft by itself, and finishes the job once the hosts approve.
+
+    radar.planb | news.match | replan.simulated -> EventBridge rule -> ReplanFn -> draft in the book (status 'draft')
+    host approves (replan.approve) -> OUT# item -> table stream -> StartFn (outreach, above) and ReplanFn (below)
+
+- Draft: the first guest in `guestIds` who is coming and not yet here names the cancelled journey. `radar.planb` and `replan.simulated` bring `alternatives`; `news.match` and a simulated cancellation without them use the simulated feed in `radar/feed.js`. Options are labelled `(simulated)` when the event says `simulated: true`. A repeat of the same event (`detail.id`, or the EventBridge id) is ignored through a `TRG#<id>` item. Nothing reaches a guest until a host approves.
+- After approval, for each household with a seat: the pickup is moved (`PICK#<guestId>`: `{ replanId, option, arr, drop, size, state: 'moved' }`; `io.movePickup` replaces this when R13 lands), a call is offered, and the hosts are alerted if the new arrival is after the first session (`io.firstSession`, the first of `meta.sessions` once R18 exists, else the ceremony start).
+- Events, source `nimantran.flow`, each with `eventId` and a stable `id` so consumers can drop repeats: `host.alert { kind: 'replan.drafted', replanId, guestIds, simulated }`, `host.alert { kind: 'late.arrival', guestId, replanId, arr, sessionStart }`, `replan.call.offered { guestId, replanId, purpose: 'plan' }`. The call itself is a voice ticket with purpose `plan`, which the API signs when the guest taps Talk; no ticket is stored.
+- Every step can be repeated: items are plain puts and events carry fixed ids. A failure makes the stream retry the record.
+
 ## Settings
 
 | What | Value | Why |
