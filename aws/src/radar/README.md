@@ -15,7 +15,7 @@ Read on 18 Dec 2026. If Indian Railways changes them, change `rules.js` and its 
 | --- | --- | --- |
 | Advance reservation period | 60 days before the journey date, journey date not counted, opens at 08:00 IST | IRCTC Terms and Conditions, "Service Hours": "Opening day booking: (60 days in advance, excluding the date of journey) will be available only after 8 AM." <https://contents.irctc.co.in/en/Terms%20and%20conditions.pdf>. Cut from 120 to 60 days from 1 Nov 2024: All India Radio News, 17 Oct 2024, <https://www.newsonair.gov.in/railways-reduces-time-limit-for-advance-ticket-booking-from-120-to-60-days> |
 | Tatkal | 1 day before the journey date, 10:00 for AC (2A, 3A, CC, EC, 3E), 11:00 for non-AC (SL, FC, 2S) | IRCTC Tatkal FAQ, question 6, <https://contents.irctc.co.in/en/tatkal_faq.pdf>, and the same Terms and Conditions |
-| First chart | 8 hours before departure; trains leaving before 14:00 are charted at 21:00 the day before | All India Radio News, 29 Jun 2025, <https://newsonair.gov.in/railway-board-to-prepare-reservation-charts-8-hours-prior-to-train-departure/> (rolled out in phases) |
+| First chart | 8 hours before departure; trains leaving from 05:00 to before 14:00 are charted at 21:00 the day before | All India Radio News, 29 Jun 2025, <https://newsonair.gov.in/railway-board-to-prepare-reservation-charts-8-hours-prior-to-train-departure/> (rolled out in phases) |
 
 Choices on top of the rules:
 

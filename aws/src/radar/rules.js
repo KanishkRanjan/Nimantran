@@ -3,7 +3,7 @@ const IST_OFFSET_MINUTES = 330, MINUTE = 60_000, HOUR = 60 * MINUTE, DAY = 24 * 
 export const ARP_DAYS = 60, ARP_OPENS = '08:00';
 export const TATKAL_DAYS = 1, TATKAL_AC_OPENS = '10:00', TATKAL_NON_AC_OPENS = '11:00';
 export const AC_CLASSES = ['2A', '3A', '3E', 'CC', 'EC'];
-export const CHART_HOURS = 8, EARLY_TRAIN_BEFORE = '14:00', EARLY_CHART_AT = '21:00';
+export const CHART_HOURS = 8, EARLY_TRAIN_FROM = '05:00', EARLY_TRAIN_BEFORE = '14:00', EARLY_CHART_AT = '21:00';
 export const WATCH_LEAD_MINUTES = 60;
 export const KINDS = ['open', 'tatkal', 'chart'];
 
@@ -14,7 +14,8 @@ const daysBefore = (date, days) => new Date(Date.parse(date + 'T00:00:00Z') - da
 
 export const bookingOpens = dep => istMs(daysBefore(dateOf(dep), ARP_DAYS), ARP_OPENS);
 export const tatkalOpens = (dep, cls) => istMs(daysBefore(dateOf(dep), TATKAL_DAYS), cls && !AC_CLASSES.includes(cls) ? TATKAL_NON_AC_OPENS : TATKAL_AC_OPENS);
-export const chartAt = dep => clockOf(dep) < EARLY_TRAIN_BEFORE ? istMs(daysBefore(dateOf(dep), 1), EARLY_CHART_AT) : istMs(dateOf(dep), clockOf(dep)) - CHART_HOURS * HOUR;
+const chartedNightBefore = dep => clockOf(dep) >= EARLY_TRAIN_FROM && clockOf(dep) < EARLY_TRAIN_BEFORE;
+export const chartAt = dep => chartedNightBefore(dep) ? istMs(daysBefore(dateOf(dep), 1), EARLY_CHART_AT) : istMs(dateOf(dep), clockOf(dep)) - CHART_HOURS * HOUR;
 export const watchAt = dep => chartAt(dep) - WATCH_LEAD_MINUTES * MINUTE;
 
 export const watched = trip => trip?.mode === 'train' && !!trip.number && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(trip.dep || '');

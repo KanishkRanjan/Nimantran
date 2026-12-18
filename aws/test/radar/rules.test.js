@@ -18,11 +18,13 @@ test('Tatkal opens the day before: 10:00 for AC classes, 11:00 for non-AC', () =
 });
 test('with no class known, the Tatkal reminder takes the earlier AC time', () => assert.equal(show(tatkalOpens('2027-01-01T18:00')), '2026-12-31T10:00'));
 
-test('the chart is made 8 hours before departure, or at 21:00 the night before for a train leaving before 14:00', () => {
+test('the chart is made 8 hours before departure, or at 21:00 the night before for a train leaving from 05:00 to before 14:00', () => {
   assert.equal(show(chartAt('2027-02-20T16:00')), '2027-02-20T08:00');
   assert.equal(show(chartAt('2027-02-20T14:00')), '2027-02-20T06:00');
   assert.equal(show(chartAt('2027-02-20T13:59')), '2027-02-19T21:00');
-  assert.equal(show(chartAt('2027-02-20T00:10')), '2027-02-19T21:00');
+  assert.equal(show(chartAt('2027-02-20T05:00')), '2027-02-19T21:00');
+  assert.equal(show(chartAt('2027-02-20T04:59')), '2027-02-19T20:59');
+  assert.equal(show(chartAt('2027-02-20T00:10')), '2027-02-19T16:10');
 });
 test('the waitlist is checked an hour before the chart', () => assert.equal(show(watchAt('2027-02-20T16:00')), '2027-02-20T07:00'));
 
