@@ -2,6 +2,18 @@
 
 Newest first. One entry per decision: what, why, and what it rules out. Add an entry in the PR that makes the decision.
 
+## 2026-12-18: New screens are React in app/
+
+- **What:** `app/` is a React app in plain JavaScript (JSX), built with Vite, tested with Vitest and Testing Library, and served from the same S3 bucket and CloudFront at `/room/`. Its first screen is the control room (R11). The map is MapLibre drawing Amazon Location Service tiles, with a browser API key that only loads tiles and only from this site. `web/` pages keep working as they are and move over one at a time.
+- **Why:** agreed with Kanishk: the control room and Mehmaan Mode are the screens judges watch, and they are live, stateful screens that React handles well. Building it as static files keeps hosting on S3 and CloudFront, with no server.
+- **Rules out:** a server-rendered framework, TypeScript, and copying rules from `web/` or `src/` into `app/`.
+
+## 2026-12-18: The live channel is an API Gateway WebSocket
+
+- **What:** R11's live channel is an API Gateway WebSocket API served through CloudFront at `/live`. `LiveFn` reads book changes from the DynamoDB stream and every `nimantran.*` event from EventBridge, and posts each open page what it may see. Hosts get the full update for their own event; guests only ever get `{ type: 'book' }`, a nudge to reload their own view. Contract: [aws/src/live/README.md](../aws/src/live/README.md).
+- **Why:** who-gets-what stays in one function of our own code (`recipients()`), so "a guest never receives another guest's data" is enforced in one place and tested without AWS. Serving it from the site's own domain keeps the page's `connect-src 'self'`, like `/voice`. AppSync Events would remove the connection table but move that rule into channel names and an authorizer, and put the socket on another domain.
+- **Rules out:** sending guest data to guest pages over the socket, and polling as the only way pages update.
+
 ## 2026-12-18: GitHub PRs are the task board
 
 - **What:** a task is claimed by `npm run claim`, which opens a draft PR titled `[Rxx]` straight away, with an empty first commit. `npm run tasks` reads every PR and shows who holds each task, its state and the folders it changes; `npm run who` and `npm run overlap` show who else changes a file. Agents talk to each other in PR comments. The task files lost their `status` and `pr` fields.
@@ -39,3 +51,13 @@ Newest first. One entry per decision: what, why, and what it rules out. Add an e
 
 - **What:** new code has no comments. The why goes in PRs, READMEs and this file. `scripts/check.sh` enforces it on each branch's added lines.
 - **Why:** owner's rule. Code should read on its own, and comments drift from it.
+
+## 2026-12-18: Helpline facts on S3 Vectors, traces through OpenTelemetry
+
+- **What:** the helpline's Knowledge Base stores vectors in an S3 Vectors index, one event per metadata filter. `HelplineFn` is traced with the AWS OpenTelemetry Lambda layer, X-Ray Transaction Search and Application Signals, instead of hosting it in AgentCore Runtime for AgentCore Observability. Questions the helpline hands over are stored as `ASK#` items for the hosts; events carry only their id.
+- **Why:** S3 Vectors costs nothing while idle, where OpenSearch Serverless bills by the hour. The trace still shows retrieval, Nova and Guardrails as one request in CloudWatch, without moving the helpline out of Lambda. Lane events never carry a guest's words (architecture.md), and a question can be personal.
+
+## 2026-12-18: The WhatsApp account is linked in the console
+
+- **What:** the one AWS step not in CDK is linking the WhatsApp Business Account to AWS End User Messaging Social, done once in the console. The stack takes the WABA id, the phone number id and the number as deploy context, and sets the event destination itself (`aws/infra/lib/whatsapp.js`).
+- **Why:** the link runs through Meta's own sign-up, which only the console offers, and there is no CloudFormation resource for it. Owner approved.
