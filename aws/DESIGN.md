@@ -37,6 +37,7 @@ Lambda handler (payload 2.0). `test/smoke.js` checks every route on a running si
 Extra guest routes (Bearer guest token):
 - `GET /api/g/:id/audio` -> `{ url|null }`, short-lived presigned URL to their voice note
 - `POST /api/g/:id/voice` -> `{ ticket }|{ ticket: null }`, see Voice. Null when env `VOICE_SECRET_ARN` is unset.
+Lane routes mounted from a route table: places and directions in `aws/src/maps/routes.js`, listed in `aws/src/maps/README.md`.
 `GET /api/health` also returns `{ aws: true, voice: boolean, live: boolean, map: string|null, helpline: boolean }`. The frontend uses `voice` to show live calls only when they are on, `live` to open the live channel, `map` (an Amazon Location style URL with a browser key) to draw the control room map, and `helpline` to show the guest helpline and the hosts' Helpline dialog. The helpline's routes are in [src/helpline/README.md](src/helpline/README.md). `POST /api/risk/score` takes `{ leg }` or `{ legs }` and returns Safar Kundli's score or `{ ranked }`, at most 30 requests a minute per caller; its contract is in [src/risk/README.md](src/risk/README.md).
 
 ## Outreach flow (`aws/src/flow/`, agent FLOW)
