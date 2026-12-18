@@ -41,7 +41,7 @@ From the PRD. A lane that wants a service not on this list asks first in its PR.
 | flow | Step Functions, SQS, EventBridge Scheduler, Polly |
 | risk | Lambda, S3 (history tables), EventBridge (schedules for feed pulls), Bedrock (Nova 2 Lite for news sorting) |
 | maps | Amazon Location Service (places, routes, `OptimizeWaypoints`, trackers, geofences) |
-| voice | Bedrock (Nova Sonic), Bedrock Knowledge Bases, Bedrock Guardrails, AgentCore (Memory, Observability), Fargate, AWS End User Messaging (WhatsApp), Amazon Connect (stretch) |
+| voice | Bedrock (Nova Sonic), Bedrock Knowledge Bases, Bedrock Guardrails, AgentCore (Memory, Observability), Fargate, AWS End User Messaging (WhatsApp), Amazon Connect, Nova Act |
 | intake | Bedrock Data Automation, S3 |
 | ui | CloudFront, S3, and a live channel to the browser (API Gateway WebSocket or AppSync Events, decided in R11) |
 

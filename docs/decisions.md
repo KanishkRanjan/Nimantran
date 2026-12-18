@@ -16,12 +16,12 @@ Newest first. One entry per decision: what, why, and what it rules out. Add an e
 ## 2026-12-18: Repo set up for parallel agents
 
 - **What:** `AGENTS.md` is the entry point (`CLAUDE.md` imports it). Work is split into lanes (`docs/lanes.md`) and tasks (`tasks/`). Every change goes through a branch, a worktree and a PR; a person merges.
-- **Why:** several agents work at once, two days before the deadline. Lanes keep them out of each other's files; draft PRs show who is doing what.
+- **Why:** several agents work at once. Lanes keep them out of each other's files; draft PRs show who is doing what.
 
 ## 2026-12-18: Code stays where it is
 
 - **What:** no moving of `src/`, `web/` or `aws/`. New features go in new folders under `aws/src/`.
-- **Why:** both backends, the deploy script and the tests depend on these paths, and everything passes today. A move costs a day we don't have.
+- **Why:** the deploy script and the tests depend on these paths. Superseded once the React move lands: shared rules go to `core/`, the website to `app/`.
 
 ## 2026-12-18: Cloudflare backend retired
 

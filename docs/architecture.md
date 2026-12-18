@@ -55,7 +55,7 @@ Data         DynamoDB (events, guests, trips) · S3 (history tables, invites, ti
 | R14 | Works anywhere | `aws/src/risk/`, time zones in core | IST is hard-coded today in `mins()` |
 | R15 | Weather card | `aws/src/risk/weather.js` | NOAA, Open-Meteo |
 | R16 | WhatsApp helpline | `aws/src/helpline/whatsapp.js` | R7 |
-| R17 | Status reader, phone line | `aws/voice/` | stretch |
+| R17 | Status reader, phone line | `aws/voice/` | R07 |
 | R18 | Event templates | `aws/src/templates/`, rename in core | everything; do first |
 | R19 | Year-round travel | `aws/src/intake/`, per-user data | R4, R5, R6, R12 |
 

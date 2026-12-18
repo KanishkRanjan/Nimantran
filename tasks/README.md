@@ -11,18 +11,18 @@ gh pr list --state open
 
 Follow [docs/workflow.md](../docs/workflow.md): check no open PR names the task, branch in your own worktree, open a draft PR, and set `status: in-progress` and `pr:` in the task file inside that PR. If you split a task, add `R05a`, `R05b` files in the same format.
 
-Status values: `todo`, `in-progress`, `in-review`, `done`, `blocked`, `cut`.
+Status values: `todo`, `in-progress`, `in-review`, `done`, `blocked`.
 
 ## Order
 
-Lanes run in parallel. Within the time left (to 6 PM IST Sun 20 Dec), start in this order:
+Lanes run in parallel. Waves follow dependencies: a task starts once the tasks it depends on are merged.
 
 | Wave | Tasks | Why first |
 | --- | --- | --- |
 | 1 | R18 rename (core) · R01 (voice) · R02 (intake) · R05 (risk) · R08 (maps) · R11 live channel (ui) | Riskiest unknowns; R18 sets the names everyone uses |
 | 2 | R03 · R04 · R06 · R07 · R09 · R10 | Each needs a wave-1 piece |
 | 3 | R16 · R12 · R13 · R15 · R19 | P1s and the P0 that depends on R07 |
-| 4 | R14 · R17 | P2 stretch, only once every P0 is in review |
+| 4 | R14 · R17 | P2, built in full like the rest |
 
 ## Before recording the demo
 

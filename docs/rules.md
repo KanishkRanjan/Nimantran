@@ -49,7 +49,7 @@ The repository has to be public at submission, and with it every commit ever pus
 
 The judging criteria are idea and impact, built on AWS, design and usability, execution, and the demo video. No weights are published. The judges' own words: "One feature that runs beats five that almost do."
 
-- Finish and test one feature before starting the next. A half-built feature is cut, not shown.
+- Finish and test each feature fully before calling it done. Only working features are shown.
 - Show only what works. A feature mentioned only in the writeup doesn't count.
 - Design for someone outside the team: every screen makes its next step obvious without explanation.
 - Keep the winter story at the front: journeys broken by cancellations and weather, cold nights, festive travel. Fog is one hazard among several in Safar Kundli, not the headline.

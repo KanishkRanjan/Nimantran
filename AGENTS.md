@@ -8,7 +8,7 @@ An AI agent on AWS that gets every guest to a gathering, through cancellations, 
 
 - Hackathon: WeMakeDevs Winter Hacks. Final video recorded by **6 PM IST Sun 20 Dec 2026**, everything submitted before midnight IST.
 - Judges see only the video, the repo and the writeup. A feature that isn't in the demo doesn't count. A feature that is in the demo must work.
-- When scope and time collide, cut in reverse priority: P2, then P1, then the P0 with the weakest demo scene. Say so in your PR; never ship half a feature silently.
+- Build every requirement in full, P0 to P2. Priority sets the order, not what gets dropped. Time and scope are managed by the people on the team, not by agents: never cut, shrink or defer work on your own.
 
 ## Repo map
 
