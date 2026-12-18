@@ -21,6 +21,7 @@ import { EmailSubscription } from 'aws-cdk-lib/aws-sns-subscriptions';
 import { ROOT, edge, pagesCode, siteHeaders } from './pages.js';
 import { addVoice } from './voice.js';
 import { addMaps } from './maps.js';
+import { addPickups } from './pickups.js';
 import { addRadar } from './radar.js';
 import { addUi } from './ui.js';
 import { addNews } from './news.js';
@@ -147,6 +148,7 @@ export class Nimantran extends Stack {
 
     addMaps(this, { can });
     if (voice) addVoice(this, { live, can });
+    addPickups(this, { can });
     addRadar(this, { fn, can });
     addUi(this, { fn, can, live });
     const helpline = addHelpline(this, { fn, can });
