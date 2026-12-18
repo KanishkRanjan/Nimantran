@@ -156,7 +156,7 @@ test('after arriving, a guest sees their own table, room, gate and next session,
   assert.deepEqual(await guestArrival(id, a.token, TRAVEL_DAY), { arrived: false, travelDay: true, sharing: false }, 'nothing before arrival');
   await arrive(enter(id, a.id, 'gate-2'));
   const mine = await guestArrival(id, a.token);
-  const start = details().start;
+  const start = details().sessions[0].start;
   assert.deepEqual(mine, { arrived: true, travelDay: false, sharing: false, gate: { en: 'Gate 2', hi: 'गेट 2' }, table: '7', room: '204', next: { start: (await read(id, b => b.meta.start)), name: null, place: 'Hall' } });
   assert.equal(start.slice(0, 10), mine.next.start.slice(0, 10));
   assert.ok(!JSON.stringify(mine).includes('310') && !JSON.stringify(mine).includes(b.id));
@@ -173,7 +173,7 @@ test('the host sets a table, a room and VIP, and can clear them', async () => {
 test('travel days are the trip, a chosen new route, and the day before and of each session', async () => {
   const { id, by } = await event([coming('A')]);
   const days = await read(id, b => [...travelDays(b, b.guest(by('A').id))].sort());
-  const start = details().start.slice(0, 10), before = new Date(Date.parse(start) - DAY).toISOString().slice(0, 10);
+  const start = details().sessions[0].start.slice(0, 10), before = new Date(Date.parse(start) - DAY).toISOString().slice(0, 10);
   assert.deepEqual(days, [...new Set([trip.dep.slice(0, 10), trip.arr.slice(0, 10), before, start])].sort());
   const sessions = [{ id: 's1', type: 'daytime', name: 'Haldi', start: '2027-01-10T10:00', place: 'Lawn' }, { id: 's2', type: 'main', name: '', start: '2027-01-11T19:00', place: '' }];
   assert.deepEqual(nextSession({ sessions, venue: 'Hall' }, Date.parse('2027-01-10T12:00+05:30')), { start: '2027-01-11T19:00', name: null, place: 'Hall' });
