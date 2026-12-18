@@ -37,7 +37,7 @@ Lambda handler (payload 2.0). `test/smoke.js` checks every route on a running si
 Extra guest routes (Bearer guest token):
 - `GET /api/g/:id/audio` -> `{ url|null }`, short-lived presigned URL to their voice note
 - `POST /api/g/:id/voice` -> `{ ticket }|{ ticket: null }`, see Voice. Null when env `VOICE_SECRET_ARN` is unset.
-`GET /api/health` also returns `{ aws: true, voice: boolean }`. The frontend uses `voice` to show live calls only when they are on.
+`GET /api/health` also returns `{ aws: true, voice: boolean, live: boolean, map: string|null, helpline: boolean }`. The frontend uses `voice` to show live calls only when they are on, `live` to open the live channel, `map` (an Amazon Location style URL with a browser key) to draw the control room map, and `helpline` to show the guest helpline and the hosts' Helpline dialog. The helpline's routes are in [src/helpline/README.md](src/helpline/README.md).
 
 ## Outreach flow (`aws/src/flow/`, agent FLOW)
 Outreach states: `queued`, `preparing`, `ready` (voice note made, waiting for the guest), `confirmed`, `help`, `noreply` (timed out: the family should ring them), `failed` (gave up after retries: the family should ring them). Final: confirmed, help, noreply, failed.
@@ -54,13 +54,16 @@ Container, port 8080, `GET /voice/health` and WebSocket `/voice?ticket=...`. Bri
 - The model gets only this guest's own view and the tools `get_plan`, `confirm_plan`, `ask_for_help`, each done through `change()`/`read()` and `Book`. It can never pick a route or state travel facts outside the plan. Server enforces this, not the prompt. Confirming needs the option id the guest was told.
 - Browser -> server: binary frames, 16 kHz mono PCM16 LE. Server -> browser: binary frames, 24 kHz mono PCM16 LE, plus JSON text frames `{type:'ready'}`, `{type:'text',who:'guest'|'nimantran',text}`, `{type:'interrupted'}`, `{type:'plan',state}`, `{type:'end',reason}`, `{type:'error',message}`. Browser may send `{type:'stop'}`. Max call length 4 minutes.
 
+## Live updates (`aws/src/live/`, agent UI)
+WebSocket at `/live` (API Gateway, through CloudFront). Pages open it with subprotocols `nimantran-live` and `host|guest.<id>.<token>`. Book changes and `nimantran.*` EventBridge events are posted to open pages; guests only get `{ type: 'book' }`. Contract: `aws/src/live/README.md`.
+
 ## Infra (`aws/infra/`, agent INFRA)
 AWS CDK in JavaScript, own `package.json`. One stack `Nimantran`. Outputs: `SiteUrl`, `TableName`, `StateMachineArn`. Least-privilege IAM, encryption, log retention 14 days, alarms on the dead-letter queue, a budget-conscious default, removal policy DESTROY (hackathon data). Lambdas bundled with esbuild.
-Lambda entry points: `aws/src/api.js`, `aws/src/flow/start.js`, `outreach.js`, `settle.js`, each exporting `handler`.
-Env names: `TABLE`, `AUDIO_BUCKET`, `QUEUE_URL`, `STATE_MACHINE_ARN`, `VOICE_SECRET_ARN`, `DDB_ENDPOINT` (local only).
+Lambda entry points: `aws/src/api.js`, `aws/src/flow/start.js`, `outreach.js`, `settle.js`, `aws/src/live/connect.js`, `fanout.js`, each exporting `handler`.
+Env names: `TABLE`, `AUDIO_BUCKET`, `QUEUE_URL`, `STATE_MACHINE_ARN`, `VOICE_SECRET_ARN`, `LIVE` (`on` when the live channel exists), `LIVE_ENDPOINT`, `MAP_STYLE`, `DDB_ENDPOINT` (local only).
 
-## Frontend (`web/`, agent UI)
-Same Indian theme. No AWS features shown unless `/api/health` says so.
+## Frontend (`web/` and `app/`, agent UI)
+Same Indian theme. No AWS features shown unless `/api/health` says so. `app/` is React, built by `npm run deploy` and served at `/room/`; the control room opens at `/room/#<eventId>.<host key>` from the host page.
 
 ## Dependencies
 `aws/package.json` (CORE owns) holds Lambda dependencies. `aws/infra/package.json` INFRA. `aws/voice/package.json` VOICE.

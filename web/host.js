@@ -1,5 +1,6 @@
 import { $, esc, count, call, extras, toast, when, stamp, copy, values } from './common.js';
 import { fogCheck, CHECKED } from './fog.js';
+import { follow, batched, headline } from './live.js';
 const id = location.pathname.split('/')[2], app = $('#app'), dialog = $('#dialog'), store = 'nimantran:' + id;
 let key = location.hash.slice(1), S, tab = 'guests', find = '', show = 'all', last = '', fresh = false;
 try { if (key) localStorage.setItem(store, key); else key = localStorage.getItem(store) || ''; fresh = sessionStorage.getItem('nimantran:new') === id; } catch {}
@@ -140,5 +141,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-do]'
 app.addEventListener('keydown', e => { if (e.target.role !== 'tab' && e.target.getAttribute('role') !== 'tab') return; const k = ['guests', 'travel', 'cars'], d = { ArrowRight: 1, ArrowLeft: 2 }[e.key]; if (d) { tab = k[(k.indexOf(tab) + d) % 3]; render(); $('#tab-' + tab).focus(); } });
 app.addEventListener('input', e => { if (e.target.id === 'find') { find = e.target.value; render(); } if (e.target.id === 'show') { show = e.target.value; render(); } });
 $('#copykey').onclick = doing.savelink; $('#settings').onclick = settings;
+$('#helpline').onclick = async () => { const { factsDialog } = await import('./helpline.js'), at = '/api/w/' + id + '/helpline'; factsDialog({ pop, shut, toast, guests: () => S.guests, load: () => call(at, key), save: (type, data) => call(at, key, { type, data }), tryIt: question => call(at, key, { type: 'ask', data: { question } }) }); };
 setInterval(() => { if (!document.hidden && S && !dialog.open) load(true); }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden && S && !dialog.open) load(true); });
-load();
+const nudged = batched(() => { if (S && !dialog.open) load(true); });
+load().then(async () => { const can = S && await extras(); if (can.aws) Object.assign($('#room'), { href: `/room/#${id}.${key}`, hidden: false }); if (can.helpline) $('#helpline').hidden = false; if (can.live) follow({ role: 'host', eventId: id, token: key, on: m => { const said = headline(m, S.guests); if (said) toast(said); nudged(); } }); });
