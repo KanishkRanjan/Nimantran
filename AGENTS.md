@@ -16,8 +16,7 @@ An AI agent on AWS that gets every guest to a gathering, through cancellations, 
 | --- | --- | --- |
 | `docs/` | PRD, architecture, infra, data model, testing, workflow, lanes, decisions | everyone reads, owners edit |
 | `tasks/` | One file per PRD requirement (R01 to R19): goal, what exists, done-when | see each file |
-| `src/wedding.js` | The guest book (`Book`): every rule that changes a guest or a plan. Shared by both backends | core |
-| `src/worker.js`, `wrangler.jsonc` | The Cloudflare backend. Kept working, gets no new features | core |
+| `src/wedding.js` | The guest book (`Book`): every rule that changes a guest or a plan. Used by the Lambdas and the voice server | core |
 | `web/` | Every page: landing, host, guest, new. Plain JS, no build step | ui |
 | `web/plan.js`, `web/fog.js` | Seat and car rules; the fog cancellation list, one hazard source for Safar Kundli (R05) | flow, risk |
 | `aws/src/store.js`, `aws/src/api.js` | The book on DynamoDB, the API on Lambda | core |

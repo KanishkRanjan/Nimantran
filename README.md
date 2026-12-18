@@ -18,23 +18,23 @@ Working on this repo, person or agent: start at [AGENTS.md](AGENTS.md). The spec
 - `web/plan.js`: the travel rules (who gets which seat, who shares a car)
 - `web/fog.js`: the fog cancellation list and check, the first of Safar Kundli's hazard sources. See `docs/fog-data.md` for sources and limits.
 - `src/wedding.js`: the guest book and everything that can change it
-- `src/worker.js`: the API, running on Cloudflare Workers with one Durable Object per wedding
 - `web/`: the site. `engine.js` runs the made-up wedding on the front page.
 
 ## Run it
 
-The backend runs fully on your computer, storage included. You need Node 22 or newer, and no Cloudflare account until you deploy.
+It runs on AWS. Locally the backend uses DynamoDB Local, so you need Node 22 or newer and Docker, and no AWS account until you deploy.
 
-    npm install
-    npm test
-    npm run dev      # http://localhost:4321
-    npm run deploy   # Cloudflare
+    npm install && (cd aws && npm ci)
+    npm run check    # every test suite
+    npm run db       # DynamoDB Local, once
+    npm run dev      # http://localhost:4331
+    npm run deploy   # AWS, see aws/README.md first
 
-## AWS version
+## On AWS
 
-`aws/` holds the version that runs on AWS. `aws/README.md` has the costs and the commands.
+`aws/README.md` has the costs and the commands.
 
-- `aws/src/store.js` and `api.js`: the same guest book on DynamoDB and Lambda
+- `aws/src/store.js` and `api.js`: the guest book on DynamoDB and Lambda
 - `aws/src/flow/`: Step Functions and SQS follow every household until it has an answer, with a voice note from Amazon Polly
 - `aws/voice/`: a live Hindi and English call, using Amazon Nova 2.5 Sonic
 - `aws/infra/`: creates everything with AWS CDK
@@ -50,7 +50,6 @@ Built with help from Claude Code. Fonts: Rozha One and Anek (SIL Open Font Licen
 
 ## Checking the backend
 
-- `npm test` checks the rules. `npm run smoke` runs the whole journey on your local server, then erases its test book. Add `-- https://your-site` to check a live one.
+- `npm test` checks the rules. `npm run smoke` runs the whole journey on your local server (`npm run dev`), then erases its test book. Add `-- https://your-site` to check a live one.
 - `GET /api/health` writes and reads back a value, so it fails if storage does.
-- Logs are in the Cloudflare dashboard under Workers, `nimantran`, Logs.
-- No secrets or environment variables are needed.
+- Logs are in CloudWatch, in a log group per function, kept for two weeks.

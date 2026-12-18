@@ -1,6 +1,6 @@
 # Nimantran on AWS
 
-The same app as the Cloudflare version, plus two things that run only here: voice notes for every household when a plan is approved, and live voice calls.
+The whole app: the guest book, voice notes for every household when a plan is approved, and live voice calls.
 
     visitor -> CloudFront -> S3 (pages)
                           -> API Gateway -> ApiFn -> DynamoDB

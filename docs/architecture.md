@@ -6,11 +6,9 @@ Two parts: what runs today, and where each PRD feature plugs in. Read [aws/DESIG
 
 One guest book per event. Hosts add guests and their trips; guests reply on their own invitation page; when a train or flight is cancelled, the hosts draft a re-plan with other routes, fixed rules assign seats, the hosts approve, and every affected household is followed until it confirms or asks for help.
 
-The same `Book` class (`src/wedding.js`) runs on two backends:
+The `Book` class (`src/wedding.js`) holds the rules; AWS runs everything around it:
 
 ```
-Cloudflare:  browser -> Worker (src/worker.js) -> Durable Object per event (SQLite)
-
 AWS:         browser -> CloudFront -> S3 (web/)
                                    -> API Gateway -> ApiFn (aws/src/api.js) -> DynamoDB (aws/src/store.js)
                                    -> load balancer -> Fargate voice server -> Bedrock Nova Sonic   (off by default)

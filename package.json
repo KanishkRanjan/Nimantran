@@ -2,6 +2,6 @@
   "name": "nimantran",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "wrangler dev --port 4321", "test": "node --test test/*.test.js", "smoke": "node test/smoke.js", "deploy": "npm test && wrangler deploy", "check": "bash scripts/check.sh" },
-  "devDependencies": { "wrangler": "4.175.0" }
+  "scripts": { "db": "npm --prefix aws run db", "dev": "npm --prefix aws run dev", "test": "node --test test/*.test.js", "smoke": "node test/smoke.js", "deploy": "npm --prefix aws/infra run deploy", "check": "bash scripts/check.sh" },
+  "devDependencies": { "esbuild": "0.28.2" }
 }

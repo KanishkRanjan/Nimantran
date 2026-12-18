@@ -1,7 +1,6 @@
 # Nimantran on AWS: shared design
 
 Region `us-east-1`. Node 22, ES modules, plain JavaScript, AWS SDK v3. Reuse `src/wedding.js` (`Book`, `Problem`, `newId`, `hash`, `mins`) and `web/plan.js`; never copy their rules.
-The Cloudflare version (`src/worker.js`, `wrangler.jsonc`) must keep working.
 
 ## Pieces
 CloudFront (one domain) serves:
@@ -32,13 +31,13 @@ export const ddb, TABLE                            // document client (honours e
 `fn` may run more than once, so it must have no side effects. `ttl` = 90 days after the ceremony on every item.
 
 ## API (`aws/src/api.js`, agent CORE)
-Lambda handler (payload 2.0) with exactly the same routes, bodies, statuses and messages as `src/worker.js`, so `test/smoke.js` passes against both. Extra host-only routes (same Bearer host key):
+Lambda handler (payload 2.0). `test/smoke.js` checks every route on a running site. Extra host-only routes (same Bearer host key):
 - `GET /api/w/:id/outreach/:replanId` -> `{ running, startedAt, households: [{ guestId, state, tries, audio, updatedAt }] }`, via `listOutreach(weddingId, replanId)` from `aws/src/flow/state.js`
 - `POST /api/w/:id/outreach/:replanId/crash` `{ on: true|false }` -> `setCrash(weddingId, replanId, on)` from the same file. Demo switch: makes the worker fail, so people can watch the queue recover. Scoped to that one plan and expires by itself after 60 seconds.
 Extra guest routes (Bearer guest token):
 - `GET /api/g/:id/audio` -> `{ url|null }`, short-lived presigned URL to their voice note
 - `POST /api/g/:id/voice` -> `{ ticket }|{ ticket: null }`, see Voice. Null when env `VOICE_SECRET_ARN` is unset.
-On AWS `GET /api/health` also returns `{ aws: true, voice: boolean }`. The frontend uses this to show AWS-only features; on Cloudflare these fields are absent.
+`GET /api/health` also returns `{ aws: true, voice: boolean }`. The frontend uses `voice` to show live calls only when they are on.
 
 ## Outreach flow (`aws/src/flow/`, agent FLOW)
 Outreach states: `queued`, `preparing`, `ready` (voice note made, waiting for the guest), `confirmed`, `help`, `noreply` (timed out: the family should ring them), `failed` (gave up after retries: the family should ring them). Final: confirmed, help, noreply, failed.

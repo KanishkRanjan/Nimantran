@@ -23,11 +23,11 @@ Newest first. One entry per decision: what, why, and what it rules out. Add an e
 - **What:** no moving of `src/`, `web/` or `aws/`. New features go in new folders under `aws/src/`.
 - **Why:** both backends, the deploy script and the tests depend on these paths, and everything passes today. A move costs a day we don't have.
 
-## 2026-12-18: New features are AWS-only
+## 2026-12-18: Cloudflare backend retired
 
-- **What:** the Cloudflare backend keeps passing its tests but gets no new features. Shared rules in `src/wedding.js` and `web/` keep working on both.
-- **Why:** the PRD and the judging are about AWS. Keeping two backends level doubles the work.
-- **Open:** whether to drop the Cloudflare backend after the hackathon.
+- **What:** `src/worker.js` and `wrangler.jsonc` are deleted. Everything runs on AWS. `npm run dev` runs the AWS API locally on DynamoDB Local, and `npm run deploy` deploys the CDK stack. The root keeps `esbuild` because CDK bundles the Lambdas with it. `web/_headers` stays: `aws/infra/lib/pages.js` reads the security headers from it.
+- **Why:** the website moves to React, and serving it on two backends doubles the work for something judges never see.
+- **Replaces:** the earlier "New features are AWS-only" entry, which kept Cloudflare working.
 
 ## 2026-12-18: No comments in code
 

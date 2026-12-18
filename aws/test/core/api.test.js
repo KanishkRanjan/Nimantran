@@ -8,7 +8,7 @@ const call = async (...a) => { const r = await raw(...a); return { status: r.sta
 const make = async (n = 2) => { const { id, key } = await call('POST', '/api/weddings', { body: details() }), host = (type, data) => call(type ? 'POST' : 'GET', '/api/w/' + id, { token: key, body: type && { type, data } }); const r = n ? await host('guests.add', { guests: people(n) }) : await host(); return { id, key, host, guests: r.guests }; };
 const planned = async () => { const w = await make(); let r = await w.host('replan.draft', { key: KEY, options: [route(10), route(10, { number: '2' })] }); const rid = r.replans[0].id; r = await w.host('replan.approve', { id: rid }); return { ...w, rid, g: r.guests[0] }; };
 
-test('refusals match the Cloudflare version', async () => {
+test('refusals give the documented status and message', async () => {
   const { id, key } = await make(0), on = '/api/w/' + id, s = async (...a) => { const r = await call(...a); return [r.status, r.error]; };
   assert.deepEqual(await s('PUT', on, { token: key }), [405, 'Not allowed.']);
   assert.deepEqual(await s('GET', '/api/nope'), [404, 'Not found.']);

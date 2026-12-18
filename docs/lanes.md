@@ -4,7 +4,7 @@ A lane is a slice of the repo that one agent can work in without stepping on ano
 
 | Lane | Owns | PRD requirements | Person in the PRD |
 | --- | --- | --- | --- |
-| core | `src/wedding.js`, `src/worker.js`, `aws/src/store.js`, `aws/src/api.js`, `aws/src/templates/`, `aws/package.json` | R18 | Backend |
+| core | `src/wedding.js`, `aws/src/store.js`, `aws/src/api.js`, `aws/src/templates/`, `aws/package.json` | R18 | Backend |
 | flow | `aws/src/flow/`, `aws/src/radar/`, `web/plan.js` | R4, R9 | Backend |
 | risk | `aws/src/risk/`, `aws/src/news/`, `web/fog.js` | R5, R6, R14, R15 | Backend (R5, R14), AI (R6, R15) |
 | maps | `aws/src/maps/` | R8, R10, R13 | Backend |
@@ -34,7 +34,7 @@ Write these down in the lane's `README.md` (`aws/src/<lane>/README.md`) as soon 
 
 - `read(eventId, fn)` and `change(eventId, fn)` from `aws/src/store.js` are the only way to load or change an event. `fn` may run twice, so it has no side effects.
 - The event, session, host and template model (R18). Until R18 merges, the code says `weddingId`; new code names its parameters `eventId` and passes them straight through.
-- Every API route answers the same on Cloudflare and AWS (`test/smoke.js` runs against both), except routes marked AWS-only in `aws/DESIGN.md`.
+- Every API route is listed in `aws/DESIGN.md` and checked end to end by `test/smoke.js`.
 
 ### flow
 

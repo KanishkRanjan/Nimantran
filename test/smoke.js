@@ -1,7 +1,5 @@
 // Runs the whole backend journey against a real address, then erases the test book.
-// npm run smoke                       checks http://localhost:4321 (start it with npm run dev)
-// npm run smoke -- https://your-site  checks a live site
-const B = (process.argv[2] || 'http://localhost:4321').replace(/\/$/, '');
+const B = (process.argv[2] || 'http://localhost:4331').replace(/\/$/, '');
 let failed = 0; const check = (name, ok, got = '') => { if (!ok) failed++; console.log(ok ? 'PASS' : 'FAIL', name, ok ? '' : JSON.stringify(got)); };
 const call = async (path, token, body) => { const r = await fetch(B + path, { method: body ? 'POST' : 'GET', headers: { ...(body && { 'content-type': 'application/json' }), ...(token && { authorization: 'Bearer ' + token }) }, body: body && JSON.stringify(body) }); return { status: r.status, body: await r.json().catch(() => null) }; };
 const ist = h => new Date(Date.now() + h * 3600e3 + 330 * 60e3).toISOString().slice(0, 16);
