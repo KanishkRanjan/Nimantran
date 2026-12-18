@@ -20,9 +20,12 @@ import { SnsAction } from 'aws-cdk-lib/aws-cloudwatch-actions';
 import { EmailSubscription } from 'aws-cdk-lib/aws-sns-subscriptions';
 import { ROOT, edge, pagesCode, siteHeaders } from './pages.js';
 import { addVoice } from './voice.js';
+import { addRadar } from './radar.js';
 import { addUi } from './ui.js';
 import { addNews } from './news.js';
 import { addHelpline } from './helpline.js';
+import { addWhatsApp } from './whatsapp.js';
+import { addRisk } from './risk.js';
 
 // Seconds. Lambda wants a queue to hide a message for six times as long as the function that reads it may run.
 const SPEAK = 20, SETTLE = 60;
@@ -35,7 +38,7 @@ export class Nimantran extends Stack {
   // Without this, CDK would ask a real account which zones it has. lib/voice.js picks the actual zones.
   get availabilityZones() { return ['us-east-1a', 'us-east-1b']; }
 
-  constructor(scope, id, { voice = false, siteHost, alarmEmail, waitSeconds, ...props }) {
+  constructor(scope, id, { voice = false, siteHost, alarmEmail, waitSeconds, whatsapp, ...props }) {
     super(scope, id, { description: 'Nimantran: wedding guest travel', ...props });
     const DESTROY = RemovalPolicy.DESTROY;
 
@@ -141,9 +144,12 @@ export class Nimantran extends Stack {
     this.alarm('ApiErrorAlarm', api.metricErrors({ period: Duration.minutes(5) }), 'The API crashed or timed out.', 3);
 
     if (voice) addVoice(this, { live, can });
+    addRadar(this, { fn, can });
     addUi(this, { fn, can, live });
+    const helpline = addHelpline(this, { fn, can });
+    if (whatsapp) addWhatsApp(this, { fn, can, helpline, ...whatsapp });
+    addRisk(this, { fn, can });
     addNews(this, { fn, can });
-    addHelpline(this, { fn, can });
     new CfnOutput(this, 'SiteUrl', { value: 'https://' + cdn.distributionDomainName });
     new CfnOutput(this, 'TableName', { value: table.tableName });
     new CfnOutput(this, 'StateMachineArn', { value: machine.stateMachineArn });

@@ -13,7 +13,8 @@ The same helpline agent over WhatsApp, using AWS End User Messaging.
 
 ## Exists today
 
-Hosts send invitation links on WhatsApp by hand. No inbound messages.
+- Guests ask the helpline on WhatsApp: the invitation's "Ask on WhatsApp" button links their number to them with a code, and replies come from the same `answer()` as the page. Contract: [aws/src/helpline/README.md](../aws/src/helpline/README.md). Setup: [aws/README.md](../aws/README.md#whatsapp-helpline).
+- Hosts still send invitation links on WhatsApp by hand.
 
 ## Build
 

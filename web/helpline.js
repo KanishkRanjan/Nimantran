@@ -2,10 +2,12 @@ import { esc } from './common.js';
 
 export const QUESTION_MAX = 500, EMERGENCY_NUMBER = '112';
 export const WORDS = {
-  en: { title: 'Ask the helpline', label: 'Your question', placeholder: 'Is there parking? What time is dinner?', ask: 'Ask', asking: 'Asking…', checked: 'Checked against the family’s own details.', handed: 'The family can see your question.', ring: 'Ring the family', emergency: `Ring ${EMERGENCY_NUMBER} now`, ai: 'AI' },
-  hi: { title: 'हेल्पलाइन से पूछें', label: 'आपका सवाल', placeholder: 'पार्किंग है क्या? खाना कब है?', ask: 'पूछें', asking: 'पूछ रहे हैं…', checked: 'परिवार की दी हुई जानकारी से जाँचा गया।', handed: 'परिवार आपका सवाल देख सकता है।', ring: 'परिवार को फ़ोन करें', emergency: `अभी ${EMERGENCY_NUMBER} पर फ़ोन करें`, ai: 'AI' },
+  en: { title: 'Ask the helpline', label: 'Your question', placeholder: 'Is there parking? What time is dinner?', ask: 'Ask', asking: 'Asking…', whatsapp: 'Ask on WhatsApp instead', checked: 'Checked against the family’s own details.', handed: 'The family can see your question.', ring: 'Ring the family', emergency: `Ring ${EMERGENCY_NUMBER} now`, ai: 'AI' },
+  hi: { title: 'हेल्पलाइन से पूछें', label: 'आपका सवाल', placeholder: 'पार्किंग है क्या? खाना कब है?', ask: 'पूछें', asking: 'पूछ रहे हैं…', whatsapp: 'WhatsApp पर पूछें', checked: 'परिवार की दी हुई जानकारी से जाँचा गया।', handed: 'परिवार आपका सवाल देख सकता है।', ring: 'परिवार को फ़ोन करें', emergency: `अभी ${EMERGENCY_NUMBER} पर फ़ोन करें`, ai: 'AI' },
 };
 export const TOPICS = { schedule: 'Schedule', venue: 'Venue', parking: 'Parking', food: 'Food', rooms: 'Rooms', travel: 'Travel', other: 'Other' };
+
+export const whatsappLink = w => `https://wa.me/${encodeURIComponent(w.number)}?text=${encodeURIComponent(w.text)}`;
 
 export function replyHtml(r, lang, hostPhone) {
   const L = WORDS[lang === 'hi' ? 'hi' : 'en'], ring = hostPhone ? `<a class="btn edge" href="tel:+${esc(hostPhone)}">${L.ring}</a>` : '';
@@ -15,11 +17,11 @@ export function replyHtml(r, lang, hostPhone) {
 }
 
 export function helpline({ greet, ask, hostPhone, doc = document }) {
-  const el = doc.createElement('section'); el.className = 'talk helpline'; let lang = 'en', greeting = '';
-  el.innerHTML = `<h2></h2><p class="greet"></p><form novalidate><label class="field"><span></span><textarea name="q" rows="2" maxlength="${QUESTION_MAX}"></textarea></label><button class="btn solid" type="submit"></button></form><div class="reply" aria-live="polite"></div>`;
+  const el = doc.createElement('section'); el.className = 'talk helpline'; let lang = 'en', greeting = '', whatsapp = null;
+  el.innerHTML = `<h2></h2><p class="greet"></p><form novalidate><label class="field"><span></span><textarea name="q" rows="2" maxlength="${QUESTION_MAX}"></textarea></label><button class="btn solid" type="submit"></button></form><div class="reply" aria-live="polite"></div><a class="btn edge" target="_blank" rel="noopener" hidden></a>`;
   const form = el.querySelector('form'), reply = el.querySelector('.reply'), button = form.querySelector('button');
-  const draw = () => { const L = WORDS[lang]; el.lang = lang; el.querySelector('h2').textContent = L.title; el.querySelector('.greet').textContent = greeting; form.querySelector('span').textContent = L.label; form.elements.q.placeholder = L.placeholder; button.textContent = button.disabled ? L.asking : L.ask; };
-  async function update(next) { lang = next === 'hi' ? 'hi' : 'en'; draw(); try { greeting = await greet(lang); } catch { greeting = ''; } draw(); }
+  const draw = () => { const L = WORDS[lang]; el.lang = lang; el.querySelector('h2').textContent = L.title; el.querySelector('.greet').textContent = greeting; form.querySelector('span').textContent = L.label; form.elements.q.placeholder = L.placeholder; button.textContent = button.disabled ? L.asking : L.ask; const wa = el.querySelector('a.btn'); wa.hidden = !whatsapp; if (whatsapp) { wa.textContent = L.whatsapp; wa.href = whatsappLink(whatsapp); } };
+  async function update(next) { lang = next === 'hi' ? 'hi' : 'en'; draw(); try { ({ greeting = '', whatsapp = null } = await greet(lang)); } catch { greeting = ''; whatsapp = null; } draw(); }
   form.addEventListener('submit', async e => {
     e.preventDefault(); const question = form.elements.q.value.trim(); if (!question) return;
     button.disabled = true; draw(); reply.innerHTML = '';
@@ -31,7 +33,7 @@ export function helpline({ greet, ask, hostPhone, doc = document }) {
 }
 
 const REASONS = { 'not-in-facts': 'Not in your facts', guardrail: 'Guardrails couldn’t ground the answer', 'other-guest': 'Asked about another guest', emergency: 'Emergency: they were told to ring 112' };
-export const askRow = (a, guests = []) => `<li${a.emergency ? ' class="urgent"' : ''}><div><b>${esc(guests.find(g => g.id === a.guestId)?.name ?? 'A guest')}</b><small>“${esc(a.question)}”<br>${esc(REASONS[a.reason] ?? a.reason)}, ${new Date(a.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })}</small></div><button class="text" type="button" data-ask="${esc(a.id)}">Answered</button></li>`;
+export const askRow = (a, guests = []) => `<li${a.emergency ? ' class="urgent"' : ''}><div><b>${esc(guests.find(g => g.id === a.guestId)?.name ?? 'A guest')}</b><small>“${esc(a.question)}”<br>${esc(REASONS[a.reason] ?? a.reason)}${a.channel === 'whatsapp' ? ', on WhatsApp' : ''}, ${new Date(a.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })}</small></div><button class="text" type="button" data-ask="${esc(a.id)}">Answered</button></li>`;
 export const factRow = f => `<li><div><b>${esc(TOPICS[f.topic] ?? f.topic)}</b><small>${esc(f.en)}${f.hi ? `<br><span lang="hi">${esc(f.hi)}</span>` : ''}</small></div><button class="text" type="button" data-fact="${esc(f.id)}">Remove</button></li>`;
 
 export function factsDialog({ pop, shut, load, save, tryIt, toast, guests = () => [] }) {

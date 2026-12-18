@@ -23,15 +23,18 @@ test('news watch runs every 30 minutes from an EventBridge schedule', () => {
   t.hasResourceProperties('AWS::Lambda::Permission', { Principal: 'events.amazonaws.com', Action: 'lambda:InvokeFunction' });
 });
 test('the function has the model and the settings its code reads', () => {
-  assert.equal(fn.Environment.Variables.NEWS_MODEL_ID, 'amazon.nova-2-lite-v1:0'); assert.equal(NEWS_MODEL, 'amazon.nova-2-lite-v1:0');
+  assert.equal(fn.Environment.Variables.NEWS_MODEL_ID, 'us.amazon.nova-2-lite-v1:0'); assert.equal(NEWS_MODEL, 'us.amazon.nova-2-lite-v1:0');
   assert.equal(fn.Timeout, 300);
   const code = ['handler', 'watch', 'state', 'classify', 'feeds'].map(f => readFileSync(join(ROOT, 'aws/src/news', f + '.js'), 'utf8')).join('\n');
   for (const [, v] of code.matchAll(/process\.env\.(\w+)/g)) assert.ok(v in fn.Environment.Variables, v);
 });
-test('it may call only Nova 2 Lite, and nothing else on Bedrock', () => {
+test('it may call only Nova 2 Lite, through the US inference profile, and nothing else on Bedrock', () => {
   const s = statements.filter(s => [s.Action].flat().some(a => a.startsWith('bedrock:')));
   assert.equal(s.length, 1); assert.deepEqual([s[0].Action].flat(), ['bedrock:InvokeModel']);
-  assert.equal(s[0].Resource, 'arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-2-lite-v1:0');
+  const allowed = JSON.stringify(s[0].Resource);
+  assert.match(allowed, /inference-profile\/us\.amazon\.nova-2-lite-v1:0/);
+  for (const region of ['us-east-1', 'us-east-2', 'us-west-2']) assert.match(allowed, new RegExp(`${region}::foundation-model/amazon\\.nova-2-lite-v1:0`));
+  assert.equal(allowed.match(/foundation-model/g).length, 3);
 });
 test('it sends events only to the default bus', () => {
   const [s] = holding('events:PutEvents'); assert.deepEqual([s.Action].flat(), ['events:PutEvents']);

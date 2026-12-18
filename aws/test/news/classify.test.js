@@ -10,7 +10,7 @@ test('the model sorts a headline into type, place and dates', async () => {
   io.bedrock = model({ [a.headline]: { type: 'weather', places: ['Delhi'], from: '2026-12-20', to: '2026-12-21', modes: ['flight'], summary: 'Fog closes a runway at Delhi.', travel: true } });
   const s = await classify(a);
   assert.deepEqual(s, { type: 'weather', places: ['Delhi'], from: '2026-12-20', to: '2026-12-21', summary: 'Fog closes a runway at Delhi.', travel: true, modes: ['flight'], airlines: [], trains: [] });
-  assert.equal(io.bedrock.seen[0].modelId, MODEL); assert.equal(MODEL, 'amazon.nova-2-lite-v1:0');
+  assert.equal(io.bedrock.seen[0].modelId, MODEL); assert.equal(MODEL, 'us.amazon.nova-2-lite-v1:0');
 });
 test('the model sees only the article, never guest data', async () => {
   io.bedrock = model({ [a.headline]: { type: 'weather' } });

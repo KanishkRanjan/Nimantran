@@ -1,7 +1,7 @@
 import { ConverseCommand } from '@aws-sdk/client-bedrock-runtime';
 import { io } from './io.js';
 
-export const MODEL = process.env.NEWS_MODEL_ID || 'amazon.nova-2-lite-v1:0';
+export const MODEL = process.env.NEWS_MODEL_ID || 'us.amazon.nova-2-lite-v1:0';
 export const TYPES = ['strike', 'closure', 'weather', 'accident', 'other'];
 const MODES = ['flight', 'train', 'road'], MAX_PLACES = 6, MAX_SUMMARY = 140, MAX_DAYS = 14;
 const DATE = /^\d{4}-\d\d-\d\d$/;
