@@ -1,9 +1,10 @@
+import { fill } from '../src/templates/index.js';
 // Every sentence that carries a travel fact is written here, not by the model. Same wording as the invitation page.
 const T = {
-  en: { mode: { flight: 'Flight', train: 'Train', bus: 'Bus', road: 'Road' }, drop: { Airport: 'the airport', Station: 'the railway station', 'Bus stand': 'the bus stand', Gate: 'the venue' }, cancelled: x => `${x} is cancelled.`, found: r => `The family has found you another way: ${r}.`, leaves: t => `It leaves on ${t}.`, arrives: (t, d) => `It arrives at ${d} on ${t}.`, changes: n => n ? `You change ${n} ${n === 1 ? 'time' : 'times'}.` : '', ask: 'Does this work for you?',
-    none: 'There is no new travel plan for you. Your journey stays as it was.', confirmed: 'Your new plan is already confirmed.', help: 'The family is looking for another way for you and will get in touch. Please wait before you book anything.', saved: 'Your new plan is confirmed. See you at the wedding!' },
-  hi: { mode: { flight: 'फ़्लाइट', train: 'ट्रेन', bus: 'बस', road: 'सड़क से' }, drop: { Airport: 'हवाई अड्डे', Station: 'रेलवे स्टेशन', 'Bus stand': 'बस स्टैंड', Gate: 'विवाह स्थल' }, cancelled: x => `${x} रद्द हो गई है।`, found: r => `परिवार ने आपके लिए दूसरा रास्ता देखा है: ${r}।`, leaves: t => `चलने का समय: ${t}।`, arrives: (t, d) => `${d} पहुँचने का समय: ${t}।`, changes: n => n ? `${n} बार बदलना होगा।` : '', ask: 'क्या यह आपके लिए ठीक है?',
-    none: 'आपके लिए कोई नई यात्रा योजना नहीं है। आपकी यात्रा पहले जैसी ही है।', confirmed: 'आपकी नई यात्रा पहले से पक्की है।', help: 'परिवार आपके लिए दूसरा रास्ता देख रहा है और आपसे संपर्क करेगा। अभी कोई टिकट न लें।', saved: 'आपकी नई यात्रा पक्की है। शादी में मिलते हैं!' }
+  en: { mode: { flight: 'Flight', train: 'Train', bus: 'Bus', road: 'Road' }, drop: { Airport: 'the airport', Station: 'the railway station', 'Bus stand': 'the bus stand', Gate: 'the venue' }, cancelled: x => `${x} is cancelled.`, leaves: t => `It leaves on ${t}.`, arrives: (t, d) => `It arrives at ${d} on ${t}.`, changes: n => n ? `You change ${n} ${n === 1 ? 'time' : 'times'}.` : '', ask: 'Does this work for you?',
+    none: 'There is no new travel plan for you. Your journey stays as it was.', confirmed: 'Your new plan is already confirmed.',  },
+  hi: { mode: { flight: 'फ़्लाइट', train: 'ट्रेन', bus: 'बस', road: 'सड़क से' }, drop: { Airport: 'हवाई अड्डे', Station: 'रेलवे स्टेशन', 'Bus stand': 'बस स्टैंड', Gate: 'कार्यक्रम स्थल' }, cancelled: x => `${x} रद्द हो गई है।`, leaves: t => `चलने का समय: ${t}।`, arrives: (t, d) => `${d} पहुँचने का समय: ${t}।`, changes: n => n ? `${n} बार बदलना होगा।` : '', ask: 'क्या यह आपके लिए ठीक है?',
+    none: 'आपके लिए कोई नई यात्रा योजना नहीं है। आपकी यात्रा पहले जैसी ही है।', confirmed: 'आपकी नई यात्रा पहले से पक्की है।',  }
 };
 // Book times are already Indian time. Hindi spells the hour the way people say it: सुबह 7 बजकर 40 मिनट.
 const when = (s, lang) => {
@@ -13,11 +14,12 @@ const when = (s, lang) => {
 };
 const vehicle = (t, L) => [L.mode[t.mode], t.number].filter(Boolean).join(' ');
 const both = f => ({ hindi: f('hi'), english: f('en') }); // so that the model never has to translate a fact
-export const say = key => both(l => T[l][key]);
-export const readout = plan => both(lang => {
-  const L = T[lang]; if (!plan) return L.none; if (plan.state === 'confirmed') return L.confirmed; if (!plan.option) return L.help;
+const LINES = { help: 'helpLine', saved: 'savedLine' };
+export const say = (key, words) => both(l => words[l][LINES[key]]);
+export const readout = (plan, words) => both(lang => {
+  const L = T[lang], w = words[lang]; if (!plan) return L.none; if (plan.state === 'confirmed') return L.confirmed; if (!plan.option) return w.helpLine;
   const o = plan.option;
-  return [plan.cancelled && L.cancelled(vehicle(plan.cancelled, L)), L.found(o.mode === 'road' ? o.label : `${o.label}, ${vehicle(o, L)}`), L.leaves(when(o.dep, lang)), L.arrives(when(o.arr, lang), L.drop[o.drop]), L.changes(o.changes), L.ask].filter(Boolean).join(' ');
+  return [plan.cancelled && L.cancelled(vehicle(plan.cancelled, L)), fill(w.foundRoute, { route: o.mode === 'road' ? o.label : `${o.label}, ${vehicle(o, L)}` }), L.leaves(when(o.dep, lang)), L.arrives(when(o.arr, lang), o.drop === 'Gate' ? w.venue : L.drop[o.drop]), L.changes(o.changes), L.ask].filter(Boolean).join(' ');
 });
 
 const R = {
@@ -53,7 +55,7 @@ export const problem = (key, lang) => ERRORS[key][lang === 'hi' ? 1 : 0];
 
 // Written the way the Nova 2.5 Sonic prompting guide asks: positive, short, each rule once, silent tool turns, and the
 // words to say come from the tools. No names or other guest text here: those only arrive as data in a tool result.
-export const system = lang => `You are a warm, professional, helpful female voice assistant for a family in India that is hosting a wedding. A guest has tapped Talk on their invitation to hear about their travel plan. Many guests are elderly, so speak slowly and clearly, in short sentences, and be patient.
+export const system = lang => `You are a warm, professional, helpful female voice assistant for the hosts of an event in India. A guest has tapped Talk on their invitation to hear about their travel plan. Many guests are elderly, so speak slowly and clearly, in short sentences, and be patient.
 
 ## LANGUAGE
 - Start in ${lang === 'hi' ? 'Hindi' : 'Indian English'}. After that, reply in the language the guest speaks, Hindi or English.

@@ -16,9 +16,9 @@ export function toolbox({ eventId, guestId, read, change }) {
   const same = book => { const p = book.guest(guestId).plan; return !!p && !!seen && p.replan === seen.replan && p.option === seen.option; };
   const tools = {
     async get_plan() {
-      const got = await read(eventId, book => { const g = book.guest(guestId), v = book.guestView(g.token); return { name: v.guest.name, host: v.event.hosts[0].name, plan: v.plan, replan: g.plan?.replan ?? null }; }), o = got.plan?.option, open = o && got.plan.state !== 'confirmed';
-      seen = { replan: got.replan, option: o?.id ?? null };
-      return { read: true, result: { guest_name: clean(got.name), ...(open && { option_id: o.id }), speak: introduced(clean(got.host, 60), readout(got.plan && { ...got.plan, option: o && { ...o, label: clean(o.label, 60) } })), next: open ? 'Wait for the guest to answer.' : 'Ask if there is anything else about their journey.' } };
+      const got = await read(eventId, book => { const g = book.guest(guestId), v = book.guestView(g.token); return { name: v.guest.name, host: v.event.hosts[0].name, plan: v.plan, replan: g.plan?.replan ?? null, words: { hi: v.template.hi.words, en: v.template.en.words } }; }), o = got.plan?.option, open = o && got.plan.state !== 'confirmed';
+      seen = { replan: got.replan, option: o?.id ?? null, words: got.words };
+      return { read: true, result: { guest_name: clean(got.name), ...(open && { option_id: o.id }), speak: introduced(clean(got.host, 60), readout(got.plan && { ...got.plan, option: o && { ...o, label: clean(o.label, 60) } }, got.words)), next: open ? 'Wait for the guest to answer.' : 'Ask if there is anything else about their journey.' } };
     },
     async confirm_plan({ option_id }, answered) {
       if (!seen?.option || option_id !== seen.option) return no(reread);
@@ -26,14 +26,14 @@ export function toolbox({ eventId, guestId, read, change }) {
       if (answered !== 'yes') return no('The guest has not clearly said yes. If they said no, call ask_for_help. If not, ask again whether this plan works for them, and wait for a yes or a no.');
       const saved = await change(eventId, book => { if (!same(book)) return false; book.guestAct(book.guest(guestId).token, 'confirm', { option: option_id }); return true; });
       if (!saved) { seen = null; return no('Tell the guest that the plan has just changed. ' + reread); }
-      return { done: true, plan: 'confirmed', result: { saved: true, speak: say('saved'), next: 'Say a short goodbye.' } };
+      return { done: true, plan: 'confirmed', result: { saved: true, speak: say('saved', seen.words), next: 'Say a short goodbye.' } };
     },
     async ask_for_help() {
       if (!seen) return no(reread);
       const asked = await change(eventId, book => { const g = book.guest(guestId); if (!g.plan) return false; book.guestAct(g.token, 'help', {}); return true; });
       if (!asked) return no('Tell the guest that they have no new plan to change, and that they can ring the family.');
       seen = { ...seen, option: null };
-      return { done: true, plan: 'help', result: { saved: true, speak: say('help'), next: 'Say a short goodbye.' } };
+      return { done: true, plan: 'help', result: { saved: true, speak: say('help', seen.words), next: 'Say a short goodbye.' } };
     }
   };
   return async (name, content, answered) => {

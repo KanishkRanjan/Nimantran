@@ -49,7 +49,7 @@ Keys other lanes plan to add, each in the PR that writes them:
 | session | One part of an event with its own time and place | `meta.sessions[]` |
 | host | Someone who runs the event and gets alerts | `meta.hosts[]` |
 | guest | A household invited to the event, with size, language, needs (`elder`), trip | `G#` shards |
-| template | Wording, session types, roles and helpline facts for a kind of event | R18 |
+| template | Wording, session names, role names and default helpline facts for a kind of event | `meta.template`, files in `aws/src/templates/` |
 | traveller | A Mehmaan Mode user, across events and personal trips (R19) | `U#` |
 | trip | One journey: mode, number, times, drop point | `guest.trip` |
 
@@ -60,6 +60,7 @@ Keys other lanes plan to add, each in the PR that writes them:
 ```js
 {
   id, keyHash, created,
+  template: 'wedding' | 'fest',
   title: 'Meera and Aarav',
   venue, city, lang: 'hi' | 'en',
   sessions: [{ id, type: 'arrival' | 'daytime' | 'evening' | 'main' | 'closing', name, start: 'YYYY-MM-DDTHH:MM', place }],
@@ -74,6 +75,13 @@ Keys other lanes plan to add, each in the PR that writes them:
 - No session can be moved into the past, because the erase date runs from the last session. A session that is already over can stay.
 - Sessions and hosts live inside META rather than as their own items: they are small, always read with the event, and keep any change inside one transaction.
 - Session types and roles are the same for every event. A template only names them.
+- `template` defaults to the first template (`wedding`). Saving without one keeps the current one.
+
+## Templates
+
+Templates are files in `aws/src/templates/<name>.js`, not table items, so switching an event's template is one `event.save` with a new `template` and needs no data change. Today: `wedding` and `fest` (college fest). Contract in [aws/src/templates/README.md](../aws/src/templates/README.md).
+
+The host view carries `template: { hi, en }`, each `render(event, lang)`: `{ name, label, words, sessions, roles, schedule, facts, choices }`. The guest view carries the same without `facts` and `choices`. Pages, the voice note and the voice call take their event wording from there.
 
 ## S3 objects
 

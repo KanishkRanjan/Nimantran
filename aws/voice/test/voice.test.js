@@ -1,5 +1,7 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict';
-import { sign, verify } from '../ticket.js'; import { bedrock } from '../bedrock.js'; import { Feed } from '../call.js'; import { readout, agreed } from '../words.js';
+import { sign, verify } from '../ticket.js'; import { bedrock } from '../bedrock.js'; import { Feed } from '../call.js'; import { readout, agreed, say } from '../words.js';
+import { render, DEFAULT_TEMPLATE } from '../../src/templates/index.js';
+const words = template => ({ hi: render({ template, sessions: [] }, 'hi').words, en: render({ template, sessions: [] }, 'en').words });
 import { ORIGIN, SECRET, W, model, open, train, wait, sampleEvent } from './fakes.js';
 const ids = { eventId: W, guestId: 'guest234' };
 
@@ -101,7 +103,12 @@ test('the Bedrock adapter wraps events and turns stream exceptions into errors',
   const events = await bedrock({ client })((async function* () { yield { sessionStart: {} }; })(), new AbortController().signal), got = []; await assert.rejects(async () => { for await (const e of events) got.push(e); }, { name: 'throttlingException' });
   assert.deepEqual(got, [{ completionStart: {} }]); assert.equal(command.modelId, 'amazon.nova-2-5-sonic'); for await (const p of command.body) assert.deepEqual(JSON.parse(Buffer.from(p.chunk.bytes)), { event: { sessionStart: {} } });
 });
-test('the words cover every plan state', () => { assert.match(readout(null).english, /no new travel plan/); assert.match(readout({ state: 'help' }).hindi, /परिवार/); assert.match(readout({ state: 'confirmed' }).english, /already/); const road = readout({ state: 'sent', option: { label: 'Shared car', mode: 'road', dep: '2026-12-26T00:05', arr: '2026-12-26T13:30', drop: 'Gate', changes: 1 } }); assert.match(road.english, /way: Shared car\..*12:05 am.*venue.*1:30 pm.*1 time\./); assert.match(road.hindi, /रात 12 बजकर 5 मिनट.*दोपहर 1 बजकर 30 मिनट/); });
+test('the words cover every plan state', () => { const W2 = words(DEFAULT_TEMPLATE); assert.match(readout(null, W2).english, /no new travel plan/); assert.match(readout({ state: 'help' }, W2).hindi, /परिवार/); assert.match(readout({ state: 'confirmed' }, W2).english, /already/); const road = readout({ state: 'sent', option: { label: 'Shared car', mode: 'road', dep: '2026-12-26T00:05', arr: '2026-12-26T13:30', drop: 'Gate', changes: 1 } }, W2); assert.match(road.english, /way: Shared car\..*12:05 am.*venue.*1:30 pm.*1 time\./); assert.match(road.hindi, /रात 12 बजकर 5 मिनट.*दोपहर 1 बजकर 30 मिनट/); });
+test('a fest call speaks for the organisers, a default call for the family', () => {
+  const plan = { state: 'sent', option: { label: 'Bus', mode: 'bus', number: 'B1', dep: '2026-12-26T09:00', arr: '2026-12-26T13:00', drop: 'Gate', changes: 0 } }, fest = readout(plan, words('fest')), first = readout(plan, words(DEFAULT_TEMPLATE));
+  assert.match(fest.english, /organisers have found you another way: Bus, Bus B1\..*the campus/); assert.match(fest.hindi, /आयोजकों/); assert.match(first.english, /family has found/); assert.notEqual(fest.english, first.english);
+  assert.match(say('saved', words('fest')).english, /fest!/); assert.match(say('help', words('fest')).hindi, /आयोजक/);
+});
 
 test('only a clear yes counts as a yes', () => {
   for (const yes of ['Yes, that works for me', 'ok', 'हाँ', 'हां जी, ठीक है', 'जी, चलेगा', 'haan theek hai', 'Sure, confirm it.']) assert.ok(agreed(yes), yes);
