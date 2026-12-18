@@ -56,7 +56,8 @@ Write these down in the lane's `README.md` (`aws/src/<lane>/README.md`) as soon 
 ### voice
 
 - RSVP call tools write through `change()` only, for the guest named by the call ticket, never by the model.
-- Helpline: `answer({ eventId, guestId, channel, question })` returns `{ text, grounded: boolean, handover: boolean }`. The same function serves calls (R7) and WhatsApp (R16).
+- Helpline: `answer({ eventId, guestId, channel, question, lang? })` returns `{ text, grounded: boolean, handover: boolean, emergency?: true }`. The same function serves the guest page and calls (R7) and WhatsApp (R16). Contract: [aws/src/helpline/README.md](../aws/src/helpline/README.md).
+- Handovers and emergencies emit `helpline.handover { eventId, guestId, channel, reason, askId }` and `helpline.emergency { eventId, guestId, channel, askId }`. The question itself stays in the `ASK#` item, for the hosts.
 
 ### intake
 
