@@ -55,7 +55,7 @@ async function health() {
   const Key = { pk: 'L#health', sk: 'L#' + randomUUID() }, t = Date.now();
   await ddb.send(new PutCommand({ TableName: TABLE, Item: { ...Key, t, ttl: Math.floor(t / 1000) + 300 } }));
   const ok = (await ddb.send(new GetCommand({ TableName: TABLE, Key, ConsistentRead: true }))).Item?.t === t; await ddb.send(new DeleteCommand({ TableName: TABLE, Key }));
-  return json({ ok, storage: ok, aws: true, voice: !!process.env.VOICE_SECRET_ARN, live: process.env.LIVE === 'on' }, ok ? 200 : 503);
+  return json({ ok, storage: ok, aws: true, voice: !!process.env.VOICE_SECRET_ARN, live: process.env.LIVE === 'on', map: process.env.MAP_STYLE || null }, ok ? 200 : 503);
 }
 
 async function eraseAudio(id) {

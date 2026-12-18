@@ -143,4 +143,4 @@ app.addEventListener('input', e => { if (e.target.id === 'find') { find = e.targ
 $('#copykey').onclick = doing.savelink; $('#settings').onclick = settings;
 setInterval(() => { if (!document.hidden && S && !dialog.open) load(true); }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden && S && !dialog.open) load(true); });
 const nudged = batched(() => { if (S && !dialog.open) load(true); });
-load().then(async () => { if (S && (await extras()).live) follow({ role: 'host', eventId: id, token: key, on: m => { const said = headline(m, S.guests); if (said) toast(said); nudged(); } }); });
+load().then(async () => { const can = S && await extras(); if (can.aws) Object.assign($('#room'), { href: `/room/#${id}.${key}`, hidden: false }); if (can.live) follow({ role: 'host', eventId: id, token: key, on: m => { const said = headline(m, S.guests); if (said) toast(said); nudged(); } }); });

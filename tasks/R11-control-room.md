@@ -18,7 +18,7 @@ A live map of drivers and guests, the headcount, a news panel and alerts.
 ## Build
 
 - Live channel: API Gateway WebSocket at `/live`, decided in `docs/decisions.md`. Contract and privacy rule in `aws/src/live/README.md`.
-- Map of guests and drivers, headcount, news panel ("reported" and "confirmed" labels), alerts, simulated feeds labelled.
+- Map of guests and drivers, headcount, news panel ("reported" and "confirmed" labels), alerts, simulated feeds labelled. Built in React in `app/`, at `/room/`; positions arrive as `guest.location` and `driver.location` events (R10, R13).
 - All wording from the event's template (R18), so the template switch changes it.
 
 ## Done when

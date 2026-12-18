@@ -36,7 +36,7 @@ test('CloudFront and ApiFn share the origin secret, and it is never written in t
 });
 test('security headers match web/_headers, plus microphone, live calls and voice notes', () => {
   const p = all(on, 'AWS::CloudFront::ResponseHeadersPolicy')[0][1].Properties.ResponseHeadersPolicyConfig, csp = JSON.stringify(p.SecurityHeadersConfig.ContentSecurityPolicy);
-  for (const part of ["default-src 'none'", "script-src 'self'", "frame-ancestors 'none'", "connect-src 'self' wss://example.cloudfront.net;", "media-src 'self' blob: https://"]) assert.ok(csp.includes(part), part);
+  for (const part of ["default-src 'none'", "script-src 'self'", "frame-ancestors 'none'", "connect-src 'self' wss://example.cloudfront.net https://maps.geo.us-east-1.amazonaws.com;", "media-src 'self' blob: https://"]) assert.ok(csp.includes(part), part);
   const custom = Object.fromEntries(p.CustomHeadersConfig.Items.map(i => [i.Header, i.Value]));
   assert.equal(custom['Permissions-Policy'], 'camera=(), microphone=(self), geolocation=()'); assert.equal(custom['X-Robots-Tag'], 'noindex');
   for (const b of [cdn(on).DefaultCacheBehavior, ...cdn(on).CacheBehaviors]) assert.ok(b.ResponseHeadersPolicyId);
