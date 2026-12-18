@@ -27,4 +27,4 @@ Hosts send invitation links on WhatsApp by hand. No inbound messages.
 A question on WhatsApp gets the same answer as on a call.
 
 - Automated: the same question through both channels returns the same `answer` text.
-- PRD risk: drop it if Meta setup takes more than an hour (the PRD lists this as P0 in the table and as a stretch in the risks; ask the product owner before cutting).
+- Meta's WhatsApp sender setup can be slow, so start it early. If it is stuck, say so in the PR.

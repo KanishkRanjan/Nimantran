@@ -54,7 +54,6 @@ async function load(weddingId, missing = 'This book isn’t here any more.') {
 const steady = async (weddingId, v) => (await getMeta(weddingId))?.v === v;
 const busy = () => new Problem(503, 'Lots of people are changing this book right now. Try again in a moment.');
 
-// Hands out copies, like the Cloudflare store, so nothing changes unless it is put back.
 const memory = map => ({
   get: k => structuredClone(map.get(k)), put: (k, v) => void map.set(k, structuredClone(v)), delete: k => map.delete(k),
   list: prefix => [...map.keys()].filter(k => k.startsWith(prefix)).sort().map(k => structuredClone(map.get(k)))

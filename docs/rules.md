@@ -22,7 +22,7 @@ Sources, read on 18 Dec 2026: the [event page](https://www.wemakedevs.org/aws/wi
   - storage, queues, schedules, maps, routing, speech, messaging: AWS only
   - public data feeds the PRD names (GDACS, WMO, SACHET, GDELT, NOAA, Open-Meteo, RSS) are fine, because AWS processes them
   - a Google Maps link handed to the guest is fine (PRD R8)
-- The submission is the AWS version (`aws/`). The Cloudflare backend isn't shown in the video and isn't described as the product.
+- The whole product runs on AWS. The Cloudflare backend was retired on 18 Dec 2026; don't bring back other hosting.
 - Every PR fills in "AWS used" in its template: which service does what. These lines become the writeup's "where AWS fits" section, one line per service on why it was the right choice.
 - Each feature needs a moment in the video where AWS is visible. The three planned proof moments are an AgentCore trace, a Guardrails handover, and Bedrock Data Automation confidence scores. Don't remove one without asking.
 
@@ -49,7 +49,7 @@ The repository has to be public at submission, and with it every commit ever pus
 
 The judging criteria are idea and impact, built on AWS, design and usability, execution, and the demo video. No weights are published. The judges' own words: "One feature that runs beats five that almost do."
 
-- Finish and test one feature before starting the next. A half-built feature is cut, not shown.
+- Finish and test each feature fully before calling it done. Only working features are shown.
 - Show only what works. A feature mentioned only in the writeup doesn't count.
 - Design for someone outside the team: every screen makes its next step obvious without explanation.
 - Keep the winter story at the front: journeys broken by cancellations and weather, cold nights, festive travel. Fog is one hazard among several in Safar Kundli, not the headline.

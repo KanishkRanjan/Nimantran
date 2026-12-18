@@ -1,5 +1,3 @@
-// One wedding's guest book. Plain logic over a small synchronous store (get, put, delete, list),
-// so the same code runs in a Durable Object and in the tests.
 import { allocate, packCars } from '../web/plan.js';
 
 export class Problem extends Error { constructor(status, message) { super(message); this.status = status; } }

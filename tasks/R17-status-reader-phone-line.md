@@ -13,6 +13,8 @@ depends on: R07
 
 Nova Act reads public status pages; Amazon Connect provides a real phone number.
 
-## Notes
+## Build
 
-Optional. Calls in the demo run in the browser; Connect is the production path. Don't start this before every P0 is in review.
+- Nova Act reads public status pages for a guest's train or flight. Public pages only; never sign in to a guest's account.
+- Amazon Connect gives the helpline (R07) a real phone number, routed to the same agent. The number bills while it exists, so it sits behind a CDK context flag, as voice does.
+- PRD risk: Indian numbers are hard to get on Connect. Ask which country's number to use.

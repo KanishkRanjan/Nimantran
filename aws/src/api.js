@@ -1,5 +1,3 @@
-// The API on Lambda. Same routes, bodies, statuses and messages as src/worker.js, plus the AWS-only ones.
-//
 // Who is calling? CloudFront sits in front, so API Gateway's sourceIp is CloudFront's own address, and
 // anything in X-Forwarded-For can be made up by the caller. INFRA must therefore set up, for /api/*:
 //   1. a viewer-request CloudFront Function that overwrites the header  x-viewer-ip = event.viewer.ip

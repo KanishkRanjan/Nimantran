@@ -6,11 +6,9 @@ Two parts: what runs today, and where each PRD feature plugs in. Read [aws/DESIG
 
 One guest book per event. Hosts add guests and their trips; guests reply on their own invitation page; when a train or flight is cancelled, the hosts draft a re-plan with other routes, fixed rules assign seats, the hosts approve, and every affected household is followed until it confirms or asks for help.
 
-The same `Book` class (`src/wedding.js`) runs on two backends:
+The `Book` class (`src/wedding.js`) holds the rules; AWS runs everything around it:
 
 ```
-Cloudflare:  browser -> Worker (src/worker.js) -> Durable Object per event (SQLite)
-
 AWS:         browser -> CloudFront -> S3 (web/)
                                    -> API Gateway -> ApiFn (aws/src/api.js) -> DynamoDB (aws/src/store.js)
                                    -> load balancer -> Fargate voice server -> Bedrock Nova Sonic   (off by default)
@@ -57,7 +55,7 @@ Data         DynamoDB (events, guests, trips) · S3 (history tables, invites, ti
 | R14 | Works anywhere | `aws/src/risk/`, time zones in core | IST is hard-coded today in `mins()` |
 | R15 | Weather card | `aws/src/risk/weather.js` | NOAA, Open-Meteo |
 | R16 | WhatsApp helpline | `aws/src/helpline/whatsapp.js` | R7 |
-| R17 | Status reader, phone line | `aws/voice/` | stretch |
+| R17 | Status reader, phone line | `aws/voice/` | R07 |
 | R18 | Event templates | `aws/src/templates/`, rename in core | everything; do first |
 | R19 | Year-round travel | `aws/src/intake/`, per-user data | R4, R5, R6, R12 |
 

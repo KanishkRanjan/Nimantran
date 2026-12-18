@@ -73,7 +73,7 @@ When `npm run check` is green and the branch is rebased:
 
 ## Task status values
 
-`todo`, `in-progress` (draft PR open), `in-review` (PR ready), `done` (merged), `blocked` (question in the PR), `cut` (dropped for time, with the reason in the task file).
+`todo`, `in-progress` (draft PR open), `in-review` (PR ready), `done` (merged), `blocked` (question in the PR).
 
 ## Conflicts
 
