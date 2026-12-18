@@ -69,5 +69,5 @@ addEventListener('resize', () => V && draw());
 document.addEventListener('visibilitychange', () => { if (!document.hidden && V && view !== 'form') load(); });
 const nudged = batched(() => { if (V && view !== 'form') load(); });
 let help, helpLang; const askLang = () => { if (help && helpLang !== lang) { helpLang = lang; help.update(lang); } if (help) help.el.hidden = V.guest.rsvp === 'no'; };
-async function helpline() { const { helpline: make } = await import('./helpline.js'); help = make({ greet: async l => (await call(`/api/g/${id}/helpline?lang=${l}`, token)).greeting, ask: (question, l) => call(`/api/g/${id}/helpline`, token, { question, lang: l }), hostPhone: V.wedding.hostPhone }); document.body.insertBefore(help.el, $('#toast')); askLang(); }
+async function helpline() { const { helpline: make } = await import('./helpline.js'); help = make({ greet: l => call(`/api/g/${id}/helpline?lang=${l}`, token), ask: (question, l) => call(`/api/g/${id}/helpline`, token, { question, lang: l }), hostPhone: V.wedding.hostPhone }); document.body.insertBefore(help.el, $('#toast')); askLang(); }
 load().then(async () => { const can = V ? await extras() : {}; if (can.helpline) helpline().catch(() => {}); if (can.live) follow({ role: 'guest', eventId: id, token, on: nudged }); });

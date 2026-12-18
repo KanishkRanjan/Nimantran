@@ -8,5 +8,6 @@ new Nimantran(app, 'Nimantran', {
   voice: String(app.node.tryGetContext('voice')) === 'true',
   siteHost: app.node.tryGetContext('siteHost'),
   alarmEmail: app.node.tryGetContext('alarmEmail'),
-  waitSeconds: app.node.tryGetContext('waitSeconds')
+  waitSeconds: app.node.tryGetContext('waitSeconds'),
+  whatsapp: app.node.tryGetContext('whatsappPhone') && { phone: app.node.tryGetContext('whatsappPhone'), waba: app.node.tryGetContext('whatsappWaba'), number: String(app.node.tryGetContext('whatsappNumber') ?? '') }
 });
