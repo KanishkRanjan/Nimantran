@@ -4,6 +4,7 @@ import { store, details, trip } from '../core/setup.js';
 import { answer, greeting, deps, liveFacts, asksAboutOthers, isEmergency, langOf, SAY, SOURCE, HANDOVER, PASSAGES } from '../../src/helpline/answer.js';
 import { deps as factDeps, putFact, removeFact, listFacts, sync, catchUp, objectKey, MAX_FACTS } from '../../src/helpline/facts.js';
 import { handler, ASKS_PER_MINUTE } from '../../src/helpline/handler.js';
+import { listAsks } from '../../src/helpline/asks.js';
 
 const { createBook, change, read, ddb, TABLE } = store;
 after(() => ddb.send(new DeleteTableCommand({ TableName: TABLE })));
@@ -77,7 +78,10 @@ test('a question the facts don’t answer goes to the hosts', async () => {
   const { id, by } = await event(), rohan = by('Rohan').id;
   const r = await ask(id, rohan, 'Can I bring my dog?');
   assert.deepEqual(r, { text: SAY.en.handover, grounded: false, handover: true });
-  assert.deepEqual(told('helpline.handover'), [{ source: SOURCE, eventId: id, guestId: rohan, channel: 'web', reason: 'not-in-facts', question: 'Can I bring my dog?' }]);
+  const [sent] = told('helpline.handover'), [kept] = await listAsks(id);
+  assert.deepEqual(sent, { source: SOURCE, eventId: id, guestId: rohan, channel: 'web', reason: 'not-in-facts', askId: kept.id });
+  assert.ok(!JSON.stringify(sent).includes('dog'), 'the event carries ids only, never the guest’s words');
+  assert.deepEqual({ ...kept, at: 0 }, { id: kept.id, guestId: rohan, channel: 'web', reason: 'not-in-facts', question: 'Can I bring my dog?', at: 0 });
   assert.equal(of('ApplyGuardrailCommand').length, 0);
 });
 
@@ -109,9 +113,16 @@ test('an emergency gets 112 and alerts the hosts at once, in the caller’s lang
   const r = await ask(id, nani, 'My husband collapsed near gate 2');
   assert.deepEqual(r, { text: SAY.en.emergency, grounded: true, handover: true, emergency: true });
   assert.match(r.text, /112/);
-  assert.deepEqual(told('helpline.emergency'), [{ source: SOURCE, eventId: id, guestId: nani, channel: 'web', question: 'My husband collapsed near gate 2' }]);
+  const [kept] = await listAsks(id);
+  assert.deepEqual(told('helpline.emergency'), [{ source: SOURCE, eventId: id, guestId: nani, channel: 'web', askId: kept.id }]);
+  assert.equal(kept.emergency, true); assert.equal(kept.question, 'My husband collapsed near gate 2');
   assert.equal(of('ConverseCommand').length, 0, 'no model call stands between the guest and 112');
   assert.equal((await ask(id, nani, 'नाना जी बेहोश हो गए हैं')).text, SAY.hi.emergency);
+  calls = [];
+  assert.equal((await answer({ eventId: id, channel: 'host', question: 'Call an ambulance' })).emergency, true);
+  assert.equal((await answer({ eventId: id, channel: 'host', question: 'Can I bring my dog?' })).handover, true);
+  assert.equal(of('PutEventsCommand').length, 0, 'a host trying the helpline alerts nobody');
+  assert.equal((await listAsks(id)).length, 2, 'and leaves no question behind');
 });
 
 test('the reply comes in the language of the question', async () => {
@@ -206,10 +217,15 @@ test('the routes check the host key and the guest link, and are rate limited', a
   assert.equal((await call('GET', `/api/w/${id}/helpline`, nani.token)).status, 404, 'a guest link is not a host key');
   assert.match((await call('GET', `/api/g/${id}/helpline`, nani.token)).greeting, /AI helpline answering for Sharma family/);
   const added = await call('POST', `/api/w/${id}/helpline`, key, { type: 'fact.put', data: { topic: 'parking', en: 'Valet at gate 1.' } });
-  assert.equal(added.facts.length, 1); assert.ok(added.topics.includes('parking'));
+  assert.equal(added.facts.length, 1); assert.ok(added.topics.includes('parking')); assert.deepEqual(added.asks, []);
   assert.equal((await call('POST', `/api/w/${id}/helpline`, key, { type: 'ask', data: { question: 'When is dinner?' } })).grounded, true);
-  assert.equal(of('PutEventsCommand').length, 0);
+  assert.equal(of('PutEventsCommand').length, 0, 'a grounded answer alerts nobody');
   assert.equal((await call('POST', `/api/w/${id}/helpline`, key, { type: 'nope' })).status, 400);
+  model = () => HANDOVER; await call('POST', `/api/g/${id}/helpline`, nani.token, { question: 'Can I bring my dog?' }, '10.7.7.8');
+  const open = await call('GET', `/api/w/${id}/helpline`, key, undefined, '10.7.7.9');
+  assert.equal(open.asks.length, 1); assert.equal(open.asks[0].question, 'Can I bring my dog?');
+  assert.deepEqual((await call('POST', `/api/w/${id}/helpline`, key, { type: 'ask.clear', data: { id: open.asks[0].id } }, '10.7.7.9')).asks, []);
+  assert.equal((await call('POST', `/api/w/${id}/helpline`, key, { type: 'ask.clear', data: { id: '../x' } }, '10.7.7.9')).status, 400);
   assert.equal((await call('GET', `/api/w/${id}/nothing`, key)).status, 404);
   const ip = '10.8.8.8'; let last;
   for (let i = 0; i <= ASKS_PER_MINUTE; i++) last = await call('GET', `/api/g/${id}/helpline`, nani.token, undefined, ip);

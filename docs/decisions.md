@@ -51,3 +51,8 @@ Newest first. One entry per decision: what, why, and what it rules out. Add an e
 
 - **What:** new code has no comments. The why goes in PRs, READMEs and this file. `scripts/check.sh` enforces it on each branch's added lines.
 - **Why:** owner's rule. Code should read on its own, and comments drift from it.
+
+## 2026-12-18: Helpline facts on S3 Vectors, traces through OpenTelemetry
+
+- **What:** the helpline's Knowledge Base stores vectors in an S3 Vectors index, one event per metadata filter. `HelplineFn` is traced with the AWS OpenTelemetry Lambda layer, X-Ray Transaction Search and Application Signals, instead of hosting it in AgentCore Runtime for AgentCore Observability. Questions the helpline hands over are stored as `ASK#` items for the hosts; events carry only their id.
+- **Why:** S3 Vectors costs nothing while idle, where OpenSearch Serverless bills by the hour. The trace still shows retrieval, Nova and Guardrails as one request in CloudWatch, without moving the helpline out of Lambda. Lane events never carry a guest's words (architecture.md), and a question can be personal.

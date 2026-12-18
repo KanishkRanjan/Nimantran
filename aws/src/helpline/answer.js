@@ -5,9 +5,10 @@ import { EventBridgeClient, PutEventsCommand } from '@aws-sdk/client-eventbridge
 import { Problem } from '../../../src/wedding.js';
 import { read, ddb, TABLE } from '../store.js';
 import { catchUp } from './facts.js';
+import { saveAsk } from './asks.js';
 
 export const SOURCE = 'nimantran.helpline', HANDOVER = 'HANDOVER', CHANNELS = ['web', 'call', 'whatsapp', 'host'];
-export const PASSAGES = 5, QUESTION_MAX = 500, SHARED_QUESTION_MAX = 300, NAME_PART_MIN = 3;
+export const PASSAGES = 5, QUESTION_MAX = 500, NAME_PART_MIN = 3;
 const ANSWER_TOKENS = 220;
 
 let clients = {};
@@ -16,8 +17,8 @@ export const deps = {
   kb: () => clients.kb ||= new BedrockAgentRuntimeClient({}),
   bus: () => clients.bus ||= new EventBridgeClient({}),
   modelId: () => process.env.HELPLINE_MODEL_ID,
-  knowledgeBase: () => process.env.KB_ID,
-  guardrail: () => ({ id: process.env.GUARDRAIL_ID, version: process.env.GUARDRAIL_VERSION }),
+  knowledgeBase: () => process.env.HELPLINE_KB_ID,
+  guardrail: () => ({ id: process.env.HELPLINE_GUARDRAIL_ID, version: process.env.HELPLINE_GUARDRAIL_VERSION }),
   catchUp,
 };
 
@@ -121,7 +122,7 @@ async function caller(eventId, guestId, now) {
 }
 
 async function handOver(base, reason, extra = {}) {
-  await tell('helpline.handover', { eventId: base.eventId, guestId: base.guestId, channel: base.channel, reason, question: base.question.slice(0, SHARED_QUESTION_MAX) });
+  if (base.channel !== 'host') { const askId = await saveAsk(base.eventId, { guestId: base.guestId, channel: base.channel, reason, question: base.question }); await tell('helpline.handover', { eventId: base.eventId, guestId: base.guestId, channel: base.channel, reason, askId }); }
   log({ channel: base.channel, grounded: false, handover: true, reason, ...extra });
   return { text: SAY[base.lang].handover, grounded: false, handover: true };
 }
@@ -138,7 +139,7 @@ export async function answer({ eventId, guestId = null, channel, question, lang 
   const who = await caller(eventId, guestId, now), base = { eventId, guestId, channel, question, lang: langOf(question, lang ?? who.meta.lang) };
 
   if (isEmergency(question)) {
-    await tell('helpline.emergency', { eventId, guestId, channel, question: question.slice(0, SHARED_QUESTION_MAX) });
+    if (channel !== 'host') { const askId = await saveAsk(eventId, { guestId, channel, reason: 'emergency', question, emergency: true }); await tell('helpline.emergency', { eventId, guestId, channel, askId }); }
     log({ channel, grounded: true, handover: true, reason: 'emergency' });
     return { text: SAY[base.lang].emergency, grounded: true, handover: true, emergency: true };
   }

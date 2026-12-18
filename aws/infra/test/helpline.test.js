@@ -39,7 +39,7 @@ test('the guardrail checks grounding and relevance, and blocks phone numbers and
   });
   t.resourceCountIs('AWS::Bedrock::GuardrailVersion', 1);
   const env = helplineFn()[1].Properties.Environment.Variables;
-  assert.match(text(env.GUARDRAIL_VERSION), /HelplineGuardrailVersion/); assert.equal(env.HELPLINE_MODEL_ID, PROFILE);
+  assert.match(text(env.HELPLINE_GUARDRAIL_VERSION), /HelplineGuardrailVersion/); assert.equal(env.HELPLINE_MODEL_ID, PROFILE);
 });
 
 test('the helpline function may call only Nova 2 Lite, its guardrail and its own Knowledge Base', () => {

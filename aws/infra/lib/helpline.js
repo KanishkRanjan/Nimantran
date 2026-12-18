@@ -54,8 +54,8 @@ export function addHelpline(stack, { fn, can }) {
   const version = new bedrock.CfnGuardrailVersion(stack, 'HelplineGuardrailVersion', { guardrailIdentifier: guardrail.attrGuardrailId, description: 'Grounding 0.75, relevance 0.5, no phone or email' });
 
   const helpline = fn('HelplineFn', 'helpline/handler.js', { timeout: 25, memory: 512, env: {
-    HELPLINE_MODEL_ID: PROFILE, KB_ID: kb.attrKnowledgeBaseId, KB_SOURCE_ID: source.attrDataSourceId, FACTS_BUCKET: facts.bucketName,
-    GUARDRAIL_ID: guardrail.attrGuardrailId, GUARDRAIL_VERSION: version.attrVersion, ORIGIN_SECRET: originSecret.secretValue.unsafeUnwrap(),
+    HELPLINE_MODEL_ID: PROFILE, HELPLINE_KB_ID: kb.attrKnowledgeBaseId, HELPLINE_KB_SOURCE_ID: source.attrDataSourceId, HELPLINE_FACTS_BUCKET: facts.bucketName,
+    HELPLINE_GUARDRAIL_ID: guardrail.attrGuardrailId, HELPLINE_GUARDRAIL_VERSION: version.attrVersion, ORIGIN_SECRET: originSecret.secretValue.unsafeUnwrap(),
     AWS_LAMBDA_EXEC_WRAPPER: '/opt/otel-instrument', OTEL_SERVICE_NAME: 'nimantran-helpline',
   } });
   helpline.addLayers(lambda.LayerVersion.fromLayerVersionArn(stack, 'OtelLayer', OTEL_LAYER));
@@ -86,6 +86,6 @@ function addTransactionSearch(stack) {
       Condition: { ArnLike: { 'aws:SourceArn': stack.formatArn({ service: 'xray', resource: '*' }) }, StringEquals: { 'aws:SourceAccount': stack.account } } }],
   }) });
   const search = new xray.CfnTransactionSearchConfig(stack, 'TransactionSearch', { indexingPercentage: TRACE_PERCENT });
-  search.addDependency(policy);
+  search.node.addDependency(policy);
   new signals.CfnDiscovery(stack, 'ApplicationSignals', {});
 }

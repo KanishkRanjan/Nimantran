@@ -13,7 +13,8 @@ One number that answers questions about crowds, parking, schedule, rooms and foo
 
 ## Exists today
 
-The voice server in `aws/voice/` (sessions, tickets, limits) can carry a helpline call.
+- The guest page's helpline box and the hosts' Helpline dialog (facts, open questions, try a question), on `HelplineFn`. Contract: [aws/src/helpline/README.md](../aws/src/helpline/README.md).
+- Still to come: the voice call path (`aws/voice/`, after R01 merges), template facts (after R18 merges).
 
 ## Build
 

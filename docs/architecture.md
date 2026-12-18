@@ -45,7 +45,7 @@ Data         DynamoDB (events, guests, trips) · S3 (history tables, invites, ti
 | R4 | Booking radar | `aws/src/radar/` | EventBridge Scheduler; feeds R9 |
 | R5 | Safar Kundli | `aws/src/risk/` | `web/fog.js` as one hazard source of several |
 | R6 | News watch | `aws/src/news/` | GDELT, RSS; feeds R9 and R11 |
-| R7 | Guest helpline | `aws/src/helpline/`, served by `aws/voice/` | Knowledge Bases on the event's own facts, Guardrails |
+| R7 | Guest helpline | `aws/src/helpline/`, served by `HelplineFn` to the guest page; calls through `aws/voice/` after R1 | Nova 2 Lite, Knowledge Bases on S3 Vectors with the event's own facts, Guardrails, OpenTelemetry traces in Transaction Search |
 | R8 | Directions | `aws/src/maps/directions.js` | host-marked gates and landmarks |
 | R9 | Re-plan workflow | `aws/src/flow/` | today's replan, approval and outreach |
 | R10 | Arrival alerts | `aws/src/maps/arrival.js` | today's `arrived` action |
@@ -62,5 +62,5 @@ Data         DynamoDB (events, guests, trips) · S3 (history tables, invites, ti
 ## How the pieces talk
 
 - Lanes don't call each other's internals. They use the contract functions in [lanes.md](lanes.md), or events.
-- Events between lanes go through EventBridge on the default bus with source `nimantran.<lane>` and a `detail-type` named in [lanes.md](lanes.md) (`radar.planb`, `news.match`, `guest.arrived`). The detail always carries `eventId`, never personal data beyond guest ids.
+- Events between lanes go through EventBridge on the default bus with source `nimantran.<lane>` and a `detail-type` named in [lanes.md](lanes.md) (`radar.planb`, `news.match`, `guest.arrived`, `helpline.handover`, `helpline.emergency`). The detail always carries `eventId`, never personal data beyond guest ids.
 - The browser hears about changes through one live channel (R11): `aws/src/live/` forwards book changes and lane events to open pages. Pages still poll `GET` routes as a fallback.

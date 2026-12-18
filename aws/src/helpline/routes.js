@@ -2,6 +2,7 @@ import { Problem, hash } from '../../../src/wedding.js';
 import { read } from '../store.js';
 import { answer, greeting } from './answer.js';
 import { listFacts, putFact, removeFact, TOPICS } from './facts.js';
+import { listAsks, clearAsk } from './asks.js';
 
 const NO_EVENT = 'This book doesn’t open with that link. Check you copied all of it.', NO_GUEST = 'This link doesn’t work. Ask the family for a new one.';
 const INCOMPLETE = 'This link is incomplete. Copy all of it and try again.', TOKEN = /^[a-z2-9]{20,32}$/;
@@ -15,14 +16,16 @@ async function asHost(eventId, token) {
 const asGuest = (eventId, token) => read(eventId, b => { const g = b.byToken(checked(token)); return { guestId: g.id, rsvp: g.rsvp }; }, { missing: NO_GUEST });
 const lang = v => v === 'hi' ? 'hi' : v === 'en' ? 'en' : undefined;
 
+const board = async id => { const [facts, asks] = await Promise.all([listFacts(id), listAsks(id)]); return { facts, asks, topics: TOPICS }; };
 const EDITS = {
-  'fact.put': async (id, data) => { await putFact(id, data); return { facts: await listFacts(id), topics: TOPICS }; },
-  'fact.remove': async (id, data) => { await removeFact(id, data?.id); return { facts: await listFacts(id), topics: TOPICS }; },
+  'fact.put': async (id, data) => { await putFact(id, data); return board(id); },
+  'fact.remove': async (id, data) => { await removeFact(id, data?.id); return board(id); },
+  'ask.clear': async (id, data) => { await clearAsk(id, data?.id); return board(id); },
   ask: (id, data) => answer({ eventId: id, guestId: null, channel: 'host', question: data?.question, lang: lang(data?.lang) }),
 };
 
 export const routes = [
-  { method: 'GET', path: at('w'), run: async ({ params: [id], token }) => { await asHost(id, token); return { facts: await listFacts(id), topics: TOPICS }; } },
+  { method: 'GET', path: at('w'), run: async ({ params: [id], token }) => { await asHost(id, token); return board(id); } },
   { method: 'POST', path: at('w'), run: async ({ params: [id], token, body }) => { await asHost(id, token); const edit = EDITS[body.type]; if (!edit) throw new Problem(400, 'Unknown action.'); return edit(id, body.data); } },
   { method: 'GET', path: at('g'), run: async ({ params: [id], token, query }) => { await asGuest(id, token); return { greeting: await greeting(id, lang(query.lang)) }; } },
   {

@@ -12,9 +12,9 @@ let clients = {};
 export const deps = {
   s3: () => clients.s3 ||= new S3Client({}),
   agent: () => clients.agent ||= new BedrockAgentClient({}),
-  bucket: () => process.env.FACTS_BUCKET,
-  knowledgeBase: () => process.env.KB_ID,
-  dataSource: () => process.env.KB_SOURCE_ID,
+  bucket: () => process.env.HELPLINE_FACTS_BUCKET,
+  knowledgeBase: () => process.env.HELPLINE_KB_ID,
+  dataSource: () => process.env.HELPLINE_KB_SOURCE_ID,
 };
 
 const pk = eventId => 'W#' + eventId, sk = factId => 'KB#' + factId;
@@ -45,7 +45,7 @@ export async function listFacts(eventId) {
   return out;
 }
 
-async function eventTtl(eventId) {
+export async function eventTtl(eventId) {
   const { Item } = await ddb.send(new GetCommand({ TableName: TABLE, Key: { pk: pk(eventId), sk: 'META' }, ConsistentRead: true }));
   if (!Item?.v) throw new Problem(404, NO_EVENT);
   return Item.ttl;
