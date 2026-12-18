@@ -99,6 +99,12 @@ Fog has no history table: Open-Meteo's archive has no fog record we trust, so fo
 - **EventBridge** rule, every 30 minutes, runs **Lambda** `RiskPullFn` (`pull.js`), which reads SACHET and GDACS and writes `alerts/latest.json`. If one feed fails, the other is still saved; if both fail, the last good file stays. An alarm fires after two failed pulls in an hour.
 - **ApiFn** may only read `history/*`, `alerts/*` and `notices/*`.
 
+## Works anywhere (R14)
+
+- `zones.js`: `instant(local, tz)`, `localIn(ms, tz)`, `inBoth(local, fromTz, eventTz, guestTz)`. Card and leg times are local to a zone; the event's is `event.tz`, default `Asia/Kolkata` (the R18 event model is not merged yet, so the field is accepted as given). `at()` in the alert checks reads unzoned leg times in the event zone, and legs with an offset (`2026-12-26T01:00+00:00`) in theirs.
+- Alerts: `pull.js` also reads GDACS floods (100 km radius) and the [WMO Severe Weather Information Centre](https://severeweather.wmo.int/) CAP alerts (`parseWmo`), saved with the SACHET and GDACS ones. The WMO list page and CAP shape are not checked against the live site yet. `London` is in `places.js`.
+- `overseas.js`: `overseasPlan({ event, guest, pickup })` gives departure, arrival and pickup in the event's and the guest's zones, a one-line message in English, the flight's `score()`, and `visa`: a reminder with links to official Government of India sites only and no advice. Nothing is returned for a guest from the event's own country. `POST /api/risk/overseas` serves it.
+
 ## Tests
 
 `aws/test/risk/`. Nothing touches AWS or the network: `pull.js`, `data.js` and `load.js` export `io`, and `aws/test/risk/fakes.js` holds a fake `fetch`, a fake S3 and fixture alerts.
