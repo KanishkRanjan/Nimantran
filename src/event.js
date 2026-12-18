@@ -3,6 +3,8 @@ import { allocate, packCars } from '../web/plan.js';
 export class Problem extends Error { constructor(status, message) { super(message); this.status = status; } }
 const bad = m => { throw new Problem(400, m); };
 const MAX_HOUSEHOLDS = 800, MODES = ['flight', 'train', 'bus', 'road'], DROPS = ['Airport', 'Station', 'Bus stand', 'Gate'];
+export const SESSION_TYPES = ['arrival', 'daytime', 'evening', 'main', 'closing'], ROLES = ['lead', 'coordinator', 'helper'], MAX_SESSIONS = 12, MAX_HOSTS = 6;
+const MINUTES_IN_YEAR = 525600;
 
 export const newId = (n = 12) => { const a = 'abcdefghjkmnpqrstuvwxyz23456789', out = []; while (out.length < n) for (const b of crypto.getRandomValues(new Uint8Array(n))) if (b < 248 && out.length < n) out.push(a[b % 31]); return out.join(''); };
 export const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -14,7 +16,18 @@ const time = (v, name) => { if (typeof v !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d
 const phone = v => { let d = String(v ?? '').replace(/\D/g, ''); if (!d) return ''; if (d.length === 11 && d[0] === '0') d = d.slice(1); if (d.length === 10) d = '91' + d; if (d.length < 8 || d.length > 15) bad('Check the phone number.'); return d; };
 // All times in the app are Indian time.
 export const mins = s => Date.parse(s + ':00+05:30') / 60000;
+export const lastStart = meta => Math.max(...meta.sessions.map(x => mins(x.start)));
 export const tripKey = t => t && t.mode !== 'road' && t.number ? `${t.mode}|${t.number}|${t.dep.slice(0, 10)}` : null;
+
+const keptId = (id, old) => typeof id === 'string' && old.some(x => x.id === id) ? id : newId(6);
+const list = (v, name, max) => Array.isArray(v) && v.length && v.length <= max ? v : bad(`Add between 1 and ${max} ${name}.`);
+function sessions(v, old = []) {
+  return list(v, 'sessions', MAX_SESSIONS).map(x => x && typeof x === 'object' ? x : {}).map(x => ({ id: keptId(x.id, old), type: pick(x.type, SESSION_TYPES, 'what each session is'), name: text(x.name, 'the session name', 60, false), start: time(x.start, 'when each session starts'), place: text(x.place, 'where each session is', 120, false) }))
+    .sort((a, b) => mins(a.start) - mins(b.start));
+}
+function hosts(v, old = []) {
+  return list(v, 'hosts', MAX_HOSTS).map(x => x && typeof x === 'object' ? x : {}).map(x => ({ id: keptId(x.id, old), name: text(x.name, 'each host’s name', 60), phone: phone(x.phone), role: pick(x.role || 'lead', ROLES, 'each host’s role') }));
+}
 
 function trip(t) {
   if (!t) return null;
@@ -33,15 +46,17 @@ export class Book {
   replan(id) { return this.store.get('r:' + id) || (() => { throw new Problem(404, 'That plan isn’t here any more.'); })(); }
   save(g) { this.store.put('g:' + g.id, g); }
 
-  details(d) {
-    const m = { one: text(d.one, 'the first name', 40), two: text(d.two, 'the second name', 40), host: text(d.host, 'your family’s name', 60), hostPhone: phone(d.hostPhone), venue: text(d.venue, 'the venue', 120), city: text(d.city, 'the city', 60), start: time(d.start, 'the ceremony date and time'), lang: pick(d.lang, ['hi', 'en'], 'a language') };
-    if (mins(m.start) > this.now() / 60000 + 3 * 525600) bad('Choose a date within the next three years.');
+  details(d, old = {}) {
+    const m = { title: text(d.title, 'the event name', 80), venue: text(d.venue, 'the venue', 120), city: text(d.city, 'the city', 60), lang: pick(d.lang, ['hi', 'en'], 'a language'), sessions: sessions(d.sessions, old.sessions), hosts: hosts(d.hosts, old.hosts) };
+    m.start = m.sessions[0].start;
+    if (lastStart(m) > this.now() / 60000 + 3 * MINUTES_IN_YEAR) bad('Choose dates within the next three years.');
+    const moved = m.sessions.filter(x => !old.sessions?.some(o => o.start === x.start));
+    if (moved.some(x => mins(x.start) < this.now() / 60000)) bad('Choose session times that haven’t passed.');
     return m;
   }
   create(d, id, keyHash) {
     if (this.meta) throw new Problem(409, 'Try again.');
-    const m = this.details(d); if (mins(m.start) < this.now() / 60000) bad('Choose a ceremony time that hasn’t passed.');
-    this.store.put('meta', { ...m, id, keyHash, created: this.now() });
+    this.store.put('meta', { ...this.details(d), id, keyHash, created: this.now() });
   }
   hostView() {
     const { keyHash, ...event } = this.meta, guests = this.guests(), names = Object.fromEntries(guests.map(g => [g.id, g.name]));
@@ -74,11 +89,7 @@ export class Book {
   act(type, d) {
     d = d && typeof d === 'object' ? d : {};
     const actions = {
-      'event.save': () => {
-        const m = this.details(d); // the erase timer runs from this date, so a mistyped old year must never get through
-        if (m.start !== this.meta.start && mins(m.start) < this.now() / 60000) bad('Choose a ceremony time that hasn’t passed.');
-        this.store.put('meta', { ...this.meta, ...m });
-      },
+      'event.save': () => this.store.put('meta', { ...this.meta, ...this.details(d, this.meta) }),
       'guests.add': () => {
         if (!Array.isArray(d.guests) || !d.guests.length) bad('Add at least one guest.');
         const have = this.guests(); if (have.length + d.guests.length > MAX_HOUSEHOLDS) bad(`One book holds up to ${MAX_HOUSEHOLDS} households.`);
@@ -132,9 +143,9 @@ export class Book {
 
   byToken(token) { return typeof token === 'string' && token.length === 20 && this.guests().find(g => g.token === token) || (() => { throw new Problem(404, 'This link doesn’t work. Ask the family for a new one.'); })(); }
   guestView(token) {
-    const g = this.byToken(token), { one, two, host, hostPhone, venue, city, start, lang } = this.meta;
+    const g = this.byToken(token), { title, hosts, venue, city, start, lang, sessions } = this.meta;
     let plan = null; if (g.plan) { const o = g.plan.option && this.store.get('r:' + g.plan.replan)?.options.find(x => x.id === g.plan.option); const r = this.store.get('r:' + g.plan.replan); plan = { id: g.plan.replan, state: g.plan.state, cancelled: r ? { mode: r.key.split('|')[0], number: r.key.split('|')[1] } : null, option: o ? { id: o.id, label: o.label, mode: o.mode, number: o.number, dep: o.dep, arr: o.arr, drop: o.drop, changes: o.changes } : null }; }
-    return { event: { one, two, host, hostPhone, venue, city, start, lang }, guest: { name: g.name, size: g.size, city: g.city, elder: g.elder, rsvp: g.rsvp, trip: g.trip, arrived: !!g.arrived }, plan };
+    return { event: { title, hosts, venue, city, start, lang, sessions }, guest: { name: g.name, size: g.size, city: g.city, elder: g.elder, rsvp: g.rsvp, trip: g.trip, arrived: !!g.arrived }, plan };
   }
   guestAct(token, type, d) {
     d = d && typeof d === 'object' ? d : {};

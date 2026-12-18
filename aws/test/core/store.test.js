@@ -96,11 +96,18 @@ test('delete takes outreach items too, can be repeated, and finishes after stopp
 });
 
 test('create never overwrites, and refuses bad details', async () => {
-  const id = await book(...people(1)); await assert.rejects(createBook(details({ one: 'Other' }), { id }), status(409)); assert.equal(await read(id, b => b.meta.one), 'Test');
+  const id = await book(...people(1)); await assert.rejects(createBook(details({ title: 'Other' }), { id }), status(409)); assert.equal(await read(id, b => b.meta.title), 'Test event');
   await assert.rejects(createBook(details({ start: '2020-01-01T10:00' })), status(400));
 });
 
 test('a book past its erase date no longer opens', async () => {
   const id = await book(); await ddb.send(new UpdateCommand({ TableName: TABLE, Key: { pk: 'E#' + id, sk: 'META' }, UpdateExpression: 'SET #t = :t', ExpressionAttributeNames: { '#t': 'ttl' }, ExpressionAttributeValues: { ':t': 1 } }));
   await assert.rejects(read(id, () => 1), status(404)); await assert.rejects(act(id, 'guests.add', { guests: people(1) }), status(404));
+});
+
+test('the erase date runs from the last session, not the first', async () => {
+  const id = await book(...people(1)), last = ist(150);
+  await act(id, 'event.save', details({ sessions: [{ type: 'arrival', start: ist(40) }, { type: 'closing', start: last }, { type: 'main', start: ist(72) }] }));
+  const items = await dump(id); assert.ok(items.length > 1); for (const i of items) assert.equal(i.ttl, Date.parse(last + ':00+05:30') / 1000 + 90 * 86400, i.sk);
+  assert.deepEqual(await read(id, b => b.meta.sessions.map(s => s.type)), ['arrival', 'main', 'closing']);
 });

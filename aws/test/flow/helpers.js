@@ -28,7 +28,7 @@ export async function within(w, fn) {
   } finally { globalThis.setTimeout = real.t; console.log = real.l; console.error = real.e; Math.random = real.r; crypto.getRandomValues = real.g; }
 }
 export async function sampleEvent(w, households, lang = 'hi', optionSeats = [60, 60]) {
-  const { id, key } = await store.createBook({ one: 'Meera', two: 'Aarav', host: 'Sharma family', hostPhone: '9876543210', venue: 'Lake Garden', city: 'Udaipur', start: stamp(w.time + 40 * HOUR), lang }, { now: () => w.time });
+  const { id, key } = await store.createBook({ title: 'Meera and Aarav', hosts: [{ name: 'Sharma family', phone: '9876543210' }], venue: 'Lake Garden', city: 'Udaipur', sessions: [{ type: 'main', start: stamp(w.time + 40 * HOUR) }], lang }, { now: () => w.time });
   const t = h => stamp(w.time + h * HOUR), trip = { mode: 'flight', number: 'NV 214', dep: t(12), arr: t(14), drop: 'Airport' };
   await w.change(id, b => b.act('guests.add', { guests: Array.from({ length: households }, (_, i) => ({ name: `Secretname ${i}`, phone: '98111' + String(10000 + i), size: 2, rsvp: 'yes', elder: i % 7 === 0, trip })) }));
   const options = [{ label: 'Night train', mode: 'train', number: '12963', dep: t(9), arr: t(20), drop: 'Station', seats: optionSeats[0], changes: 0 }, { label: 'Cars & vans', mode: 'road', dep: t(10), arr: t(16), seats: optionSeats[1], changes: 0 }];
