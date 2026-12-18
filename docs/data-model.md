@@ -14,9 +14,13 @@ Exact detail in [aws/DESIGN.md](../aws/DESIGN.md).
 | `W#<eventId>` | `OUT#<replanId>` | outbox, written with the approval | core |
 | `W#<eventId>` | `O#<replanId>#<guestId>` | outreach state per household | flow |
 | `W#<eventId>` | `CRASH#<replanId>` | demo crash switch | flow |
+| `W#<eventId>` | `PLACE#<placeId>` | a gate, lot or landmark marked by the hosts; `ttl` copied from `META` ([aws/src/maps/README.md](../aws/src/maps/README.md)) | maps |
 | `W#<eventId>` | `RAD#<guestId>#<mode>\|<number>\|<date>#<kind>` | booking radar reminder state: `scheduled` or `sent` ([aws/src/radar/README.md](../aws/src/radar/README.md)) | flow |
+| `W#<eventId>` | `NEWS#<storyId>` | matched story: headline, link, our summary, status, guest ids (R06, moves to `E#` with R18) | risk |
+| `NEWS` | `URL#<hash>` | one article's sorted form, so the model sees it once; 7 days | risk |
 | `L#<ip-hash>` | ... | rate limits | core |
 | `LIVE#<eventId>` | `<connectionId>` | an open live connection: `role`, and for a guest `guestId` and `shard`. Expires after two hours ([aws/src/live/README.md](../aws/src/live/README.md)) | ui |
+| `U#<travellerId>` | `DOC#<docId>` | a forwarded invite card: `{ kind: 'invite', key, invite, at }`, every field `{ value, confidence, low }` ([aws/src/intake/README.md](../aws/src/intake/README.md)). `ttl` 7 days after its last session, or 90 days after upload | intake |
 
 Every item expires 90 days after the event starts.
 

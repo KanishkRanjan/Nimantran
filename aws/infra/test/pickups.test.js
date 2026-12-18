@@ -4,6 +4,7 @@ import { App } from 'aws-cdk-lib';
 import { Template } from 'aws-cdk-lib/assertions';
 import { Nimantran } from '../lib/stack.js';
 import { OPTIMIZE } from '../lib/pickups.js';
+import { ROUTE_ACTIONS } from '../lib/maps.js';
 
 const t = Template.fromStack(new Nimantran(new App(), 'Nimantran', { env: { account: '111111111111', region: 'us-east-1' } }));
 const statements = Object.entries(t.findResources('AWS::IAM::Policy')).flatMap(([name, p]) => p.Properties.PolicyDocument.Statement.map(s => ({ name, actions: [s.Action].flat(), on: JSON.stringify(s.Resource) })));
@@ -15,6 +16,7 @@ test('only the API may order pickup stops, and only with the AWS-run routes prov
   assert.match(optimizing[0].on, /arn:.*:geo-routes:.*us-east-1::provider\/default/);
 });
 test('pickups add no other routes permission and create no billable resource', () => {
-  assert.ok(!statements.some(s => s.actions.some(a => a.startsWith('geo-routes') && a !== OPTIMIZE)));
+  const known = [OPTIMIZE, ...ROUTE_ACTIONS];
+  assert.ok(!statements.some(s => s.actions.some(a => a.startsWith('geo-routes') && !known.includes(a))));
   assert.deepEqual(Object.keys(t.findResources('AWS::Location::RouteCalculator')), []);
 });
