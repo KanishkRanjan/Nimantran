@@ -97,7 +97,7 @@ This deletes every book and voice note, with no way back. Afterwards:
 
 - Nothing here caps spending. Before deploying, create a small budget with an email alert under Billing, Budgets. Turn voice off after each session.
 - Deploy once without voice, check the site, then deploy with it. If voice fails on the first ever deploy, the whole site rolls back.
-- Voice notes are erased after 30 days, or with the book. Everything else is erased 90 days after the ceremony.
+- Voice notes are erased after 30 days, or with the book. Everything else is erased 90 days after the last session.
 - A new account may run only 10 Lambda functions at once. The voice-note worker uses at most 4, and nothing is reserved. Ask for more under Service Quotas, Lambda, "Concurrent executions", before a real wedding.
 - The API takes 100 requests a second, with bursts of 200. Each visitor gets 240 a minute.
 - A visitor's address can be trusted because CloudFront sets it, and `x-origin-secret` proves the request came through CloudFront. Calls straight to API Gateway work but count against the caller's real address. The secret protects only those limits. Anyone in the account who can view ApiFn's settings can read it.

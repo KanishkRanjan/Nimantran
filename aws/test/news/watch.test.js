@@ -12,7 +12,7 @@ const flight = (number, day, from = 'New Delhi') => ({ city: from, rsvp: 'yes', 
 const quiet = t => { const log = console.log, logs = []; console.log = (...a) => logs.push(a.join(' ')); t.after(() => { console.log = log; }); return logs; };
 
 async function event(guests) {
-  const { id } = await store.createBook({ one: 'Test', two: 'Event', host: 'Test hosts', hostPhone: '', venue: 'Hall', city: 'Udaipur', start: at('2026-12-27', '18:00'), lang: 'en' }, { now: () => Date.parse('2026-12-18T00:00:00Z') });
+  const { id } = await store.createBook({ title: 'Test Event', hosts: [{ name: 'Test hosts', phone: '' }], venue: 'Hall', city: 'Udaipur', sessions: [{ type: 'main', start: at('2026-12-27', '18:00') }], lang: 'en' }, { now: () => Date.parse('2026-12-18T00:00:00Z') });
   await store.change(id, b => b.act('guests.add', { guests: guests.map((g, i) => ({ name: 'Fictional ' + i, phone: '98765432' + String(10 + i), ...g })) }), { now: () => Date.parse('2026-12-18T00:00:00Z') });
   const ids = await store.read(id, b => Object.fromEntries(b.guests().map(g => [g.name, g.id])));
   return { id, ids: guests.map((_, i) => ids['Fictional ' + i]) };

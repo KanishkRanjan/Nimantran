@@ -16,7 +16,7 @@ export function toolbox({ eventId, guestId, read, change }) {
   const same = book => { const p = book.guest(guestId).plan; return !!p && !!seen && p.replan === seen.replan && p.option === seen.option; };
   const tools = {
     async get_plan() {
-      const got = await read(eventId, book => { const g = book.guest(guestId), v = book.guestView(g.token); return { name: v.guest.name, host: v.event.host, plan: v.plan, replan: g.plan?.replan ?? null }; }), o = got.plan?.option, open = o && got.plan.state !== 'confirmed';
+      const got = await read(eventId, book => { const g = book.guest(guestId), v = book.guestView(g.token); return { name: v.guest.name, host: v.event.hosts[0].name, plan: v.plan, replan: g.plan?.replan ?? null }; }), o = got.plan?.option, open = o && got.plan.state !== 'confirmed';
       seen = { replan: got.replan, option: o?.id ?? null };
       return { read: true, result: { guest_name: clean(got.name), ...(open && { option_id: o.id }), speak: introduced(clean(got.host, 60), readout(got.plan && { ...got.plan, option: o && { ...o, label: clean(o.label, 60) } })), next: open ? 'Wait for the guest to answer.' : 'Ask if there is anything else about their journey.' } };
     },

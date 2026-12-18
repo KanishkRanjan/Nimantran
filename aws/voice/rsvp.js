@@ -53,7 +53,7 @@ export function rsvpToolbox({ eventId, guestId, read, change }) {
   const no = next => ({ result: { saved: false, next } }), restart = 'Call get_invitation again and read it aloud.';
   const tools = {
     async get_invitation() {
-      const got = await read(eventId, book => { const g = book.guest(guestId), v = book.guestView(g.token); return { name: v.guest.name, host: v.event.host, venue: v.event.venue, city: v.event.city, start: v.event.start, replied: g.replied ?? null, trip: g.trip ?? null, plan: !!g.plan }; });
+      const got = await read(eventId, book => { const g = book.guest(guestId), v = book.guestView(g.token); return { name: v.guest.name, host: v.event.hosts[0].name, venue: v.event.venue, city: v.event.city, start: v.event.start, replied: g.replied ?? null, trip: g.trip ?? null, plan: !!g.plan }; });
       seen = { replied: got.replied, trip: got.trip }; held = null;
       if (got.plan) return { read: true, result: { guest_name: clean(got.name), next: 'Say that the family has a travel plan for them on their invitation page, and say goodbye.' } };
       return { read: true, result: { guest_name: clean(got.name), event_starts: got.start, speak: invitation({ host: clean(got.host, 60), venue: clean(got.venue, 120), city: clean(got.city, 60), start: got.start }), next: 'Wait for the guest to answer.' } };

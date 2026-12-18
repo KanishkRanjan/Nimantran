@@ -129,7 +129,7 @@ async function handOver(base, reason, extra = {}) {
 
 export async function greeting(eventId, lang = 'en') {
   const meta = await read(eventId, b => b.meta, { missing: 'This event isn’t here any more.' });
-  return SAY[lang === 'hi' ? 'hi' : 'en'].greeting(meta.host);
+  return SAY[lang === 'hi' ? 'hi' : 'en'].greeting(meta.hosts[0].name);
 }
 
 export async function answer({ eventId, guestId = null, channel, question, lang }, now = Date.now()) {
@@ -143,7 +143,7 @@ export async function answer({ eventId, guestId = null, channel, question, lang 
     log({ channel, grounded: true, handover: true, reason: 'emergency' });
     return { text: SAY[base.lang].emergency, grounded: true, handover: true, emergency: true };
   }
-  if (asksAboutOthers(question, who.others, [who.me?.name, who.meta.host])) return handOver(base, 'other-guest');
+  if (asksAboutOthers(question, who.others, [who.me?.name, ...who.meta.hosts.map(h => h.name)])) return handOver(base, 'other-guest');
 
   await deps.catchUp().catch(() => {});
   const [passages, places, own] = await Promise.all([

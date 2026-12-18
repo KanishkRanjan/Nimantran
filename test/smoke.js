@@ -8,7 +8,7 @@ const ist = h => new Date(Date.now() + h * 3600e3 + 330 * 60e3).toISOString().sl
 let h; for (let i = 0; i < 15; i++) { h = await call('/api/health'); if (h.status === 200) break; await new Promise(r => setTimeout(r, 2000)); }
 check('storage writes and reads back', h.body?.ok, h);
 
-const start = ist(72), details = { one: 'Test', two: 'Book', host: 'Smoke test', hostPhone: '', venue: 'Hall', city: 'Udaipur', start, lang: 'en' };
+const start = ist(72), details = { title: 'Smoke test', hosts: [{ name: 'Smoke test' }], venue: 'Hall', city: 'Udaipur', sessions: [{ type: 'main', start }], lang: 'en' };
 const made = await call('/api/events', null, details); check('creates a book', made.status === 200, made); if (made.status !== 200) process.exit(1);
 const { id, key } = made.body, host = (type, data) => call('/api/e/' + id, key, type && { type, data }), guest = (t, type, data) => call('/api/g/' + id, t, type && { type, data });
 try {
@@ -19,7 +19,7 @@ try {
   check('wrong family key refused', (await call('/api/e/' + id, 'a'.repeat(32))).status === 404);
   check('wrong guest key refused', (await guest('a'.repeat(20))).status === 404);
   check('guest link can’t open the family book', (await call('/api/e/' + id, g('Dev').token)).status === 404);
-  check('old date refused', (await host('event.save', { ...details, start: '2020-01-01T10:00' })).status === 400);
+  check('old date refused', (await host('event.save', { ...details, sessions: [{ type: 'main', start: '2020-01-01T10:00' }] })).status === 400);
   check('empty data refused cleanly', (await host('guest.save', null)).status === 404);
   check('guest replies', (await guest(g('New').token, 'rsvp', { rsvp: 'yes', size: 2, trip: { ...trip, number: 'ZZ 102' } })).body?.guest?.rsvp === 'yes');
   r = await host('replan.draft', { key: key1, options: [{ label: 'Train', mode: 'train', number: '12963', dep: ist(25), arr: ist(37), drop: 'Station', seats: 6, changes: 0 }] });

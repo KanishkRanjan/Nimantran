@@ -3,7 +3,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, PutCommand, UpdateCommand, DeleteCommand, QueryCommand, BatchWriteCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
-import { Book, Problem, newId, hash, mins } from '../../src/event.js';
+import { Book, Problem, newId, hash, lastStart } from '../../src/event.js';
 
 const KEEP_DAYS = 90, SHARDS = 32, TRIES = 15;
 // Moving the ceremony rewrites every item to reset its erase date. This cap keeps that inside DynamoDB's 100 items per transaction.
@@ -15,7 +15,7 @@ export const ddb = DynamoDBDocumentClient.from(new DynamoDBClient(local || {}), 
 export const TABLE = process.env.TABLE || 'nimantran';
 
 const pk = id => 'E#' + id, replanKey = id => 'R#' + id;
-const ttlOf = meta => mins(meta.start) * 60 + KEEP_DAYS * 86400;
+const ttlOf = meta => lastStart(meta) * 60 + KEEP_DAYS * 86400;
 export const shard = guestId => { let h = 2166136261; for (const c of guestId) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return 'G#' + String(h % SHARDS).padStart(2, '0'); };
 const pause = n => new Promise(r => setTimeout(r, Math.random() * Math.min(1000, 25 * 2 ** n)));
 

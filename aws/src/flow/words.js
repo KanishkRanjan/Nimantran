@@ -16,9 +16,9 @@ export function clockEn(s) {
 
 const T = {
   hi: {
-    mode: { flight: 'फ़्लाइट', train: 'ट्रेन', bus: 'बस' }, drop: { Airport: 'हवाई अड्डे', Station: 'रेलवे स्टेशन', 'Bus stand': 'बस स्टैंड', Gate: 'सीधे विवाह स्थल' },
+    mode: { flight: 'फ़्लाइट', train: 'ट्रेन', bus: 'बस' }, drop: { Airport: 'हवाई अड्डे', Station: 'रेलवे स्टेशन', 'Bus stand': 'बस स्टैंड', Gate: 'सीधे कार्यक्रम स्थल' },
     lines: (w, gone, o, t) => [
-      'नमस्ते।', `${w.one} और ${w.two} की शादी के बारे में, ${w.host} की ओर से यह संदेश है।`,
+      'नमस्ते।', `${w.title} के बारे में, ${w.hosts[0].name} की ओर से यह संदेश है।`,
       `${t.mode[gone.mode]} ${spell(gone.number)} रद्द हो गई है। आपके लिए दूसरा रास्ता चुना गया है।`,
       `नया रास्ता है: ${o.label}।${o.number ? ` ${t.mode[o.mode]} नंबर ${spell(o.number)}।` : ''}`,
       `चलने का समय: ${day(o.dep, 'hi')}, ${clockHi(o.dep)}।`, `${t.drop[o.drop]} पहुँचने का समय: ${day(o.arr, 'hi')}, ${clockHi(o.arr)}।`,
@@ -26,9 +26,9 @@ const T = {
     ]
   },
   en: {
-    mode: { flight: 'Flight', train: 'Train', bus: 'Bus' }, drop: { Airport: 'at the airport', Station: 'at the railway station', 'Bus stand': 'at the bus stand', Gate: 'at the wedding venue' },
+    mode: { flight: 'Flight', train: 'Train', bus: 'Bus' }, drop: { Airport: 'at the airport', Station: 'at the railway station', 'Bus stand': 'at the bus stand', Gate: 'at the venue' },
     lines: (w, gone, o, t) => [
-      'Hello.', `This is a message from ${w.host}, about the wedding of ${w.one} and ${w.two}.`,
+      'Hello.', `This is a message from ${w.hosts[0].name}, about ${w.title}.`,
       `${t.mode[gone.mode]} ${spell(gone.number)} has been cancelled. Another way has been chosen for you.`,
       `Your new route is: ${o.label}.${o.number ? ` ${t.mode[o.mode]} number ${spell(o.number)}.` : ''}`,
       `It leaves on ${day(o.dep, 'en')}, at ${clockEn(o.dep)}.`, `It arrives ${t.drop[o.drop]} on ${day(o.arr, 'en')}, at ${clockEn(o.arr)}.`,

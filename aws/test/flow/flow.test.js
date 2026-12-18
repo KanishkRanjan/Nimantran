@@ -73,7 +73,7 @@ test('what the book says', () => {
 test('the voice note says the plan in plain words, escaped', () => {
   assert.deepEqual(['T19:00', 'T07:40', 'T12:30', 'T13:30', 'T02:30', 'T00:05', 'T20:30'].map(t => clockHi('2026-12-26' + t)), ['शाम 7 बजे', 'सुबह 7 बजकर 40 मिनट', 'दोपहर साढ़े 12 बजे', 'दोपहर डेढ़ बजे', 'रात ढाई बजे', 'रात 12 बजकर 5 मिनट', 'रात साढ़े 8 बजे']);
   assert.deepEqual(['T19:00', 'T07:40', 'T00:05'].map(t => clockEn('2026-12-26' + t)), ['7 o’clock in the evening', '7:40 in the morning', '12:05 at night']);
-  const meta = { one: 'Meera', two: 'A&A <b>', host: 'Sharma family', lang: 'hi' }, o = { id: 'o1', label: 'Night "train"', mode: 'train', number: '12963', dep: '2026-12-26T19:00', arr: '2026-12-27T07:40', drop: 'Station', changes: 1 }, r = { key: 'flight|NV214|2026-12-26' };
+  const meta = { title: 'Meera and A&A <b>', hosts: [{ name: 'Sharma family' }], lang: 'hi' }, o = { id: 'o1', label: 'Night "train"', mode: 'train', number: '12963', dep: '2026-12-26T19:00', arr: '2026-12-27T07:40', drop: 'Station', changes: 1 }, r = { key: 'flight|NV214|2026-12-26' };
   const hi = voiceNote(meta, r, o).ssml, en = voiceNote({ ...meta, lang: 'en' }, r, { ...o, changes: 0 }).ssml;
   for (const s of ['A&amp;A &lt;b&gt;', 'N V 2 1 4 रद्द', 'ट्रेन नंबर 1 2 9 6 3', '26 दिसंबर, शाम 7 बजे', '27 दिसंबर, सुबह 7 बजकर 40 मिनट', '1 बार बदलना']) assert.ok(hi.includes(s), s); for (const s of ['26 December', '7:40 in the morning', 'at the railway station', 'Flight N V 2 1 4']) assert.ok(en.includes(s), s);
   for (const s of [hi, en]) { assert.match(s, /^<speak>(<s>[^<>]+<\/s>)+<\/speak>$/); assert.ok(!/undefined|null/.test(s)); } assert.equal(xml('a\u0000\uD800b'), 'ab');

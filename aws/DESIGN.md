@@ -28,7 +28,7 @@ export async function createBook(details)          // -> { id, key }
 export async function removeBook(eventId)        // removes every item under the pk
 export const ddb, TABLE                            // document client (honours env DDB_ENDPOINT for DynamoDB Local)
 ```
-`fn` may run more than once, so it must have no side effects. `ttl` = 90 days after the ceremony on every item.
+`fn` may run more than once, so it must have no side effects. `ttl` = 90 days after the last session starts, on every item.
 
 ## API (`aws/src/api.js`, agent CORE)
 Lambda handler (payload 2.0). `test/smoke.js` checks every route on a running site. Extra host-only routes (same Bearer host key):

@@ -72,7 +72,7 @@ async function linked(from) {
 }
 
 async function guestOf({ eventId, guestId }) {
-  try { return await read(eventId, b => { const g = b.guest(guestId); return { rsvp: g.rsvp, lang: b.meta.lang, hostPhone: b.meta.hostPhone }; }, { missing: 'gone' }); }
+  try { return await read(eventId, b => { const g = b.guest(guestId); return { rsvp: g.rsvp, lang: b.meta.lang, hostPhone: b.meta.hosts.find(h => h.phone)?.phone }; }, { missing: 'gone' }); }
   catch (e) { if (e instanceof Problem) return null; throw e; }
 }
 

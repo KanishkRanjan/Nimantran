@@ -14,7 +14,9 @@ async function load() { try { take(await call('/api/g/' + id, token)); } catch (
 function take(v) { V = v; let saved; try { saved = localStorage.getItem('nimantran:lang'); } catch {} lang ||= ['hi', 'en'].includes(saved) ? saved : v.event.lang; size = v.guest.size; render(); more(); }
 async function act(type, data, done) { const bs = app.querySelectorAll('button'); bs.forEach(b => b.disabled = true); try { V = await call('/api/g/' + id, token, { type, data }); size = V.guest.size; view = ''; render(); if (done) toast(done); $('.sheet').scrollIntoView({ block: 'nearest' }); } catch (e) { bs.forEach(b => b.disabled = false); const er = $('.error', app); if (er) er.textContent = e.message; else toast(e.message); if (e.status === 409) load(); } }
 const route = t => `<dl class="route">${t.label ? `<div><dt>${L.route}</dt><dd>${esc(t.label)}</dd></div>` : ''}<div><dt>${L.mode[t.mode]}</dt><dd>${esc(t.number || (t.changes === undefined ? '' : L.changes(t.changes)))}</dd></div><div><dt>${L.leaves}</dt><dd>${when(t.dep, lang)}</dd></div><div><dt>${L.arrives}</dt><dd>${when(t.arr, lang)}</dd></div><div><dt>${L.at}</dt><dd>${L.drop[t.drop]}</dd></div></dl>`;
-const ring = () => V.event.hostPhone ? `<a class="btn edge" href="tel:+${V.event.hostPhone}">${L.ring}</a>` : '';
+const ringable = () => V.event.hosts.find(h => h.phone), ring = () => ringable() ? `<a class="btn edge" href="tel:+${ringable().phone}">${L.ring}</a>` : '';
+const SESSIONS = { en: { arrival: 'Arrival', daytime: 'Daytime', evening: 'Evening', main: 'Main event', closing: 'Closing' }, hi: { arrival: 'स्वागत', daytime: 'दिन का कार्यक्रम', evening: 'शाम का कार्यक्रम', main: 'मुख्य कार्यक्रम', closing: 'समापन' } };
+const schedule = w => w.sessions.length > 1 ? `<ul class="sessions">${w.sessions.map(s => `<li><b>${esc(s.name || SESSIONS[lang][s.type])}</b> ${when(s.start, lang)}${s.place ? `, ${esc(s.place)}` : ''}</li>`).join('')}</ul>` : '';
 
 function sheet() {
   const g = V.guest, p = V.plan;
@@ -31,8 +33,8 @@ function form() {
 }
 function draw() { garland($('#garland'), V.guest.rsvp === 'no' && view !== 'form' ? 1 : size); }
 function render() {
-  const w = V.event; L = T[lang]; document.documentElement.lang = lang; document.title = `${w.one} ${L.and} ${w.two}`;
-  app.innerHTML = `<div class="gtop"><span></span><button class="text" data-a="lang" lang="${lang === 'hi' ? 'en' : 'hi'}">${L.other}</button></div><canvas id="garland" aria-hidden="true"></canvas><article class="card"><p class="blessing">${L.blessing}</p><h1 lang="${lang}">${esc(w.one)}<span>${L.and}</span>${esc(w.two)}</h1><p class="place">${when(w.start, lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}<br>${clock(w.start)}<br>${esc(w.venue)}, ${esc(w.city)}</p><p class="dear"><b>${esc(L.dear(V.guest.name))}</b><br>${esc(L.from(w.host))}</p><button class="text" data-a="listen" ${voice() ? '' : 'hidden'}>${L.listen}</button></article><section class="sheet" lang="${lang}">${sheet()}</section>`;
+  const w = V.event; L = T[lang]; document.documentElement.lang = lang; document.title = w.title;
+  app.innerHTML = `<div class="gtop"><span></span><button class="text" data-a="lang" lang="${lang === 'hi' ? 'en' : 'hi'}">${L.other}</button></div><canvas id="garland" aria-hidden="true"></canvas><article class="card"><p class="blessing">${L.blessing}</p><h1 lang="${lang}">${esc(w.title)}</h1><p class="place">${when(w.start, lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}<br>${clock(w.start)}<br>${esc(w.venue)}, ${esc(w.city)}</p>${schedule(w)}<p class="dear"><b>${esc(L.dear(V.guest.name))}</b><br>${esc(L.from(w.hosts[0].name))}</p><button class="text" data-a="listen" ${voice() ? '' : 'hidden'}>${L.listen}</button></article><section class="sheet" lang="${lang}">${sheet()}</section>`;
   draw(); drawNote(); panel?.update(lang, talkable() && can.voice); askLang(); const f = $('form', app); if (!f) return;
   const go = () => { const m = f.elements.mode.value; $('#num').hidden = $('#drop').hidden = m === 'road'; if (m !== 'road') $('#num span').textContent = L.num[m]; };
   f.addEventListener('change', e => { if (e.target.name === 'mode') { f.elements.drop.value = { flight: 'Airport', train: 'Station', bus: 'Bus stand', road: 'Gate' }[e.target.value]; go(); } if (e.target.name === 'dep' && !f.elements.arr.value) f.elements.arr.value = e.target.value; }); go(); if (!f.elements.dep.value) f.elements.dep.min = stamp(Date.now());
@@ -53,7 +55,7 @@ async function playNote() { if (!player.paused) { player.pause(); return; } wind
 player.onplay = player.onpause = player.onended = () => V && drawNote(); player.preload = 'none';
 function listen() {
   const s = window.speechSynthesis; if (reading) { s.cancel(); return; } const w = V.event, p = V.plan, o = p?.state !== 'confirmed' && p?.option;
-  const u = new SpeechSynthesisUtterance([L.blessing, `${w.one} ${L.and} ${w.two}`, when(w.start, lang, long), `${w.venue}, ${w.city}`, o ? `${L.cancelled(L.mode[p.cancelled.mode], p.cancelled.number)}. ${L.found} ${o.label}. ${L.leaves} ${when(o.dep, lang)}. ${L.arrives} ${when(o.arr, lang)}` : ''].filter(Boolean).join('। '));
+  const u = new SpeechSynthesisUtterance([L.blessing, w.title, when(w.start, lang, long), `${w.venue}, ${w.city}`, o ? `${L.cancelled(L.mode[p.cancelled.mode], p.cancelled.number)}. ${L.found} ${o.label}. ${L.leaves} ${when(o.dep, lang)}. ${L.arrives} ${when(o.arr, lang)}` : ''].filter(Boolean).join('। '));
   u.voice = voice(); u.lang = u.voice.lang; u.rate = .88; const set = on => { reading = on; const b = $('[data-a=listen]'); if (b) b.textContent = on ? L.stop : L.listen; }; u.onend = u.onerror = () => set(false); set(true); s.speak(u);
 }
 app.addEventListener('click', e => {
@@ -69,5 +71,5 @@ addEventListener('resize', () => V && draw());
 document.addEventListener('visibilitychange', () => { if (!document.hidden && V && view !== 'form') load(); });
 const nudged = batched(() => { if (V && view !== 'form') load(); });
 let help, helpLang; const askLang = () => { if (help && helpLang !== lang) { helpLang = lang; help.update(lang); } if (help) help.el.hidden = V.guest.rsvp === 'no'; };
-async function helpline() { const { helpline: make } = await import('./helpline.js'); help = make({ greet: l => call(`/api/g/${id}/helpline?lang=${l}`, token), ask: (question, l) => call(`/api/g/${id}/helpline`, token, { question, lang: l }), hostPhone: V.event.hostPhone }); document.body.insertBefore(help.el, $('#toast')); askLang(); }
+async function helpline() { const { helpline: make } = await import('./helpline.js'); help = make({ greet: l => call(`/api/g/${id}/helpline?lang=${l}`, token), ask: (question, l) => call(`/api/g/${id}/helpline`, token, { question, lang: l }), hostPhone: ringable()?.phone }); document.body.insertBefore(help.el, $('#toast')); askLang(); }
 load().then(async () => { const can = V ? await extras() : {}; if (can.helpline) helpline().catch(() => {}); if (can.live) follow({ role: 'guest', eventId: id, token, on: nudged }); });

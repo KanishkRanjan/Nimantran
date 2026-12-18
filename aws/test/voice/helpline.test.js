@@ -31,7 +31,7 @@ const of = type => calls.filter(c => c.type === type).map(c => c.input);
 const told = kind => of('PutEventsCommand').map(i => i.Entries[0]).filter(e => e.DetailType === kind).map(e => ({ source: e.Source, ...JSON.parse(e.Detail) }));
 
 async function event(places = [GATE, LOT, TEMPLE]) {
-  const { id, key } = await createBook(details({ host: 'Sharma family' }));
+  const { id, key } = await createBook(details({ hosts: [{ name: 'Sharma family', phone: '' }] }));
   await change(id, b => b.act('guests.add', { guests: [
     { name: 'Nani ji and Nana ji', size: 2, rsvp: 'yes', elder: true, trip },
     { name: 'Gupta family', size: 4, rsvp: 'yes', trip },

@@ -35,7 +35,7 @@ test('real table, real stream, real state machine', { skip: !on && 'set FLOW_LOC
   const safe = p => p.catch(e => { problems.push(e); }); safe(follow(start.handler, r => r.eventName === 'INSERT' && r.dynamodb.Keys.sk.S.startsWith('OUT#'))); safe(follow(settle.handler, r => r.eventName !== 'INSERT' && r.dynamodb.Keys.sk.S.startsWith('G#'))); safe(work());
 
   const stamp = h => new Date(Date.now() + h * HOUR + 330 * 60000).toISOString().slice(0, 16), trip = { mode: 'flight', number: 'NV214', dep: stamp(12), arr: stamp(14), drop: 'Airport' };
-  const { id } = await store.createBook({ one: 'A', two: 'B', host: 'C', venue: 'D', city: 'E', start: stamp(40), lang: 'hi' });
+  const { id } = await store.createBook({ title: 'A', hosts: [{ name: 'C' }], venue: 'D', city: 'E', sessions: [{ type: 'main', start: stamp(40) }], lang: 'hi' });
   await store.change(id, b => b.act('guests.add', { guests: Array.from({ length: 40 }, (_, i) => ({ name: 'g' + i, size: 1, rsvp: 'yes', trip })) }));
   const key = await store.read(id, b => b.hostView().guests[0].key); await store.change(id, b => b.act('replan.draft', { key, options: [{ label: 'Train', mode: 'train', number: '1', dep: stamp(9), arr: stamp(20), drop: 'Station', seats: 38 }] }));
   const rid = await store.read(id, b => b.replans()[0].id); await store.change(id, b => b.act('replan.approve', { id: rid })); await state.setCrash(id, rid, true); await nap(2500); assert.ok(await state.crashing(id, rid)); await state.setCrash(id, rid, false);
