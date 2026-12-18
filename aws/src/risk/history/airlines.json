@@ -1,0 +1,14 @@
+{
+ "name": "DGCA monthly domestic traffic report, cancellation rate by airline",
+ "url": "https://www.dgca.gov.in/digigov-portal/?page=jsp/dgca/InventoryList/dataReports/aviationDataStatistics/airTransport/domestic/airTraffic/",
+ "checked": "2026-12-18",
+ "note": "The DGCA report list loads by script, so the PDFs were read from copies of the same DGCA reports. Air India and Air India Express are one figure, 'Air India Group'. December 2025 includes IndiGo's crew duty-hour disruption.",
+ "airlines": { "6E": "IndiGo", "AI": "Air India Group", "IX": "Air India Group", "QP": "Akasa Air", "SG": "SpiceJet", "9I": "Alliance Air", "S5": "Star Air", "IC": "Fly91", "I7": "IndiaOne Air" },
+ "months": {
+  "2025-11": { "name": "DGCA domestic traffic report, November 2025", "url": "https://files.tijorifinance.com/india/company/210/632/DGCA-NOV25.pdf", "overall": 1.33, "rates": { "6E": 1.57, "AI": 0.71, "IX": 0.71, "QP": 0.46, "SG": 1.27, "9I": 4.81, "S5": 0.96, "IC": 1.19, "I7": 5.36 } },
+  "2025-12": { "name": "DGCA domestic traffic report, December 2025", "url": "https://files.tijorifinance.com/india/company/210/632/DGCA-Dec25.pdf", "overall": 6.92, "rates": { "6E": 9.65, "AI": 3.28, "IX": 3.28, "QP": 0.93, "SG": 1.89, "9I": 4.94, "S5": 1.0, "IC": 1.25, "I7": 13.45 } },
+  "2026-01": { "name": "DGCA domestic traffic report, January 2026", "url": "https://files.tijorifinance.com/india/company/210/632/DGCA-Jan26.pdf", "overall": 1.44, "rates": { "6E": 1.25, "AI": 0.77, "IX": 0.77, "QP": 0.41, "SG": 1.44, "9I": 4.28, "S5": 0.74, "IC": 1.51, "I7": 54.66 } },
+  "2026-08": { "name": "DGCA domestic traffic report, August 2026", "url": "https://files.tijorifinance.com/india/company/210/632/DGCA-AUG26.pdf", "overall": 1.04, "rates": { "6E": 0.33, "AI": 1.14, "IX": 1.14, "QP": 0.07, "SG": 20.92, "9I": 4.58, "S5": 0.9, "IC": 1.35, "I7": 10.6 } },
+  "2026-10": { "name": "PTI report of DGCA data, October 2026", "url": "https://www.theweek.in/wire-updates/business/2026/11/30/domestic-air-passenger-traffic-slumps-5-pc-in-october-to-1-33-cr.html", "overall": 0.84, "rates": { "SG": 18 } }
+ }
+}
