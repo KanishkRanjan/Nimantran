@@ -29,7 +29,7 @@ Returns:
 }
 ```
 
-- `steps` are short, in the guest's language, ready to be spoken. They name only host-marked places: landmarks within 75 m of the road route, in the order the guest meets them (at most 4), then the lot, then the gate. The last step is always the gate.
+- `steps` are short, in the guest's language, ready to be spoken. They name only host-marked places: landmarks within 75 m of the road route and more than 75 m from where the guest is, in the order the guest meets them (at most 4), then the lot, then the gate. The last step is always the gate.
 - `link` never holds where the guest is: Google Maps starts from the phone's own location.
 - Text in `from` is matched against the event's own places first, then geocoded with Location Service `Geocode`, biased to the main gate. A match more than 50 km away is refused.
 - The gate is chosen by Location Service `CalculateRouteMatrix`: the quickest lot (or gate, on foot, or for a gate with no lot) from `from`. The steps come from `CalculateRoutes` along that one route.
