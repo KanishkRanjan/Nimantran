@@ -59,8 +59,8 @@ test('the reader holds exactly the permissions it needs, each on its own resourc
   for (const r of statements().flatMap(s => [s.Resource].flat())) assert.notEqual(r, '*');
 });
 
-test('no other function can read the forwarded cards', () => {
-  const others = all('AWS::IAM::Policy').filter(([n]) => !n.startsWith('IntakeFn')).flatMap(([, p]) => p.Properties.PolicyDocument.Statement);
+test('only the invite and ticket readers can read the forwarded cards', () => {
+  const others = all('AWS::IAM::Policy').filter(([n]) => !n.startsWith('IntakeFn') && !n.startsWith('TicketFn')).flatMap(([, p]) => p.Properties.PolicyDocument.Statement);
   assert.ok(!others.some(s => /Cards/.test(JSON.stringify(s.Resource)) && [s.Action].flat().some(a => a.startsWith('s3:Get'))));
 });
 
