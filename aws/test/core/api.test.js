@@ -72,7 +72,8 @@ test('a voice note plays only for its own guest, and only for the route they sti
 
 test('voice tickets name the guest, or are null when voice is off', async () => {
   const w = await planned(), secret = 's'.repeat(40), get = t => call('POST', `/api/g/${w.id}/voice`, { token: t }); assert.equal((await get(w.g.token)).ticket, null); assert.equal((await get('a'.repeat(20))).status, 404);
-  process.env.VOICE_SECRET_ARN = 'x'; deps.secret = async () => secret; const t = verify((await get(w.g.token)).ticket, secret); assert.deepEqual([t.weddingId, t.guestId], [w.id, w.g.id]);
+  process.env.VOICE_SECRET_ARN = 'x'; deps.secret = async () => secret; const t = verify((await get(w.g.token)).ticket, secret); assert.deepEqual([t.weddingId, t.guestId], [w.id, w.g.id]); assert.equal(t.purpose, 'plan');
+  const fresh = await make(1), ask = await call('POST', `/api/g/${fresh.id}/voice`, { token: fresh.guests[0].token }); assert.equal(verify(ask.ticket, secret).purpose, 'rsvp');
 });
 
 test('deleting a book erases its voice notes, and can be pressed again if that fails', async () => {
