@@ -27,7 +27,7 @@ Everything runs on AWS in `us-east-1`, created by one CDK stack named `Nimantran
 
 ## Environment names
 
-Existing: `TABLE`, `AUDIO_BUCKET`, `QUEUE_URL`, `STATE_MACHINE_ARN`, `VOICE_SECRET_ARN`, `LIVE`, `LIVE_ENDPOINT`, `DDB_ENDPOINT` (local only), `WAIT_SECONDS`, `NEWS_MODEL_ID`.
+Existing: `TABLE`, `AUDIO_BUCKET`, `QUEUE_URL`, `STATE_MACHINE_ARN`, `VOICE_SECRET_ARN`, `LIVE`, `LIVE_ENDPOINT`, `MAP_STYLE`, `DDB_ENDPOINT` (local only), `WAIT_SECONDS`, `HELPLINE`, `HELPLINE_MODEL_ID`, `HELPLINE_KB_ID`, `HELPLINE_KB_SOURCE_ID`, `HELPLINE_FACTS_BUCKET`, `HELPLINE_GUARDRAIL_ID`, `HELPLINE_GUARDRAIL_VERSION`, `NEWS_MODEL_ID`.
 
 New names are `UPPER_SNAKE`, start with the lane when they belong to one lane (`RISK_ALERTS_URL`, `MAPS_TRACKER_NAME`), and are added to this list in the same PR.
 
@@ -41,9 +41,9 @@ From the PRD. A lane that wants a service not on this list asks first in its PR.
 | flow | Step Functions, SQS, EventBridge Scheduler, Polly |
 | risk | Lambda, S3 (history tables), EventBridge (schedules for feed pulls), Bedrock (Nova 2 Lite for news sorting) |
 | maps | Amazon Location Service (places, routes, `OptimizeWaypoints`, trackers, geofences) |
-| voice | Bedrock (Nova Sonic), Bedrock Knowledge Bases, Bedrock Guardrails, AgentCore (Memory, Observability), Fargate, AWS End User Messaging (WhatsApp), Amazon Connect, Nova Act |
+| voice | Bedrock (Nova Sonic, Nova 2 Lite), Bedrock Knowledge Bases on S3 Vectors, Bedrock Guardrails, the helpline's own Lambda and S3 facts bucket (`aws/infra/lib/helpline.js`), X-Ray Transaction Search and Application Signals with the OpenTelemetry layer, AgentCore (Memory), Fargate, AWS End User Messaging (WhatsApp), Amazon Connect, Nova Act |
 | intake | Bedrock Data Automation, S3 |
-| ui | CloudFront, S3, and the live channel: API Gateway WebSocket at `/live`, `LiveConnectFn`, `LiveFn` on the table stream and an EventBridge rule (`aws/infra/lib/ui.js`) |
+| ui | CloudFront, S3, and the live channel: API Gateway WebSocket at `/live`, `LiveConnectFn`, `LiveFn` on the table stream and an EventBridge rule; the Amazon Location map key for the control room (`aws/infra/lib/ui.js`). `npm run deploy` builds `app/` and uploads it to `/room/` |
 
 ## Cost
 
