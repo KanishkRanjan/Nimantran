@@ -17,7 +17,8 @@ An AI agent on AWS that gets every guest to a gathering, through cancellations, 
 | `docs/` | PRD, architecture, infra, data model, testing, workflow, lanes, decisions | everyone reads, owners edit |
 | `tasks/` | One file per PRD requirement (R01 to R19): goal, what exists, done-when | see each file |
 | `src/event.js` | The guest book (`Book`): every rule that changes a guest or a plan. Used by the Lambdas and the voice server | core |
-| `web/` | Every page: landing, host, guest, new. Plain JS, no build step | ui |
+| `web/` | Today's pages: landing, host, guest, new. Plain JS, no build step | ui |
+| `app/` | New screens in React, built with Vite and served at `/room/`. First screen: the control room (R11) | ui |
 | `web/plan.js`, `web/fog.js` | Seat and car rules; the fog cancellation list, one hazard source for Safar Kundli (R05) | flow, risk |
 | `aws/src/store.js`, `aws/src/api.js` | The book on DynamoDB, the API on Lambda | core |
 | `aws/src/flow/` | Step Functions + SQS outreach after a plan is approved | flow |
@@ -88,7 +89,8 @@ These apply to every agent and every change. A PR that breaks one is not merged.
 
 ### 7. Code and AWS
 
-- Node 22, ES modules, plain JavaScript, `node:test`. No TypeScript, no frameworks, no build step for `web/`. Match the style of the file you are in.
+- Node 22, ES modules, plain JavaScript, `node:test`. No TypeScript. Match the style of the file you are in.
+- New screens are React in `app/` (JSX, Vite, Vitest and Testing Library). `web/` stays plain JS with no build step until its pages move to `app/`. `app/` imports shared rules from `web/` and `src/`, never copies them.
 - AWS SDK v3 only. Region `us-east-1`. Serverless first.
 - Every AWS resource is created in `aws/infra/` with CDK. Never in the console.
 - No secrets, keys, account ids or real phone numbers in the repo. Fixtures are fictional.

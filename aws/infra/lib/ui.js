@@ -1,4 +1,4 @@
-import { Duration } from 'aws-cdk-lib';
+import { Duration, RemovalPolicy } from 'aws-cdk-lib';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as apigw from 'aws-cdk-lib/aws-apigatewayv2';
 import * as events from 'aws-cdk-lib/aws-events';
@@ -7,10 +7,15 @@ import * as cf from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
 import { WebSocketLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
 import { DynamoEventSource } from 'aws-cdk-lib/aws-lambda-event-sources';
+import * as iam from 'aws-cdk-lib/aws-iam';
+import * as location from 'aws-cdk-lib/aws-location';
+import * as cr from 'aws-cdk-lib/custom-resources';
+import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
 import { READ } from './stack.js';
 
 export const LIVE_PATH = 'live';
 export const BOOK_ITEMS = ['META', 'G#', 'R#', 'O#'];
+export const MAP_ACTIONS = ['geo-maps:GetTile', 'geo-maps:GetStaticMap'];
 const STALE_AFTER = Duration.minutes(5);
 
 export function addUi(stack, { fn, can, live }) {
@@ -34,5 +39,20 @@ export function addUi(stack, { fn, can, live }) {
 
   api.addEnvironment('LIVE', 'on');
   cdn.addBehavior(`/${LIVE_PATH}`, new origins.HttpOrigin(`${socket.apiId}.execute-api.${stack.region}.${stack.urlSuffix}`, { protocolPolicy: cf.OriginProtocolPolicy.HTTPS_ONLY }), { ...live, originRequestPolicy: cf.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER });
+  addMapKey(stack);
   stack.alarm('LiveErrorAlarm', fanout.metricErrors({ period: Duration.minutes(5) }), 'Live updates are failing: pages still work, but need a refresh.', 3);
+}
+
+function addMapKey(stack) {
+  const { api, cdn } = stack;
+  const key = new location.CfnAPIKey(stack, 'MapKey', {
+    keyName: `${stack.stackName}-control-room-map`, description: 'Lets the control room page load Amazon Location map tiles, from this site only', noExpiry: true, forceDelete: true,
+    restrictions: { allowActions: MAP_ACTIONS, allowResources: [`arn:${stack.partition}:geo-maps:${stack.region}::provider/default`], allowReferers: [`https://${cdn.distributionDomainName}/*`] },
+  });
+  const value = new cr.AwsCustomResource(stack, 'MapKeyValue', {
+    onUpdate: { service: 'Location', action: 'DescribeKey', parameters: { KeyName: key.keyName }, physicalResourceId: cr.PhysicalResourceId.of(key.attrKeyArn) },
+    policy: cr.AwsCustomResourcePolicy.fromStatements([new iam.PolicyStatement({ actions: ['geo:DescribeKey'], resources: [key.attrKeyArn] })]),
+    installLatestAwsSdk: false, logGroup: new LogGroup(stack, 'MapKeyValueLogs', { retention: RetentionDays.TWO_WEEKS, removalPolicy: RemovalPolicy.DESTROY }),
+  });
+  api.addEnvironment('MAP_STYLE', `https://maps.geo.${stack.region}.${stack.urlSuffix}/v2/styles/Standard/descriptor?key=${value.getResponseField('Key')}`);
 }

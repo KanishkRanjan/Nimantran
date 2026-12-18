@@ -44,6 +44,8 @@ Proposed keys:
 | `E#<eventId>` | `PLACE#<placeId>` | gates, lots, landmarks marked by hosts | maps |
 | `E#<eventId>` | `NEWS#<storyId>` | matched story: headline, link, our summary, status | risk |
 | `E#<eventId>` | `KB#<factId>` | helpline facts: schedule, parking, menu, rooms | voice |
+| `E#<eventId>` | `ASK#<ms>-<rand>` | a helpline question handed to the hosts: guest id, reason, the question | voice |
+| `HELPLINE` | `SYNC` | a Knowledge Base sync is owed | voice |
 | `U#<travellerId>` | `TRIP#<tripId>` | a traveller's trip, event or personal | intake |
 | `U#<travellerId>` | `RAD#<tripId>#<kind>` | booking radar reminder state | flow |
 | `U#<travellerId>` | `DOC#<docId>` | a forwarded invite or ticket, fields with confidence | intake |

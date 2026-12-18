@@ -30,9 +30,10 @@ async function page(path) {
   try { if (!TYPES[extname(name)]) throw 0; return await send(name, 200); } catch { return send('404.html', 404); }
 }
 
+const HELPLINE = /^\/api\/[eg]\/[a-z2-9]{12}\/helpline$/;
 async function api(req, url) {
   const chunks = []; for await (const c of req) chunks.push(c);
-  const r = await handler({ version: '2.0', rawPath: url.pathname, rawQueryString: url.search.slice(1), headers: req.headers, body: Buffer.concat(chunks).toString('base64'), isBase64Encoded: true, requestContext: { requestId: 'local', http: { method: req.method, path: url.pathname, sourceIp: req.socket.remoteAddress } } });
+  const r = await (HELPLINE.test(url.pathname) ? (await import('./helpline/handler.js')).handler : handler)({ version: '2.0', rawPath: url.pathname, rawQueryString: url.search.slice(1), headers: req.headers, body: Buffer.concat(chunks).toString('base64'), isBase64Encoded: true, requestContext: { requestId: 'local', http: { method: req.method, path: url.pathname, sourceIp: req.socket.remoteAddress } } });
   return { status: r.statusCode, headers: r.headers, body: r.body };
 }
 

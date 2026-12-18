@@ -19,7 +19,7 @@ const HEADERS = {
   'content-security-policy': "default-src 'none'; frame-ancestors 'none'", 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff',
   'x-robots-tag': 'noindex', 'strict-transport-security': 'max-age=31536000', 'permissions-policy': 'camera=(), microphone=(), geolocation=()'
 };
-const json = (body, statusCode = 200) => ({ statusCode, headers: HEADERS, body: JSON.stringify(body) });
+export const json = (body, statusCode = 200) => ({ statusCode, headers: HEADERS, body: JSON.stringify(body) });
 const NO_BOOK = 'This book doesn’t open with that link. Check you copied all of it.', NO_GUEST = 'This link doesn’t work. Ask the family for a new one.';
 
 let s3, secrets; const known = {};
@@ -38,13 +38,13 @@ export function caller(event) {
   const secret = process.env.ORIGIN_SECRET, h = event.headers || {};
   return net((secret && h['x-origin-secret'] === secret && h['x-viewer-ip']) || event.requestContext?.http?.sourceIp || 'local');
 }
-async function allowed(who, name, limit) {
+export async function allowed(who, name, limit) {
   const minute = Math.floor(Date.now() / 60000), pk = 'L#' + createHash('sha256').update(who).digest('hex').slice(0, 32);
   const r = await ddb.send(new UpdateCommand({ TableName: TABLE, Key: { pk, sk: `L#${name}#${minute}` }, UpdateExpression: 'ADD n :one SET #t = :t', ExpressionAttributeNames: { '#t': 'ttl' }, ExpressionAttributeValues: { ':one': 1, ':t': (minute + 5) * 60 }, ReturnValues: 'UPDATED_NEW' }));
   return r.Attributes.n <= limit;
 }
 
-function body(event) {
+export function body(event) {
   if (!(event.headers?.['content-type'] || '').startsWith('application/json')) throw new Problem(415, 'Send JSON.');
   const raw = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString() : event.body || ''; if (raw.length > MAX_BODY) throw new Problem(413, 'That’s too much at once. Split the list in two.');
   try { const v = JSON.parse(raw); if (v && typeof v === 'object') return v; } catch {} throw new Problem(400, 'That didn’t arrive properly. Try again.');
@@ -55,7 +55,7 @@ async function health() {
   const Key = { pk: 'L#health', sk: 'L#' + randomUUID() }, t = Date.now();
   await ddb.send(new PutCommand({ TableName: TABLE, Item: { ...Key, t, ttl: Math.floor(t / 1000) + 300 } }));
   const ok = (await ddb.send(new GetCommand({ TableName: TABLE, Key, ConsistentRead: true }))).Item?.t === t; await ddb.send(new DeleteCommand({ TableName: TABLE, Key }));
-  return json({ ok, storage: ok, aws: true, voice: !!process.env.VOICE_SECRET_ARN, live: process.env.LIVE === 'on' }, ok ? 200 : 503);
+  return json({ ok, storage: ok, aws: true, voice: !!process.env.VOICE_SECRET_ARN, live: process.env.LIVE === 'on', map: process.env.MAP_STYLE || null, helpline: process.env.HELPLINE === 'on' }, ok ? 200 : 503);
 }
 
 async function eraseAudio(id) {
