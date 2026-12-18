@@ -20,7 +20,15 @@ import { SnsAction } from 'aws-cdk-lib/aws-cloudwatch-actions';
 import { EmailSubscription } from 'aws-cdk-lib/aws-sns-subscriptions';
 import { ROOT, edge, pagesCode, siteHeaders } from './pages.js';
 import { addVoice } from './voice.js';
+import { addMaps } from './maps.js';
+import { addPickups } from './pickups.js';
+import { addRadar } from './radar.js';
 import { addUi } from './ui.js';
+import { addNews } from './news.js';
+import { addHelpline } from './helpline.js';
+import { addWhatsApp } from './whatsapp.js';
+import { addRisk } from './risk.js';
+import { addIntake } from './intake.js';
 import { addArrivals } from './arrivals.js';
 
 // Seconds. Lambda wants a queue to hide a message for six times as long as the function that reads it may run.
@@ -34,7 +42,7 @@ export class Nimantran extends Stack {
   // Without this, CDK would ask a real account which zones it has. lib/voice.js picks the actual zones.
   get availabilityZones() { return ['us-east-1a', 'us-east-1b']; }
 
-  constructor(scope, id, { voice = false, siteHost, alarmEmail, waitSeconds, ...props }) {
+  constructor(scope, id, { voice = false, siteHost, alarmEmail, waitSeconds, whatsapp, ...props }) {
     super(scope, id, { description: 'Nimantran: wedding guest travel', ...props });
     const DESTROY = RemovalPolicy.DESTROY;
 
@@ -56,7 +64,7 @@ export class Nimantran extends Stack {
 
     // Functions. No reserved concurrency: a new account may have only 10 in total, and AWS won't let us reserve below what it holds back.
     // This secret guards only the rate limits (see api.js), so CloudFormation may fill it into both ends at deploy time.
-    const originSecret = new Secret(this, 'OriginSecret', { description: 'Proves to ApiFn that a request came through CloudFront', generateSecretString: { passwordLength: 40, excludePunctuation: true }, removalPolicy: DESTROY });
+    const originSecret = this.originSecret = new Secret(this, 'OriginSecret', { description: 'Proves to ApiFn that a request came through CloudFront', generateSecretString: { passwordLength: 40, excludePunctuation: true }, removalPolicy: DESTROY });
     const fn = (name, file, { timeout = 30, memory = 256, env = {} } = {}) => new NodejsFunction(this, name, {
       entry: join(SRC, file), handler: 'handler', projectRoot: ROOT, depsLockFilePath: join(ROOT, 'aws/package-lock.json'),
       runtime: lambda.Runtime.NODEJS_22_X, architecture: lambda.Architecture.ARM_64, timeout: Duration.seconds(timeout), memorySize: memory,
@@ -102,7 +110,7 @@ export class Nimantran extends Stack {
     work.addEventSource(new SqsEventSource(outreach, { batchSize: 5, maxConcurrency: 4, reportBatchItemFailures: true }));
 
     // API. CloudFront sends ORIGIN_SECRET with each request; the address API Gateway gives us is not secret and can be called directly.
-    const http = new apigw.HttpApi(this, 'Api', { createDefaultStage: false, description: 'Nimantran API' });
+    const http = this.http = new apigw.HttpApi(this, 'Api', { createDefaultStage: false, description: 'Nimantran API' });
     http.addRoutes({ path: '/api/{proxy+}', methods: [apigw.HttpMethod.ANY], integration: new HttpLambdaIntegration('ApiIntegration', api) });
     new apigw.HttpStage(this, 'ApiStage', { httpApi: http, stageName: '$default', autoDeploy: true, throttle: { rateLimit: 100, burstLimit: 200 } });
 
@@ -139,8 +147,16 @@ export class Nimantran extends Stack {
     this.alarm('FlowFailedAlarm', machine.metricFailed({ period: Duration.minutes(5) }), 'An outreach run failed.');
     this.alarm('ApiErrorAlarm', api.metricErrors({ period: Duration.minutes(5) }), 'The API crashed or timed out.', 3);
 
+    addMaps(this, { can });
     if (voice) addVoice(this, { live, can });
+    addPickups(this, { can });
+    addRadar(this, { fn, can });
     addUi(this, { fn, can, live });
+    const helpline = addHelpline(this, { fn, can });
+    if (whatsapp) addWhatsApp(this, { fn, can, helpline, ...whatsapp });
+    addRisk(this, { fn, can });
+    addNews(this, { fn, can });
+    addIntake(this, { bucket, fn, can });
     addArrivals(this, { fn, can });
     new CfnOutput(this, 'SiteUrl', { value: 'https://' + cdn.distributionDomainName });
     new CfnOutput(this, 'TableName', { value: table.tableName });

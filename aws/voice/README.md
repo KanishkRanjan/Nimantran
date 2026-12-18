@@ -1,18 +1,20 @@
 # Voice
 
-A guest taps Talk on the invitation page and hears their new travel plan in Hindi or English. They can say yes or ask for help. This container joins the browser's WebSocket to Amazon Nova 2.5 Sonic on Amazon Bedrock.
+A guest taps Talk on the invitation page. A guest who hasn't replied yet gives their reply by voice: coming or not, how many, how they travel, the train or flight number and times. A guest with a new travel plan hears it and can say yes or ask for help. Both calls work in Hindi or English. This container joins the browser's WebSocket to Amazon Nova 2.5 Sonic on Amazon Bedrock.
 
 ## Files
 
-- `ticket.js`: 60-second, single-use call tickets. The API imports it.
-- `server.js`: who may connect, and how much they may send. `call.js`: one call. `tools.js`: what the model may do. `words.js`: the prompt and every travel sentence.
+- `ticket.js`: 60-second, single-use call tickets. The API imports it. A ticket names its purpose, `plan` or `rsvp`; the API picks `plan` when the guest has a new plan and `rsvp` otherwise. The purpose is signed, so it can't be changed.
+- `server.js`: who may connect, and how much they may send. `call.js`: one call. `tools.js`: what the model may do on a plan call. `rsvp.js`: what it may do on an RSVP call. The call takes its toolset and prompt from the ticket's purpose. `words.js`: the prompt and every travel sentence.
 - `bedrock.js`: the only file that talks to Bedrock. `index.js`: settings and start-up.
 
 ## Rules the server enforces, whatever the model says
 
-- The household comes from the ticket. Tools take no guest or wedding id.
+- The household comes from the ticket. Tools take no guest or event id, and ids the model adds are ignored.
+- Every call opens with the server's own words: an AI calling on behalf of the hosts, in Hindi and English, before the plan or invitation.
 - `confirm_plan` needs the option id `get_plan` returned in this call, on the same replan. It works only after at least 4 seconds of speech reached the browser without interruption and the guest then spoke.
 - The guest's latest answer must also contain a clear yes, in Hindi or English, with no "no", doubt or question in it (`agreed` in `words.js`). Anything else is asked again.
+- RSVP calls: `get_invitation`, then `check_reply`, then `save_reply`. `check_reply` refuses a headcount outside 1 to 30, a train number that `trainNumber()` in `web/fog.js` doesn't accept, a flight number that isn't a two-character airline code and 1 to 4 digits (`6E2134`, `NV214`), missing times, or an arrival before the departure. When it accepts, it returns a read-back written here, and holds the reply. `save_reply` takes no input: it saves exactly the reply that was read back, through `change()` and the guest book's `rsvp` action, and only after the read-back was heard in full and the guest's answer passes `agreed`. A "no" or anything unclear saves nothing. It also refuses if the reply changed on the page during the call. A guest who doesn't know their travel yet keeps the trip they had.
 - The server can't judge whether the speech was really the plan, or fix a misheard answer. The page still shows the plan and its buttons.
 - Guest names reach the model only as data in a tool result, with brackets and quotes removed.
 - Logs hold the event, reason, error name and length of a call. Never ids, names, words or tickets.
@@ -36,9 +38,9 @@ Access logs of a load balancer or CDN would record the ticket in the URL. Leave 
 
 ## Messages
 
-Connect to `/voice?ticket=...&lang=hi|en`. `lang` is optional and falls back to the wedding's language. Wait for `ready`, then send 16 kHz mono PCM16 frames of at most 16 KB (about 32 ms each is best) without a break, silence included. Speech comes back as 24 kHz mono PCM16.
+Connect to `/voice?ticket=...&lang=hi|en`. `lang` is optional and falls back to the event's language. Wait for `ready`, then send 16 kHz mono PCM16 frames of at most 16 KB (about 32 ms each is best) without a break, silence included. Speech comes back as 24 kHz mono PCM16.
 
-On `interrupted`, drop any audio you have queued. After `plan`, reload the invitation. An `error` is always followed by `end`, whose reason is `guest`, `done`, `ended`, `idle`, `time`, `replaced`, `restart` or `error`.
+On `interrupted`, drop any audio you have queued. After `plan` or `rsvp`, reload the invitation. An `error` is always followed by `end`, whose reason is `guest`, `done`, `ended`, `idle`, `time`, `replaced`, `restart` or `error`.
 
 Limits: 4 minutes a call, 15 seconds without microphone audio, 45 seconds without speech, 8 calls an hour per household on each container.
 

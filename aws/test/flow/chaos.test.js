@@ -1,8 +1,8 @@
 // The headline claim: crash it anywhere, in any order, and no household is missed.
 // Real handlers, real book, real state machine file, pretend AWS. SEEDS=2000 for a long run, FROM=500 to start elsewhere, SEED=17 to replay one.
-import { test } from 'node:test'; import assert from 'node:assert/strict'; import { build, within, wedding, state, store, HOUR } from './helpers.js';
+import { test } from 'node:test'; import assert from 'node:assert/strict'; import { build, within, sampleEvent, state, store, HOUR } from './helpers.js';
 const RANK = { queued: 0, preparing: 1, ready: 2 }, { FINAL, isFinal } = state, seeds = process.env.SEED ? [Number(process.env.SEED)] : Array.from({ length: Number(process.env.SEEDS) || 60 }, (_, i) => i + (Number(process.env.FROM) || 1));
-const planIn = (w, weddingId, guestId) => w.db.get(`W#${weddingId}|${store.shard(guestId)}`)?.data[guestId]?.plan;
+const planIn = (w, eventId, guestId) => w.db.get(`E#${eventId}|${store.shard(guestId)}`)?.data[guestId]?.plan;
 
 export async function storm(seed) {
   const wild = seed % 3 === 0, w = build(seed, { crash: [0, .02, .06][seed % 3 === 2 ? 2 : 1], error: .02, wild }), was = new Map(), wrong = [], erased = new Set();
@@ -21,12 +21,12 @@ export async function storm(seed) {
     }
   };
   // Nobody who answered keeps a task waiting until the timeout.
-  w.onExpire = t => { const r = w.db.get(`W#${t.weddingId}|O#${t.replanId}#${t.guestId}`); if (r && isFinal(r) && r.updatedAt < w.time - 1200_000) wrong.push(`${t.guestId} was ${r.state} but the task kept waiting`); };
+  w.onExpire = t => { const r = w.db.get(`E#${t.eventId}|O#${t.replanId}#${t.guestId}`); if (r && isFinal(r) && r.updatedAt < w.time - 1200_000) wrong.push(`${t.guestId} was ${r.state} but the task kept waiting`); };
   if (seed % 7 === 0) { const ok = w.polly; let n = 0; state.io.polly = { send: c => ++n % 5 ? Promise.reject(Object.assign(new Error('busy'), { name: 'ThrottlingException' })) : ok.send(c) }; }
   const books = [], plans = [];
   await within(w, async () => {
     const r = w.rnd, some = l => l[Math.floor(r() * l.length)], act = (b, fn) => w.change(b.id, fn).catch(e => { if (!e.status) throw e; });
-    for (let i = 0; i < 2; i++) { const b = await wedding(w, 2 + Math.floor(r() * 9), some(['hi', 'en']), [some([4, 60]), 60]); books.push(b); }
+    for (let i = 0; i < 2; i++) { const b = await sampleEvent(w, 2 + Math.floor(r() * 9), some(['hi', 'en']), [some([4, 60]), 60]); books.push(b); }
     await Promise.all(books.map(async (b, bi) => {
       const approve = async () => { const x = await b.approve().catch(e => { if (!e.status) throw e; }); if (x) plans.push([b.id, x]); return x; };
       await w.sleep(r() * 2000); const first = await approve(); const spread = some([500, 5_000, 120_000, 8 * HOUR]);
@@ -51,11 +51,11 @@ export async function storm(seed) {
     await w.sleep(30 * HOUR);
   });
   assert.deepEqual(wrong, []);
-  for (const b of books) if (erased.has(b.id)) assert.deepEqual([...w.db.keys()].filter(k => k.startsWith('W#' + b.id) && !k.endsWith('|META')), [], 'an erased book left something behind');
+  for (const b of books) if (erased.has(b.id)) assert.deepEqual([...w.db.keys()].filter(k => k.startsWith('E#' + b.id) && !k.endsWith('|META')), [], 'an erased book left something behind');
   for (const [id, rid] of plans.filter(([id]) => !erased.has(id))) {
-    const ids = w.db.get(`W#${id}|OUT#${rid}`).guestIds, seen = await within(w, () => state.listOutreach(id, rid));
+    const ids = w.db.get(`E#${id}|OUT#${rid}`).guestIds, seen = await within(w, () => state.listOutreach(id, rid));
     assert.deepEqual(seen.households.map(h => h.guestId).sort(), [...ids].sort(), 'a household is missing from the list');
-    for (const g of ids) { const row = w.db.get(`W#${id}|O#${rid}#${g}`); assert.ok(row && FINAL.includes(row.state), `${g} was left ${row?.state}; run ${JSON.stringify({ ...w.runs.get(`${id}-${rid}`), input: 0 })}; ${w.logs.slice(-6)}`); assert.ok(!row.tokens, 'a task token was left behind'); }
+    for (const g of ids) { const row = w.db.get(`E#${id}|O#${rid}#${g}`); assert.ok(row && FINAL.includes(row.state), `${g} was left ${row?.state}; run ${JSON.stringify({ ...w.runs.get(`${id}-${rid}`), input: 0 })}; ${w.logs.slice(-6)}`); assert.ok(!row.tokens, 'a task token was left behind'); }
     assert.equal(seen.running, false);
   }
   for (const [name, x] of w.runs) assert.equal(x.state, 'done', name + ' ' + x.error);

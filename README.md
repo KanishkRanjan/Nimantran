@@ -17,7 +17,7 @@ Working on this repo, person or agent: start at [AGENTS.md](AGENTS.md). The spec
 
 - `web/plan.js`: the travel rules (who gets which seat, who shares a car)
 - `web/fog.js`: the fog cancellation list and check, the first of Safar Kundli's hazard sources. See `docs/fog-data.md` for sources and limits.
-- `src/wedding.js`: the guest book and everything that can change it
+- `src/event.js`: the guest book and everything that can change it
 - `web/`: the site. `engine.js` runs the made-up wedding on the front page.
 
 ## Run it
@@ -46,7 +46,7 @@ It's tested on a computer with stand-ins for AWS. It hasn't been deployed to a r
 - Calls to real phone numbers. Guests talk in the browser, and the calls on the front page are a preview.
 - Live ticket availability. The family enters seats by hand.
 
-Built with help from Claude Code. Fonts: Rozha One and Anek (SIL Open Font License).
+Built with help from Claude Code. Fonts: Rozha One and Anek (SIL Open Font License). Weather history: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, ERA5 from Copernicus and ECMWF), see [aws/src/risk/WEATHER.md](aws/src/risk/WEATHER.md) and [aws/src/risk/README.md](aws/src/risk/README.md). Live alerts: SACHET (NDMA) and GDACS. Airline cancellation rates: DGCA monthly reports.
 
 ## Checking the backend
 

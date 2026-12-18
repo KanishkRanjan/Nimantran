@@ -1,4 +1,4 @@
-import { Problem, hash } from '../../../src/wedding.js';
+import { Problem, hash } from '../../../src/event.js';
 import { read } from '../store.js';
 import { listArrivals, setWelcome, walk, share, guestArrival } from './arrivals.js';
 
@@ -15,9 +15,9 @@ async function asHost(eventId, token) {
 const EDITS = { 'welcome.put': (id, data) => setWelcome(id, data).then(guests => ({ guests })), 'walk.demo': (id, data) => walk(id, data) };
 
 export const routes = [
-  { method: 'GET', path: at('w', 'arrivals'), run: async ({ params: [id], token }) => { await asHost(id, token); return { guests: await listArrivals(id) }; } },
+  { method: 'GET', path: at('e', 'arrivals'), run: async ({ params: [id], token }) => { await asHost(id, token); return { guests: await listArrivals(id) }; } },
   {
-    method: 'POST', path: at('w', 'arrivals'), run: async ({ params: [id], token, body }) => {
+    method: 'POST', path: at('e', 'arrivals'), run: async ({ params: [id], token, body }) => {
       await asHost(id, token); const edit = EDITS[body.type]; if (!edit) throw new Problem(400, 'Unknown action.');
       return edit(id, body.data);
     }

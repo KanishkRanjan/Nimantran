@@ -19,9 +19,9 @@ describe('headcount', () => {
   test('the call list is everyone coming who asked for help and has not arrived', () => {
     expect(needsCall(guests).map(g => g.id)).toEqual(['g2']);
   });
-  test('the event works under its old and new name', () => {
-    expect(eventOf({ wedding: { one: 'A' } })).toEqual({ one: 'A' });
-    expect(eventOf({ event: { one: 'B' }, wedding: { one: 'A' } })).toEqual({ one: 'B' });
+  test('the event is read from the host view', () => {
+    expect(eventOf({ event: { one: 'B' } })).toEqual({ one: 'B' });
+    expect(eventOf({})).toEqual({});
   });
 });
 

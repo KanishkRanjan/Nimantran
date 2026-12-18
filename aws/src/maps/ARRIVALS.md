@@ -45,9 +45,9 @@ Gates are read from the `PLACE#` items of R08 ([README.md](README.md)). Lots and
 
 | Route | Caller | Body | Returns |
 | --- | --- | --- | --- |
-| `GET /api/w/:id/arrivals` | host | | `{ guests: { [guestId]: { table, room, vip, sharing, gate } } }` |
-| `POST /api/w/:id/arrivals` | host | `{ type: 'welcome.put', data: { guestId, table, room, vip } }` | `{ guests }`. Empty `table` or `room` clears it |
-| `POST /api/w/:id/arrivals` | host | `{ type: 'walk.demo', data: { guestId, gate? } }` | `{ walked, gate, simulated: true }`. Moves the guest from 600 m out to the gate (the main gate by default) in 7 steps, through the real tracker, labelled simulated. The real geofence then fires |
+| `GET /api/e/:id/arrivals` | host | | `{ guests: { [guestId]: { table, room, vip, sharing, gate } } }` |
+| `POST /api/e/:id/arrivals` | host | `{ type: 'welcome.put', data: { guestId, table, room, vip } }` | `{ guests }`. Empty `table` or `room` clears it |
+| `POST /api/e/:id/arrivals` | host | `{ type: 'walk.demo', data: { guestId, gate? } }` | `{ walked, gate, simulated: true }`. Moves the guest from 600 m out to the gate (the main gate by default) in 7 steps, through the real tracker, labelled simulated. The real geofence then fires |
 | `GET /api/g/:id/arrival` | guest | | `{ arrived, travelDay, sharing }`, and after arrival also `{ gate: { en, hi }, table, room, next: { start, name, place } }`, their own only |
 | `POST /api/g/:id/location` | guest | `{ lat, lng, accuracy?, consent? }` or `{ stop: true }` | `{ sharing }` |
 
@@ -61,7 +61,7 @@ Gates are read from the `PLACE#` items of R08 ([README.md](README.md)). Lots and
 
 ## Not covered
 
-- A guest who taps "We've reached" by hand is marked arrived as before, but no `guest.arrived` event is sent, so the hosts' phones don't buzz for them. Sending it from that action belongs to core (`src/wedding.js`).
+- A guest who taps "We've reached" by hand is marked arrived as before, but no `guest.arrived` event is sent, so the hosts' phones don't buzz for them. Sending it from that action belongs to core (`src/event.js`).
 - Nothing is texted to the guest or the hosts. Everything shows on pages that are open, as the PRD's "nothing is sent automatically" rule asks.
 
 ## Tests

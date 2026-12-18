@@ -1,0 +1,1573 @@
+{
+ "name": "Open-Meteo historical weather (ERA5 reanalysis), counted by Nimantran",
+ "url": "https://open-meteo.com/en/docs/historical-weather-api",
+ "checked": "2026-12-18",
+ "from": "2016-01-01",
+ "to": "2025-12-31",
+ "rules": {
+  "heavyRainMm": 64.5,
+  "heavyRainSource": "https://imdpune.gov.in/Reports/glossary.pdf",
+  "snowCm": 1,
+  "coldMaxC": {
+   "plain": 4,
+   "hill": 0
+  },
+  "coldSource": "https://internal.imd.gov.in/section/nhac/dynamic/faq.pdf"
+ },
+ "places": {
+  "Delhi": {
+   "1": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 8
+   },
+   "2": {
+    "days": 283,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "3": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "4": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "5": {
+    "days": 310,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "6": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "7": {
+    "days": 310,
+    "heavyRain": 4,
+    "snow": 0,
+    "cold": 0
+   },
+   "8": {
+    "days": 310,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "9": {
+    "days": 300,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "10": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "11": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "12": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 5
+   }
+  },
+  "Lucknow": {
+   "1": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 2
+   },
+   "2": {
+    "days": 283,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "3": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "4": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "5": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "6": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "7": {
+    "days": 310,
+    "heavyRain": 5,
+    "snow": 0,
+    "cold": 0
+   },
+   "8": {
+    "days": 310,
+    "heavyRain": 5,
+    "snow": 0,
+    "cold": 0
+   },
+   "9": {
+    "days": 300,
+    "heavyRain": 3,
+    "snow": 0,
+    "cold": 0
+   },
+   "10": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "11": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "12": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 5
+   }
+  },
+  "Patna": {
+   "1": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "2": {
+    "days": 283,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "3": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "4": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "5": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "6": {
+    "days": 300,
+    "heavyRain": 2,
+    "snow": 0,
+    "cold": 0
+   },
+   "7": {
+    "days": 310,
+    "heavyRain": 3,
+    "snow": 0,
+    "cold": 0
+   },
+   "8": {
+    "days": 310,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "9": {
+    "days": 300,
+    "heavyRain": 5,
+    "snow": 0,
+    "cold": 0
+   },
+   "10": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "11": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "12": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   }
+  },
+  "Varanasi": {
+   "1": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "2": {
+    "days": 283,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "3": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "4": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "5": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "6": {
+    "days": 300,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "7": {
+    "days": 310,
+    "heavyRain": 5,
+    "snow": 0,
+    "cold": 0
+   },
+   "8": {
+    "days": 310,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "9": {
+    "days": 300,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "10": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "11": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "12": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   }
+  },
+  "Gorakhpur": {
+   "1": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "2": {
+    "days": 283,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "3": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "4": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "5": {
+    "days": 310,
+    "heavyRain": 2,
+    "snow": 0,
+    "cold": 0
+   },
+   "6": {
+    "days": 300,
+    "heavyRain": 3,
+    "snow": 0,
+    "cold": 0
+   },
+   "7": {
+    "days": 310,
+    "heavyRain": 6,
+    "snow": 0,
+    "cold": 0
+   },
+   "8": {
+    "days": 310,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "9": {
+    "days": 300,
+    "heavyRain": 3,
+    "snow": 0,
+    "cold": 0
+   },
+   "10": {
+    "days": 310,
+    "heavyRain": 2,
+    "snow": 0,
+    "cold": 0
+   },
+   "11": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "12": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 2
+   }
+  },
+  "Kolkata": {
+   "1": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "2": {
+    "days": 283,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "3": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "4": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "5": {
+    "days": 310,
+    "heavyRain": 2,
+    "snow": 0,
+    "cold": 0
+   },
+   "6": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "7": {
+    "days": 310,
+    "heavyRain": 4,
+    "snow": 0,
+    "cold": 0
+   },
+   "8": {
+    "days": 310,
+    "heavyRain": 3,
+    "snow": 0,
+    "cold": 0
+   },
+   "9": {
+    "days": 300,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "10": {
+    "days": 310,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "11": {
+    "days": 300,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "12": {
+    "days": 310,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   }
+  },
+  "Amritsar": {
+   "1": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 68
+   },
+   "2": {
+    "days": 283,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 6
+   },
+   "3": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "4": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "5": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "6": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "7": {
+    "days": 310,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "8": {
+    "days": 310,
+    "heavyRain": 5,
+    "snow": 0,
+    "cold": 0
+   },
+   "9": {
+    "days": 300,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "10": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "11": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "12": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 35
+   }
+  },
+  "Chandigarh": {
+   "1": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 8
+   },
+   "2": {
+    "days": 283,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "3": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "4": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "5": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "6": {
+    "days": 300,
+    "heavyRain": 3,
+    "snow": 0,
+    "cold": 0
+   },
+   "7": {
+    "days": 310,
+    "heavyRain": 4,
+    "snow": 0,
+    "cold": 0
+   },
+   "8": {
+    "days": 310,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "9": {
+    "days": 300,
+    "heavyRain": 3,
+    "snow": 0,
+    "cold": 0
+   },
+   "10": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "11": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "12": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 1
+   }
+  },
+  "Jaipur": {
+   "1": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 7
+   },
+   "2": {
+    "days": 283,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "3": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "4": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "5": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "6": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "7": {
+    "days": 310,
+    "heavyRain": 2,
+    "snow": 0,
+    "cold": 0
+   },
+   "8": {
+    "days": 310,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "9": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "10": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "11": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "12": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 7
+   }
+  },
+  "Dehradun": {
+   "1": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 37
+   },
+   "2": {
+    "days": 283,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 15
+   },
+   "3": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 1
+   },
+   "4": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "5": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "6": {
+    "days": 300,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "7": {
+    "days": 310,
+    "heavyRain": 9,
+    "snow": 0,
+    "cold": 0
+   },
+   "8": {
+    "days": 310,
+    "heavyRain": 9,
+    "snow": 0,
+    "cold": 0
+   },
+   "9": {
+    "days": 300,
+    "heavyRain": 3,
+    "snow": 0,
+    "cold": 0
+   },
+   "10": {
+    "days": 310,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "11": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "12": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 11
+   }
+  },
+  "Guwahati": {
+   "1": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "2": {
+    "days": 283,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "3": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "4": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "5": {
+    "days": 310,
+    "heavyRain": 3,
+    "snow": 0,
+    "cold": 0
+   },
+   "6": {
+    "days": 300,
+    "heavyRain": 6,
+    "snow": 0,
+    "cold": 0
+   },
+   "7": {
+    "days": 310,
+    "heavyRain": 5,
+    "snow": 0,
+    "cold": 0
+   },
+   "8": {
+    "days": 310,
+    "heavyRain": 6,
+    "snow": 0,
+    "cold": 0
+   },
+   "9": {
+    "days": 300,
+    "heavyRain": 2,
+    "snow": 0,
+    "cold": 0
+   },
+   "10": {
+    "days": 310,
+    "heavyRain": 5,
+    "snow": 0,
+    "cold": 0
+   },
+   "11": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "12": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   }
+  },
+  "Chennai": {
+   "1": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "2": {
+    "days": 283,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "3": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "4": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "5": {
+    "days": 310,
+    "heavyRain": 2,
+    "snow": 0,
+    "cold": 0
+   },
+   "6": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "7": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "8": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "9": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "10": {
+    "days": 310,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "11": {
+    "days": 300,
+    "heavyRain": 9,
+    "snow": 0,
+    "cold": 0
+   },
+   "12": {
+    "days": 310,
+    "heavyRain": 6,
+    "snow": 0,
+    "cold": 0
+   }
+  },
+  "Puducherry": {
+   "1": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "2": {
+    "days": 283,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "3": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "4": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "5": {
+    "days": 310,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "6": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "7": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "8": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "9": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "10": {
+    "days": 310,
+    "heavyRain": 2,
+    "snow": 0,
+    "cold": 0
+   },
+   "11": {
+    "days": 300,
+    "heavyRain": 8,
+    "snow": 0,
+    "cold": 0
+   },
+   "12": {
+    "days": 310,
+    "heavyRain": 3,
+    "snow": 0,
+    "cold": 0
+   }
+  },
+  "Bhubaneswar": {
+   "1": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "2": {
+    "days": 283,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "3": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "4": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "5": {
+    "days": 310,
+    "heavyRain": 2,
+    "snow": 0,
+    "cold": 0
+   },
+   "6": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "7": {
+    "days": 310,
+    "heavyRain": 5,
+    "snow": 0,
+    "cold": 0
+   },
+   "8": {
+    "days": 310,
+    "heavyRain": 5,
+    "snow": 0,
+    "cold": 0
+   },
+   "9": {
+    "days": 300,
+    "heavyRain": 6,
+    "snow": 0,
+    "cold": 0
+   },
+   "10": {
+    "days": 310,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "11": {
+    "days": 300,
+    "heavyRain": 2,
+    "snow": 0,
+    "cold": 0
+   },
+   "12": {
+    "days": 310,
+    "heavyRain": 2,
+    "snow": 0,
+    "cold": 0
+   }
+  },
+  "Visakhapatnam": {
+   "1": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "2": {
+    "days": 283,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "3": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "4": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "5": {
+    "days": 310,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "6": {
+    "days": 300,
+    "heavyRain": 2,
+    "snow": 0,
+    "cold": 0
+   },
+   "7": {
+    "days": 310,
+    "heavyRain": 6,
+    "snow": 0,
+    "cold": 0
+   },
+   "8": {
+    "days": 310,
+    "heavyRain": 6,
+    "snow": 0,
+    "cold": 0
+   },
+   "9": {
+    "days": 300,
+    "heavyRain": 4,
+    "snow": 0,
+    "cold": 0
+   },
+   "10": {
+    "days": 310,
+    "heavyRain": 2,
+    "snow": 0,
+    "cold": 0
+   },
+   "11": {
+    "days": 300,
+    "heavyRain": 2,
+    "snow": 0,
+    "cold": 0
+   },
+   "12": {
+    "days": 310,
+    "heavyRain": 2,
+    "snow": 0,
+    "cold": 0
+   }
+  },
+  "Mumbai": {
+   "1": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "2": {
+    "days": 283,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "3": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "4": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "5": {
+    "days": 310,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "6": {
+    "days": 300,
+    "heavyRain": 9,
+    "snow": 0,
+    "cold": 0
+   },
+   "7": {
+    "days": 310,
+    "heavyRain": 23,
+    "snow": 0,
+    "cold": 0
+   },
+   "8": {
+    "days": 310,
+    "heavyRain": 10,
+    "snow": 0,
+    "cold": 0
+   },
+   "9": {
+    "days": 300,
+    "heavyRain": 14,
+    "snow": 0,
+    "cold": 0
+   },
+   "10": {
+    "days": 310,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "11": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "12": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   }
+  },
+  "Bengaluru": {
+   "1": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "2": {
+    "days": 283,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "3": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "4": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "5": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "6": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "7": {
+    "days": 310,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "8": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "9": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "10": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "11": {
+    "days": 300,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "12": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   }
+  },
+  "Hyderabad": {
+   "1": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "2": {
+    "days": 283,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "3": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "4": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "5": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "6": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "7": {
+    "days": 310,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "8": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "9": {
+    "days": 300,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "10": {
+    "days": 310,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "11": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "12": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   }
+  },
+  "Srinagar": {
+   "1": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 99,
+    "cold": 307
+   },
+   "2": {
+    "days": 283,
+    "heavyRain": 1,
+    "snow": 77,
+    "cold": 264
+   },
+   "3": {
+    "days": 310,
+    "heavyRain": 1,
+    "snow": 49,
+    "cold": 146
+   },
+   "4": {
+    "days": 300,
+    "heavyRain": 2,
+    "snow": 3,
+    "cold": 4
+   },
+   "5": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "6": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "7": {
+    "days": 310,
+    "heavyRain": 3,
+    "snow": 0,
+    "cold": 0
+   },
+   "8": {
+    "days": 310,
+    "heavyRain": 2,
+    "snow": 0,
+    "cold": 0
+   },
+   "9": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "10": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 2
+   },
+   "11": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 21,
+    "cold": 128
+   },
+   "12": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 47,
+    "cold": 269
+   }
+  },
+  "Shimla": {
+   "1": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 10,
+    "cold": 213
+   },
+   "2": {
+    "days": 283,
+    "heavyRain": 0,
+    "snow": 4,
+    "cold": 115
+   },
+   "3": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 17
+   },
+   "4": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "5": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "6": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "7": {
+    "days": 310,
+    "heavyRain": 2,
+    "snow": 0,
+    "cold": 0
+   },
+   "8": {
+    "days": 310,
+    "heavyRain": 2,
+    "snow": 0,
+    "cold": 0
+   },
+   "9": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "10": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "11": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "12": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 2,
+    "cold": 116
+   }
+  },
+  "Manali": {
+   "1": {
+    "days": 310,
+    "heavyRain": 4,
+    "snow": 15,
+    "cold": 74
+   },
+   "2": {
+    "days": 283,
+    "heavyRain": 4,
+    "snow": 23,
+    "cold": 71
+   },
+   "3": {
+    "days": 310,
+    "heavyRain": 2,
+    "snow": 6,
+    "cold": 40
+   },
+   "4": {
+    "days": 300,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 5
+   },
+   "5": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 2
+   },
+   "6": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 0
+   },
+   "7": {
+    "days": 310,
+    "heavyRain": 3,
+    "snow": 0,
+    "cold": 0
+   },
+   "8": {
+    "days": 310,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "9": {
+    "days": 300,
+    "heavyRain": 1,
+    "snow": 0,
+    "cold": 0
+   },
+   "10": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 0,
+    "cold": 1
+   },
+   "11": {
+    "days": 300,
+    "heavyRain": 0,
+    "snow": 2,
+    "cold": 30
+   },
+   "12": {
+    "days": 310,
+    "heavyRain": 0,
+    "snow": 12,
+    "cold": 61
+   }
+  }
+ }
+}

@@ -1,7 +1,7 @@
 import { GetCommand, PutCommand, QueryCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { LocationClient, BatchUpdateDevicePositionCommand, BatchDeleteDevicePositionHistoryCommand, BatchPutGeofenceCommand, BatchDeleteGeofenceCommand } from '@aws-sdk/client-location';
 import { EventBridgeClient, PutEventsCommand } from '@aws-sdk/client-eventbridge';
-import { Problem, mins } from '../../../src/wedding.js';
+import { Problem, mins } from '../../../src/event.js';
 import { read, change, ddb, TABLE } from '../store.js';
 
 export const SOURCE = 'nimantran.maps', FENCE_METRES = 100, WALK_METRES = 600, WALK_STEPS = 6, WALK_PAUSE_MS = 1500;
@@ -17,7 +17,7 @@ export const deps = {
   fences: () => process.env.FENCES,
 };
 
-const pk = eventId => 'W#' + eventId, arrivalKey = guestId => 'ARRIVE#' + guestId;
+const pk = eventId => 'E#' + eventId, arrivalKey = guestId => 'ARRIVE#' + guestId;
 export const deviceId = (eventId, guestId) => `${eventId}.${guestId}`, fenceId = (eventId, gateId) => `${eventId}.${gateId}`;
 const pair = id => typeof id === 'string' && id.includes('.') ? [id.slice(0, id.indexOf('.')), id.slice(id.indexOf('.') + 1)] : [null, null];
 export const dayOf = ms => new Date(ms + IST_MS).toISOString().slice(0, 10);

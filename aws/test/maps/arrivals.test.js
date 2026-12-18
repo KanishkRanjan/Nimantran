@@ -24,8 +24,8 @@ const events = kind => of('PutEventsCommand').map(i => i.Entries[0]).filter(e =>
 async function event(guests, places = [GATE_1, GATE_2, LOT]) {
   const { id, key } = await createBook(details());
   await change(id, b => b.act('guests.add', { guests }));
-  const meta = (await ddb.send(new GetCommand({ TableName: TABLE, Key: { pk: 'W#' + id, sk: 'META' } }))).Item;
-  for (const place of places) await ddb.send(new PutCommand({ TableName: TABLE, Item: { pk: 'W#' + id, sk: 'PLACE#' + place.id, place, ttl: meta.ttl } }));
+  const meta = (await ddb.send(new GetCommand({ TableName: TABLE, Key: { pk: 'E#' + id, sk: 'META' } }))).Item;
+  for (const place of places) await ddb.send(new PutCommand({ TableName: TABLE, Item: { pk: 'E#' + id, sk: 'PLACE#' + place.id, place, ttl: meta.ttl } }));
   const list = await read(id, b => b.guests());
   const by = name => list.find(g => g.name === name);
   return { id, key, by };
@@ -136,7 +136,7 @@ test('a geofence is kept per gate and only rewritten when the gates change', asy
   assert.deepEqual(puts[0], { CollectionName: 'venues', Entries: [
     { GeofenceId: fenceId(id, 'gate-1'), Geometry: { Circle: { Center: [73.7, 24.6], Radius: FENCE_METRES } } },
     { GeofenceId: fenceId(id, 'gate-2'), Geometry: { Circle: { Center: [73.702, 24.601], Radius: FENCE_METRES } } }] }, 'lots and landmarks get no fence');
-  await ddb.send(new PutCommand({ TableName: TABLE, Item: { pk: 'W#' + id, sk: 'PLACE#gate-2', place: { ...GATE_2, kind: 'landmark' } } }));
+  await ddb.send(new PutCommand({ TableName: TABLE, Item: { pk: 'E#' + id, sk: 'PLACE#gate-2', place: { ...GATE_2, kind: 'landmark' } } }));
   await syncFences(id);
   assert.deepEqual(of('BatchDeleteGeofenceCommand'), [{ CollectionName: 'venues', GeofenceIds: [fenceId(id, 'gate-2')] }]);
 });
@@ -184,10 +184,10 @@ test('travel days are the trip, a chosen new route, and the day before and of ea
 test('the routes check the host key and the guest link', async () => {
   const { id, key, by } = await event([coming('A')]), a = by('A');
   const call = async (method, path, token, body) => { const r = await api({ rawPath: path, headers: { ...(token && { authorization: 'Bearer ' + token }), ...(body && { 'content-type': 'application/json' }) }, body: body && JSON.stringify(body), requestContext: { requestId: 'r', http: { method, sourceIp: '10.9.9.9' } } }); return { status: r.statusCode, ...JSON.parse(r.body) }; };
-  assert.equal((await call('GET', `/api/w/${id}/arrivals`, 'a'.repeat(32))).status, 404);
-  assert.equal((await call('GET', `/api/w/${id}/arrivals`, a.token)).status, 404, 'a guest link is not a host key');
-  assert.equal((await call('POST', `/api/w/${id}/arrivals`, key, { type: 'welcome.put', data: { guestId: a.id, table: '3' } })).guests[a.id].table, '3');
-  assert.deepEqual((await call('POST', `/api/w/${id}/arrivals`, key, { type: 'nope' })).status, 400);
+  assert.equal((await call('GET', `/api/e/${id}/arrivals`, 'a'.repeat(32))).status, 404);
+  assert.equal((await call('GET', `/api/e/${id}/arrivals`, a.token)).status, 404, 'a guest link is not a host key');
+  assert.equal((await call('POST', `/api/e/${id}/arrivals`, key, { type: 'welcome.put', data: { guestId: a.id, table: '3' } })).guests[a.id].table, '3');
+  assert.deepEqual((await call('POST', `/api/e/${id}/arrivals`, key, { type: 'nope' })).status, 400);
   assert.deepEqual(await call('GET', `/api/g/${id}/arrival`, a.token), { status: 200, arrived: false, travelDay: false, sharing: false });
   assert.equal((await call('GET', `/api/g/${id}/arrival`, key)).status, 404, 'a host key is not a guest link');
   assert.equal((await call('POST', `/api/g/${id}/location`, a.token, { lat: 1, lng: 1 })).status, 409);

@@ -71,6 +71,18 @@ To watch recovery: approve a plan, press the crash switch on the family page, an
 
 Turning it on can take 15 minutes or more, mostly CloudFront setting up its private connection. Turn it off when the demo ends. A deploy ends live calls after 20 seconds.
 
+## WhatsApp helpline
+
+Guests can ask the helpline on WhatsApp too (R16). It needs a WhatsApp Business Account linked to AWS End User Messaging Social. That link is the one step done in the console, because Meta's sign-up runs there and CloudFormation can't do it:
+
+1. In the AWS console, open AWS End User Messaging Social in `us-east-1`, choose **Add WhatsApp phone number**, and finish Meta's sign-up with the helpline's phone number. Skip the event destination step: the stack sets it.
+2. Copy the WABA id (`waba-…`), the phone number id (`phone-number-id-…`) and the number itself, digits only with the country code.
+3. Add them to every deploy, like this:
+
+       npm run deploy -- -c whatsappWaba=waba-… -c whatsappPhone=phone-number-id-… -c whatsappNumber=91…
+
+A deploy without them removes the WhatsApp topic and the guest page's WhatsApp button. Nothing bills while idle. Meta charges per conversation after its free ones; see the End User Messaging pricing page.
+
 ## Remove everything
 
     cd aws/infra && npm run destroy
@@ -85,7 +97,7 @@ This deletes every book and voice note, with no way back. Afterwards:
 
 - Nothing here caps spending. Before deploying, create a small budget with an email alert under Billing, Budgets. Turn voice off after each session.
 - Deploy once without voice, check the site, then deploy with it. If voice fails on the first ever deploy, the whole site rolls back.
-- Voice notes are erased after 30 days, or with the book. Everything else is erased 90 days after the ceremony.
+- Voice notes are erased after 30 days, or with the book. Everything else is erased 90 days after the last session.
 - A new account may run only 10 Lambda functions at once. The voice-note worker uses at most 4, and nothing is reserved. Ask for more under Service Quotas, Lambda, "Concurrent executions", before a real wedding.
 - The API takes 100 requests a second, with bursts of 200. Each visitor gets 240 a minute.
 - A visitor's address can be trusted because CloudFront sets it, and `x-origin-secret` proves the request came through CloudFront. Calls straight to API Gateway work but count against the caller's real address. The secret protects only those limits. Anyone in the account who can view ApiFn's settings can read it.
