@@ -1,5 +1,6 @@
 import { $, esc, call, extras, toast, when, stamp, values } from './common.js';
 import { garland } from './marigold.js';
+import { follow, batched } from './live.js';
 const id = location.pathname.split('/')[2], token = location.hash.slice(1), app = $('#app');
 const T = {
   en: { blessing: 'You and your family are warmly invited', and: 'and', dear: n => `Dear ${n}`, from: h => `With love, ${h}`, listen: 'Read this aloud', stop: 'Stop reading', other: 'हिन्दी', coming: 'Are you coming?', yes: 'Yes, we’re coming', no: 'Sorry, we can’t', how: 'How are you coming?', howSub: 'If your train or flight is cancelled, the family will know you need help.', people: 'How many of you?', city: 'Coming from', elder: 'An older guest is with us', by: 'Travelling by', mode: { flight: 'Flight', train: 'Train', bus: 'Bus', road: 'Road' }, num: { flight: 'Flight number', train: 'Train number', bus: 'Bus number (optional)' }, leaves: 'Leaves', arrives: 'Arrives', at: 'Arrives at', drop: { Airport: 'Airport', Station: 'Railway station', 'Bus stand': 'Bus stand', Gate: 'Straight to the venue' }, send: 'Send reply', later: 'I’ll add travel later', thanks: 'See you at the wedding!', thanksNo: 'We’ll miss you.', sorry: 'Thank you for telling us. If your plans change, you can still say yes.', change: 'Change my reply', yourTrip: 'Your journey', addTrip: 'Add how you’re travelling', reached: 'We’ve reached', reachedDone: 'The family knows you’re here.', reachedSub: 'Tap this when you get to the venue.', cancelled: (m, n) => `${m} ${n} is cancelled`, found: 'The family has found you another way. Does this work?', ok: 'Yes, this works', notok: 'No, I need help', helpT: 'The family is looking for another way for you.', helpP: 'They’ll get in touch. Please don’t book anything yet.', ring: 'Ring the family', newOk: 'Your new plan is confirmed', changes: n => n ? `${n} ${n === 1 ? 'change' : 'changes'}` : 'Direct', route: 'Route', back: 'Back', bad: 'This invitation won’t open.', retry: 'Try again', saved: 'Saved', fewer: 'Fewer people', more: 'More people', note: 'Hear the new plan', noteStop: 'Stop', noteBad: 'The voice note won’t play. Your plan is written here.' },
@@ -66,4 +67,5 @@ app.addEventListener('click', e => {
 window.speechSynthesis?.addEventListener?.('voiceschanged', () => { const b = $('[data-a=listen]'); if (b) b.hidden = !voice(); });
 addEventListener('resize', () => V && draw());
 document.addEventListener('visibilitychange', () => { if (!document.hidden && V && view !== 'form') load(); });
-load();
+const nudged = batched(() => { if (V && view !== 'form') load(); });
+load().then(async () => { if (V && (await extras()).live) follow({ role: 'guest', eventId: id, token, on: nudged }); });

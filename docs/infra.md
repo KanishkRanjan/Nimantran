@@ -27,7 +27,7 @@ Everything runs on AWS in `us-east-1`, created by one CDK stack named `Nimantran
 
 ## Environment names
 
-Existing: `TABLE`, `AUDIO_BUCKET`, `QUEUE_URL`, `STATE_MACHINE_ARN`, `VOICE_SECRET_ARN`, `DDB_ENDPOINT` (local only), `WAIT_SECONDS`.
+Existing: `TABLE`, `AUDIO_BUCKET`, `QUEUE_URL`, `STATE_MACHINE_ARN`, `VOICE_SECRET_ARN`, `LIVE`, `LIVE_ENDPOINT`, `DDB_ENDPOINT` (local only), `WAIT_SECONDS`.
 
 New names are `UPPER_SNAKE`, start with the lane when they belong to one lane (`RISK_ALERTS_URL`, `MAPS_TRACKER_NAME`), and are added to this list in the same PR.
 
@@ -43,7 +43,7 @@ From the PRD. A lane that wants a service not on this list asks first in its PR.
 | maps | Amazon Location Service (places, routes, `OptimizeWaypoints`, trackers, geofences) |
 | voice | Bedrock (Nova Sonic), Bedrock Knowledge Bases, Bedrock Guardrails, AgentCore (Memory, Observability), Fargate, AWS End User Messaging (WhatsApp), Amazon Connect, Nova Act |
 | intake | Bedrock Data Automation, S3 |
-| ui | CloudFront, S3, and a live channel to the browser (API Gateway WebSocket or AppSync Events, decided in R11) |
+| ui | CloudFront, S3, and the live channel: API Gateway WebSocket at `/live`, `LiveConnectFn`, `LiveFn` on the table stream and an EventBridge rule (`aws/infra/lib/ui.js`) |
 
 ## Cost
 
