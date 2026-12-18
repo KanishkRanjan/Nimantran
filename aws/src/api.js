@@ -12,8 +12,9 @@ import { SecretsManagerClient, GetSecretValueCommand } from '@aws-sdk/client-sec
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Problem, hash } from '../../src/wedding.js';
 import { read, change, createBook, removeBook, ddb, TABLE } from './store.js';
+import { routes as riskRoutes } from './risk/routes.js';
 
-const MAX_BODY = 400_000, AUDIO_SECONDS = 300;
+const MAX_BODY = 400_000, AUDIO_SECONDS = 300, RISK_PER_MINUTE = 30;
 const HEADERS = {
   'content-type': 'application/json', 'cache-control': 'no-store',
   'content-security-policy': "default-src 'none'; frame-ancestors 'none'", 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff',
@@ -100,6 +101,10 @@ async function api(event) {
     return json(await createBook(body(event)));
   }
   if (path === '/api/health' && !post) return health();
+  if (path === '/api/risk/score' && post) {
+    if (!await allowed(who, 'risk', RISK_PER_MINUTE)) throw new Problem(429, 'Too many requests. Wait a minute and try again.');
+    return json(await riskRoutes['POST /api/risk/score'](body(event)));
+  }
   const m = path.match(/^\/api\/(w|g)\/([a-z2-9]{12})(?:\/(audio|voice|outreach\/([a-z2-9]{8})(\/crash)?))?$/), extra = m?.[3]?.split('/')[0];
   if (!m || (extra && ((extra === 'outreach') !== (m[1] === 'w') || post !== (extra === 'voice' || !!m[5])))) throw new Problem(404, 'Not found.');
   const id = m[2], token = (event.headers?.authorization || '').replace(/^Bearer /, ''); if (!/^[a-z2-9]{20,32}$/.test(token)) throw new Problem(404, 'This link is incomplete. Copy all of it and try again.');
