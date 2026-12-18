@@ -1,7 +1,13 @@
 // One call: guest audio in, model audio out, and the rules in between. Knows nothing about sockets or AWS.
 import { randomUUID } from 'node:crypto';
+import { rsvpSpecs, rsvpToolbox } from './rsvp.js';
 import { specs, toolbox } from './tools.js';
-import { agreed, opener, problem, speechPrompt, system } from './words.js';
+import { agreed, opener, problem, rsvpSystem, speechPrompt, system } from './words.js';
+
+export const TOOLSETS = {
+  plan: { specs, system, tools: toolbox },
+  rsvp: { specs: rsvpSpecs, system: rsvpSystem, tools: ({ weddingId, guestId, read, change }) => rsvpToolbox({ eventId: weddingId, guestId, read, change }) }
+};
 
 // Milliseconds, except slow and queue, which are bytes.
 export const LIMITS = { call: 240000, open: 10000, silence: 15000, idle: 45000, goodbye: 10000, lead: 1000, heard: 4000, close: 2000, slow: 256 * 1024, queue: 48000 * 90 };
@@ -19,8 +25,9 @@ export class Feed {
 
 export class Call {
   // send(object) and play(buffer) go to the browser; waiting() is how many bytes it hasn't taken yet.
-  constructor({ weddingId, guestId, lang, read, change, openStream, send, play, waiting = () => 0, ended = () => {}, limits = {} }) {
-    Object.assign(this, { lang, openStream, send, play, waiting, ended, max: { ...LIMITS, ...limits }, run: toolbox({ weddingId, guestId, read, change }) });
+  constructor({ weddingId, guestId, purpose = 'plan', lang, read, change, openStream, send, play, waiting = () => 0, ended = () => {}, limits = {} }) {
+    const set = TOOLSETS[purpose === 'rsvp' ? 'rsvp' : 'plan'];
+    Object.assign(this, { lang, openStream, send, play, waiting, ended, set, max: { ...LIMITS, ...limits }, run: set.tools({ weddingId, guestId, read, change }) });
     this.feed = new Feed(); this.abort = new AbortController(); this.prompt = randomUUID(); this.mic = randomUUID();
     this.blocks = new Map(); this.line = []; this.lined = 0; this.playhead = 0; this.muted = false; // speech on its way to the browser
     this.round = 0; this.heard = 0; this.part = 0; this.reply = null; this.fresh = true; this.done = false; this.work = Promise.resolve();
@@ -33,8 +40,8 @@ export class Call {
     const now = Date.now(), m = this.max; this.lastAudio = this.lastVoice = now; this.until = now + m.call;
     this.clock = setInterval(() => this.tick(), Math.max(10, Math.min(500, m.silence / 4)));
     this.emit('sessionStart', { inferenceConfiguration: { maxTokens: 1024, topP: 0.9, temperature: 0.3 }, turnDetectionConfiguration: { endpointingSensitivity: 'LOW' } });
-    this.emit('promptStart', { promptName: this.prompt, textOutputConfiguration: { mediaType: 'text/plain' }, audioOutputConfiguration: OUT, toolUseOutputConfiguration: { mediaType: 'application/json' }, toolConfiguration: { tools: specs, toolChoice: { auto: {} } } });
-    this.text('SYSTEM', system(this.lang)); this.text('SYSTEM_SPEECH', speechPrompt);
+    this.emit('promptStart', { promptName: this.prompt, textOutputConfiguration: { mediaType: 'text/plain' }, audioOutputConfiguration: OUT, toolUseOutputConfiguration: { mediaType: 'application/json' }, toolConfiguration: { tools: this.set.specs, toolChoice: { auto: {} } } });
+    this.text('SYSTEM', this.set.system(this.lang)); this.text('SYSTEM_SPEECH', speechPrompt);
     this.block(this.mic, { type: 'AUDIO', interactive: true, role: 'USER', audioInputConfiguration: IN });
     this.text('USER', opener(this.lang), true); // a typed hello makes the model speak first
     const late = setTimeout(() => this.fail('OpenTimeout'), m.open);
@@ -75,7 +82,7 @@ export class Call {
     this.work = this.work.then(async () => {
       if (this.over) return; const out = await this.run(toolName, content, answered); if (this.over) return;
       if (out.read) { this.round++; this.heard = 0; this.reply = null; }
-      if (out.done) this.done = true; if (out.plan) this.send({ type: 'plan', state: out.plan });
+      if (out.done) this.done = true; if (out.plan) this.send({ type: 'plan', state: out.plan }); if (out.rsvp) this.send({ type: 'rsvp', state: out.rsvp });
       this.lastVoice = Date.now();
       this.block(randomUUID(), { type: 'TOOL', interactive: false, role: 'TOOL', toolResultInputConfiguration: { toolUseId, type: 'TEXT', textInputConfiguration: { mediaType: 'text/plain' } } }, ['toolResult', JSON.stringify(out.result)]);
     });
