@@ -10,7 +10,7 @@ A lane is a slice of the repo that one agent can work in without stepping on ano
 | maps | `aws/src/maps/` | R8, R10, R13 | Backend |
 | voice | `aws/voice/`, `aws/src/helpline/` | R1, R7, R16, R17 | AI |
 | intake | `aws/src/intake/` | R2, R3, R12, R19 | AI |
-| ui | `web/` except `plan.js` and `fog.js` | R11, the screens of every other requirement | Kanishk |
+| ui | `web/` except `plan.js` and `fog.js`, `aws/src/live/`, `aws/infra/lib/ui.js` | R11, the screens of every other requirement | Kanishk |
 | infra | `aws/infra/lib/stack.js`, `aws/infra/app.js`, `aws/infra/deploy.js`, `aws/infra/package.json` | wiring for all of the above | shared, see below |
 
 Each lane also owns its tests: `test/` for the root, `aws/test/<lane>/` for the Lambda code, `aws/voice/test/`, `aws/infra/test/<lane>.test.js`.
@@ -65,7 +65,7 @@ Write these down in the lane's `README.md` (`aws/src/<lane>/README.md`) as soon 
 ### ui
 
 - No AWS-only feature shows unless `GET /api/health` says it is available.
-- The control room updates without a page refresh.
+- The control room updates without a page refresh. Any EventBridge event with source `nimantran.<lane>` and `detail.eventId` reaches the hosts' pages as `{ type: 'event', kind, detail }`; guest pages only get a nudge to reload their own view ([aws/src/live/README.md](../aws/src/live/README.md)).
 - All wording comes from the event's template.
 
 ### infra
