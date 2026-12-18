@@ -4,8 +4,6 @@ title: Weather card and cold-night planning
 priority: P1
 lane: risk
 owner: AI person
-status: todo
-pr:
 depends on: none
 ---
 

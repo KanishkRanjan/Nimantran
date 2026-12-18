@@ -4,8 +4,6 @@ title: Guest helpline
 priority: P0
 lane: voice
 owner: AI person
-status: todo
-pr:
 depends on: R18 (helpline facts come from the template and the event)
 ---
 

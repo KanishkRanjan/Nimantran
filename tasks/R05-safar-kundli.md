@@ -4,8 +4,6 @@ title: Safar Kundli (journey risk score)
 priority: P0
 lane: risk
 owner: Backend person
-status: todo
-pr:
 depends on: none
 ---
 

@@ -4,8 +4,6 @@ title: Forward the ticket
 priority: P1
 lane: intake
 owner: AI person
-status: todo
-pr:
 depends on: R02 (same intake path)
 ---
 

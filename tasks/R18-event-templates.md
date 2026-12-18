@@ -4,8 +4,6 @@ title: Event templates
 priority: P0
 lane: core
 owner: unassigned in the PRD (core lane)
-status: todo
-pr:
 depends on: none. Do this first: other lanes build on its names.
 ---
 

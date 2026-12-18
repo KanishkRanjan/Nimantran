@@ -4,8 +4,6 @@ title: Forward the card
 priority: P0
 lane: intake
 owner: AI person
-status: todo
-pr:
 depends on: none
 ---
 

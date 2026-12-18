@@ -4,8 +4,6 @@ title: Status reader and phone line
 priority: P2
 lane: voice
 owner: Backend person
-status: todo
-pr:
 depends on: R07
 ---
 

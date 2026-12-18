@@ -42,4 +42,4 @@ R?? · lane: ?? · task file: `tasks/R??-*.md`
 - [ ] No `wedding`-only names in new identifiers, keys or routes
 - [ ] PRD rules hold: no automatic booking action, numbers sourced, no guest data to other guests or logs, simulated data labelled
 - [ ] Hackathon rules hold (`docs/rules.md`): AWS does the real work, no secrets or real personal data, third-party code credited, no history rewritten
-- [ ] Task file status updated
+- [ ] Title starts with `[Rxx]` and comments on this PR are answered

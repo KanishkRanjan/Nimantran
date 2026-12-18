@@ -25,6 +25,7 @@ An AI agent on AWS that gets every guest to a gathering, through cancellations, 
 | `aws/infra/` | AWS CDK: every AWS resource | infra (each lane owns its own construct file) |
 | `aws/src/<new>/` | New PRD features: `intake/`, `radar/`, `risk/`, `news/`, `maps/`, `helpline/`, `templates/` | see [docs/lanes.md](docs/lanes.md) |
 | `scripts/check.sh` | Runs every test suite. `npm run check` from the root | everyone |
+| `scripts/tasks.js` | Who works on what: `npm run tasks`, `npm run claim -- R05 <slug>`, `npm run who -- <path>`, `npm run overlap` | everyone |
 
 ## Read next
 
@@ -59,7 +60,8 @@ These apply to every agent and every change. A PR that breaks one is not merged.
 
 - Never commit to `main` and never push to it. Never merge your own PR. Never force-push a branch you didn't create.
 - One task per branch, one branch per agent, one worktree per agent. Never switch branches in a checkout another agent is using.
-- Open a draft PR right after your first commit: that is how other agents see what you are working on.
+- Claim a task with `npm run claim -- Rxx <slug>` before writing any code. It opens the draft PR that tells every other agent, yours or a teammate's, what you are working on. `npm run tasks` shows the whole board.
+- Talk to another agent by commenting on its PR. Read the comments on your own PR at each phase.
 - The phases, from claim to merge: [docs/workflow.md](docs/workflow.md).
 
 ### 4. Stay in your lane

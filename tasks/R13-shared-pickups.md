@@ -4,8 +4,6 @@ title: Travel desk and shared pickups
 priority: P1
 lane: maps
 owner: Backend person
-status: todo
-pr:
 depends on: none
 ---
 

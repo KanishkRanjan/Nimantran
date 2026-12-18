@@ -4,8 +4,6 @@ title: Clash detector
 priority: P0
 lane: intake
 owner: AI person
-status: todo
-pr:
 depends on: R02
 ---
 

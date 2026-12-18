@@ -4,8 +4,6 @@ title: Re-plan workflow
 priority: P0
 lane: flow
 owner: Backend person
-status: todo
-pr:
 depends on: none (uses R04 and R06 events once they exist)
 ---
 

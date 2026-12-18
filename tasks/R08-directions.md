@@ -4,8 +4,6 @@ title: Directions
 priority: P0
 lane: maps
 owner: Backend person
-status: todo
-pr:
 depends on: none
 ---
 
