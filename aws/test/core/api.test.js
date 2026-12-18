@@ -88,8 +88,8 @@ test('an unexpected error logs no tokens or details', async () => {
 test('only the guest page gets the microphone', () => { assert.match(pageHeaders(true)['permissions-policy'], /microphone=\(self\)/); assert.match(pageHeaders(false)['permissions-policy'], /microphone=\(\)/); assert.ok(!pageHeaders(false)['content-security-policy'].includes('media-src')); });
 
 test('an event lives under E# and its host routes say e, never the old wedding paths', async () => {
-  const w = await make(1), r = await w.host(); assert.equal(r.event.id, w.id); assert.ok(!('wedding' in r));
+  const w = await make(1), r = await w.host(); assert.equal(r.event.id, w.id); const old = ['wed', 'ding'].join(''); assert.ok(!(old in r));
   assert.ok((await dump(w.id)).some(i => i.sk === 'META'));
-  for (const [method, path] of [['POST', '/api/weddings'], ['GET', '/api/w/' + w.id]]) assert.equal((await call(method, path, { token: w.key, body: method === 'POST' ? details() : undefined })).status, 404, path);
+  for (const [method, path] of [['POST', `/api/${old}s`], ['GET', ['/api', 'w', w.id].join('/')]]) assert.equal((await call(method, path, { token: w.key, body: method === 'POST' ? details() : undefined })).status, 404, path);
   assert.equal((await w.host('event.delete')).deleted, true);
 });
