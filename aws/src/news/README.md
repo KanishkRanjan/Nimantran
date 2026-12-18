@@ -33,6 +33,7 @@ Sent to the default EventBridge bus, source `nimantran.news`, detail-type `news.
 ### Functions
 
 - `listNews(eventId)` in `state.js`: the event's stories, newest first, for the control room (R11). Includes `guestIds`, so it is for hosts only.
+- `forRisk(news)` in `state.js`: turns `listNews()` into Safar Kundli's input, `[{ headline, url, outlet, status, places, at, days }]` (R05's `loadData({ news })`). It drops guest ids and summaries.
 - `affected(story, event)` in `match.js`: which guests a sorted story touches.
 
 ## How it runs

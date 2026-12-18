@@ -57,3 +57,6 @@ export async function announce(eventId, item) {
   await send(new UpdateCommand({ TableName: TABLE, Key: { pk: item.pk, sk: item.sk }, UpdateExpression: 'SET announced = :s ADD told :g', ExpressionAttributeValues: { ':s': s.status, ':g': new Set(s.guestIds) } }));
   return true;
 }
+
+const DAY_MS = 86400e3;
+export const forRisk = news => news.map(s => ({ headline: s.headline, url: s.url, outlet: s.outlet, status: s.status, places: s.places, at: new Date(Date.parse(s.from + 'T00:00:00+05:30')).toISOString(), days: (Date.parse(s.to) - Date.parse(s.from)) / DAY_MS + 1 }));

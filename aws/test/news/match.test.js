@@ -57,3 +57,9 @@ test('two articles are the same story when type, place and dates agree', () => {
   assert.ok(!sameStory(a, story({ from: '2026-12-23', to: '2026-12-24' })));
   assert.ok(sameStory(story({ type: 'other', places: [], airlines: ['6E'] }), story({ type: 'other', places: ['Pune'], airlines: ['6E'] })));
 });
+
+test('stories reach Safar Kundli as headline, link, outlet, status, places, start and length', async () => {
+  const { forRisk } = await import('../../src/news/state.js');
+  assert.deepEqual(forRisk([{ id: 's-1', headline: 'Fog at Delhi', url: 'https://example.in/f', outlet: 'example.in', summary: 'x', status: 'confirmed', places: ['Delhi'], from: '2026-12-20', to: '2026-12-22', guestIds: ['g1'] }]),
+    [{ headline: 'Fog at Delhi', url: 'https://example.in/f', outlet: 'example.in', status: 'confirmed', places: ['Delhi'], at: '2026-12-19T18:30:00.000Z', days: 3 }]);
+});
