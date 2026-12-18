@@ -21,7 +21,9 @@ test('only the API may geocode a street, and only on the default Location Servic
   assert.deepEqual(places[0].actions, ['geo-places:Geocode']); assert.deepEqual(places[0].resource, arn('geo-places'));
 });
 
-test('maps adds no other permission and no resource', () => {
-  assert.equal(geo.length, 2);
-  assert.ok(!Object.values(t.toJSON().Resources).some(r => r.Type.startsWith('AWS::Location')));
+test('maps adds no other permission and no resource beyond the control room map key', () => {
+  const others = geo.filter(s => !s.actions.some(a => a.startsWith('geo-routes') || a.startsWith('geo-places')));
+  assert.equal(geo.length, 2 + others.length);
+  assert.deepEqual(others.flatMap(s => s.actions), ['geo:DescribeKey']);
+  assert.deepEqual(Object.values(t.toJSON().Resources).filter(r => r.Type.startsWith('AWS::Location')).map(r => r.Type), ['AWS::Location::APIKey']);
 });

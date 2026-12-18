@@ -16,6 +16,7 @@ Exact detail in [aws/DESIGN.md](../aws/DESIGN.md).
 | `W#<eventId>` | `CRASH#<replanId>` | demo crash switch | flow |
 | `W#<eventId>` | `PLACE#<placeId>` | a gate, lot or landmark marked by the hosts; `ttl` copied from `META` ([aws/src/maps/README.md](../aws/src/maps/README.md)) | maps |
 | `L#<ip-hash>` | ... | rate limits | core |
+| `LIVE#<eventId>` | `<connectionId>` | an open live connection: `role`, and for a guest `guestId` and `shard`. Expires after two hours ([aws/src/live/README.md](../aws/src/live/README.md)) | ui |
 
 Every item expires 90 days after the event starts.
 
@@ -44,6 +45,8 @@ Proposed keys:
 | `E#<eventId>` | `PLACE#<placeId>` | gates, lots, landmarks marked by hosts | maps |
 | `E#<eventId>` | `NEWS#<storyId>` | matched story: headline, link, our summary, status | risk |
 | `E#<eventId>` | `KB#<factId>` | helpline facts: schedule, parking, menu, rooms | voice |
+| `E#<eventId>` | `ASK#<ms>-<rand>` | a helpline question handed to the hosts: guest id, reason, the question | voice |
+| `HELPLINE` | `SYNC` | a Knowledge Base sync is owed | voice |
 | `U#<travellerId>` | `TRIP#<tripId>` | a traveller's trip, event or personal | intake |
 | `U#<travellerId>` | `RAD#<tripId>#<kind>` | booking radar reminder state | flow |
 | `U#<travellerId>` | `DOC#<docId>` | a forwarded invite or ticket, fields with confidence | intake |
