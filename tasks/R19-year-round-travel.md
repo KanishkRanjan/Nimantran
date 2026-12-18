@@ -4,8 +4,6 @@ title: Year-round travel mode
 priority: P1
 lane: intake
 owner: unassigned in the PRD (intake lane)
-status: todo
-pr:
 depends on: R04, R05, R12
 ---
 

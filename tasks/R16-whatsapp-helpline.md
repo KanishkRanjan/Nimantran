@@ -4,8 +4,6 @@ title: WhatsApp helpline
 priority: P0
 lane: voice
 owner: AI person
-status: todo
-pr:
 depends on: R07
 ---
 

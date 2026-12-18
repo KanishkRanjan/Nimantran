@@ -4,8 +4,6 @@ title: Control room
 priority: P0
 lane: ui
 owner: AI person (UI lane)
-status: todo
-pr:
 depends on: a live channel (decide here); data from R05, R06, R10
 ---
 

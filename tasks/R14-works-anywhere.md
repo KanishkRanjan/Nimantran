@@ -4,8 +4,6 @@ title: Works anywhere
 priority: P2
 lane: risk
 owner: Backend person
-status: todo
-pr:
 depends on: R18 (event time zone)
 ---
 

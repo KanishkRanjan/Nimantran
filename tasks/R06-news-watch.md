@@ -4,8 +4,6 @@ title: News watch
 priority: P0
 lane: risk
 owner: AI person
-status: todo
-pr:
 depends on: none
 ---
 

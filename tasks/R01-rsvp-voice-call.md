@@ -4,8 +4,6 @@ title: RSVP voice call
 priority: P0
 lane: voice
 owner: AI person
-status: todo
-pr:
 depends on: none
 ---
 

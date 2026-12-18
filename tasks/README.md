@@ -1,17 +1,16 @@
 # Tasks
 
-One file per PRD requirement. The file is the brief: goal, what exists today, what to build, and the "Done when" test. The front matter holds the live status.
+One file per PRD requirement. The file is the brief: goal, what exists today, what to build, and the "Done when" test. Who is working on what lives on GitHub, as open PRs, and the board reads it from there:
 
 ```bash
-grep -H -E '^(status|lane|pr):' tasks/R*.md
-gh pr list --state open
+npm run tasks
 ```
 
 ## How to take one
 
-Follow [docs/workflow.md](../docs/workflow.md): check no open PR names the task, branch in your own worktree, open a draft PR, and set `status: in-progress` and `pr:` in the task file inside that PR. If you split a task, add `R05a`, `R05b` files in the same format.
+`npm run claim -- R05 <slug>` checks no open PR holds the task, makes your worktree and branch, and opens the draft PR that is your claim. The details are in [docs/workflow.md](../docs/workflow.md). If you split a task, add `R05a`, `R05b` files in the same format; the board picks them up.
 
-Status values: `todo`, `in-progress`, `in-review`, `done`, `blocked`.
+Status values, read from the PR: `todo`, `in-progress`, `in-review`, `blocked`, `done`.
 
 ## Order
 

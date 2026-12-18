@@ -4,8 +4,6 @@ title: Booking radar
 priority: P0
 lane: flow
 owner: Backend person
-status: todo
-pr:
 depends on: none
 ---
 

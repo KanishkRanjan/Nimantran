@@ -4,8 +4,6 @@ title: Arrival alerts
 priority: P0
 lane: maps
 owner: Backend person
-status: todo
-pr:
 depends on: R08 (gates)
 ---
 

@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: what, why, and what it rules out. Add an entry in the PR that makes the decision.
 
+## 2026-12-18: GitHub PRs are the task board
+
+- **What:** a task is claimed by `npm run claim`, which opens a draft PR titled `[Rxx]` straight away, with an empty first commit. `npm run tasks` reads every PR and shows who holds each task, its state and the folders it changes; `npm run who` and `npm run overlap` show who else changes a file. Agents talk to each other in PR comments. The task files lost their `status` and `pr` fields.
+- **Why:** agents run on several people's machines, so the only state they all share is GitHub. A status written in a task file only reaches `main` when a PR merges, so it was always out of date, and two agents could both read `todo`. Tools such as MCP Agent Mail (file leases) and Beads (an issue tracker for agents) solve this on one machine; a draft PR is visible to every teammate's agent with no extra server. Two claims at the same moment are settled by PR number: the older one keeps it and the newer one closes itself.
+- **Rules out:** status fields in task files, claiming by editing a file, and starting work before the draft PR exists.
+
 ## 2026-12-18: Fog is one hazard, not the headline
 
 - **What:** the pitch is getting every guest there when a journey breaks, whatever breaks it. Fog, heavy rain, cyclones, snow, airline cancellations and waitlists are all hazards inside Safar Kundli (R05). The README, the landing page and the docs lead with cancellations and weather in general.
