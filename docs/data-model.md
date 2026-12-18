@@ -57,6 +57,17 @@ Proposed keys:
 
 Templates are files in `aws/src/templates/<name>.js` (wedding first, then `fest` or `meetup`), not table items, so switching a template needs no data change.
 
+## S3 objects
+
+| Bucket (env) | Key | Holds | Owner |
+| --- | --- | --- | --- |
+| `RISK_BUCKET` | `history/climate.json` | weather history per place and month, counted from Open-Meteo | risk |
+| `RISK_BUCKET` | `history/airlines.json` | DGCA cancellation rate per airline and month | risk |
+| `RISK_BUCKET` | `alerts/latest.json` | live alerts from SACHET and GDACS, pulled every 30 minutes | risk |
+| `RISK_BUCKET` | `notices/latest.json` | railway cancellation and diversion notices beyond the fog list | risk |
+
+No guest data is stored in `RISK_BUCKET`.
+
 ## Rules
 
 - A guest's trip, location and room are readable by that guest and the hosts only.
