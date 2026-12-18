@@ -1,8 +1,10 @@
 # Nimantran
 
-Fog cancelled the train. We get the whole group there.
+A train is cancelled, a flight is grounded. We still get the whole group there.
 
-Nimantran is a guest book that knows how everyone is travelling. It warns the organiser when a train is on the winter fog cancellation list. When something is cancelled, it finds who is stuck, plans another way there, and tracks who has confirmed. The example is a winter wedding.
+Nimantran is a guest book that knows how everyone is travelling. It warns the organiser when a journey is at risk. Today that means trains on the winter fog cancellation list; Safar Kundli, in progress, adds heavy rain, cyclones, snow, airline cancellations and waitlists. When something is cancelled, it finds who is stuck, plans another way there, and tracks who has confirmed. The example is a winter wedding.
+
+Working on this repo, person or agent: start at [AGENTS.md](AGENTS.md). The spec is [docs/PRD.md](docs/PRD.md), the work is in [tasks/](tasks/), and `npm run check` runs every test.
 
 ## How it works
 
@@ -14,7 +16,7 @@ Nimantran is a guest book that knows how everyone is travelling. It warns the or
 ## Code
 
 - `web/plan.js`: the travel rules (who gets which seat, who shares a car)
-- `web/fog.js`: the fog cancellation list and check. See `docs/fog-data.md` for sources and limits.
+- `web/fog.js`: the fog cancellation list and check, the first of Safar Kundli's hazard sources. See `docs/fog-data.md` for sources and limits.
 - `src/wedding.js`: the guest book and everything that can change it
 - `src/worker.js`: the API, running on Cloudflare Workers with one Durable Object per wedding
 - `web/`: the site. `engine.js` runs the made-up wedding on the front page.
