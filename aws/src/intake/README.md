@@ -61,9 +61,30 @@ A file Data Automation doesn't match to the invite blueprint throws an error nam
 
 `INTAKE_BUCKET`, `INTAKE_PROJECT_ARN`, `INTAKE_PROFILE_ARN`, plus `TABLE`.
 
+## Clashes (R03)
+
+```js
+import { clashes } from './clash.js';
+
+const found = await clashes(calendar, { now });
+```
+
+`calendar` is the entries from `toCalendar` (any number of cards together; an entry may carry an `eventId`, which is echoed). Entries with no `YYYY-MM-DDTHH:mm` start are ignored; an entry with no end is taken as 3 hours long (`DEFAULT_HOURS`). Two entries clash when they overlap; ones that only touch don't, and a clash already over at `now` is dropped. Each clash is:
+
+```js
+{ first: { eventId, title, start, end, venue }, second: { ... }, overlapMinutes, city, leaveBy, travelMinutes }
+```
+
+- Same city: `leaveBy` is when to leave the first event to be at the second when it starts, `YYYY-MM-DDTHH:mm` local. It comes from Amazon Location `CalculateRoutes` (car) with a departure time: a first call departing 30 minutes before the start, then a second departing at the time the first one says is needed, so the duration is for the hour the traveller actually drives. The same venue gives `travelMinutes: 0`. A venue Location couldn't find gives `leaveBy: null` and a `reason`. A route that can't be found throws; no time is made up.
+- Different cities: `{ first, second, overlapMinutes, cities, connections, connectionsSource }`. `connections` are up to 3 trains or flights that leave after the first event starts and arrive before the second, each `{ mode, name, number, from, to, departs, arrives, source }`. They come from a small table of fictional routes (`clash-connections.js`), labelled `source: 'demo routes data'`, until a real timetable source is wired. The list is empty when nothing fits.
+- City comes from the place label Location returned, else the last part of the venue text.
+- Times have no zone on a card; Location is called with `+05:30` (`OFFSET`) unless `offset` is passed.
+
+The Location client is `io.routes` in `clash-route.js` (re-exported as `io` from `clash.js`); tests replace it. `IntakeFn` is allowed `geo-routes:CalculateRoutes`.
+
 ## Tests
 
-`aws/test/intake/`. The three fictional cards in `fixtures/` (English PDF, Hindi PNG, mixed Hindi and English JPEG) come with the Data Automation output they are expected to produce (`*.bda.json`), and `fakes.js` plays Data Automation, S3 and Location from those files. The DynamoDB test runs on DynamoDB Local.
+`aws/test/intake/`. The three fictional cards in `fixtures/` (English PDF, Hindi PNG, mixed Hindi and English JPEG) come with the Data Automation output they are expected to produce (`*.bda.json`), and `fakes.js` plays Data Automation, S3 and Location from those files. The DynamoDB test runs on DynamoDB Local. `clash.test.js` uses fictional entries and a fake route client from `clash-fakes.js`.
 
 ## Tickets (R12)
 
