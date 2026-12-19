@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { App } from 'aws-cdk-lib';
 import { Template, Match } from 'aws-cdk-lib/assertions';
 import { Nimantran } from '../lib/stack.js';
-import { MODEL, PROFILE, EMBEDDINGS, DIMENSIONS, GROUNDING, RELEVANCE, HELPLINE_PATHS } from '../lib/helpline.js';
+import { MODEL, PROFILE, EMBEDDINGS, DIMENSIONS, GROUNDING, RELEVANCE, TRACE_PERCENT, HELPLINE_PATHS } from '../lib/helpline.js';
 import { REGION } from '../lib/region.js';
 
 const t = Template.fromStack(new Nimantran(new App(), 'Nimantran', { env: { account: '111111111111', region: REGION } }));
@@ -65,12 +65,12 @@ test('the helpline is traced with the OpenTelemetry layer and Transaction Search
   t.resourceCountIs('AWS::XRay::TransactionSearchConfig', 0);
   assert.match(text(all('AWS::Logs::ResourcePolicy')[0][1].Properties.PolicyDocument), /xray\.amazonaws\.com.*aws\/spans/);
   const custom = name => all('Custom::AWS').find(([n]) => n.startsWith(name))[1];
-  const destination = custom('TransactionSearch'), indexing = custom('TransactionSearchIndexing');
+  const destination = custom('TransactionSearch');
   assert.match(text(destination.Properties.Create), /UpdateTraceSegmentDestination.*CloudWatchLogs/);
-  assert.match(text(indexing.Properties.Create), /UpdateIndexingRules.*DesiredSamplingPercentage[^0-9]+1\b/);
-  for (const r of [destination, indexing]) assert.ok(!r.Properties.Delete, 'removing the stack leaves the account-wide setting alone');
+  assert.equal(TRACE_PERCENT, 1, 'AWS indexes 1% of spans by default, so the stack leaves the indexing rule alone');
+  assert.equal(all('Custom::AWS').filter(([n]) => n.startsWith('TransactionSearchIndexing')).length, 0);
+  assert.ok(!destination.Properties.Delete, 'removing the stack leaves the account-wide setting alone');
   assert.ok([destination.DependsOn].flat().some(d => d.startsWith('TraceSpansPolicy')));
-  assert.ok([indexing.DependsOn].flat().some(d => d.startsWith('TransactionSearch')));
   t.resourceCountIs('AWS::ApplicationSignals::Discovery', 1);
 });
 
