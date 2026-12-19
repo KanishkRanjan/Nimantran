@@ -52,7 +52,8 @@ test('directions need a guest of this event or its host', async () => {
   assert.equal((await call('GET', `/api/g/${e.id}/directions`, { token: e.guest })).status, 404);
 });
 
-test('directions are rate limited, since each one makes paid Location calls', async () => {
+test('directions are rate limited, since each one makes paid Location calls', async t => {
+  const midMinute = Math.floor(Date.now() / 60000) * 60000 + 30000; t.mock.method(Date, 'now', () => midMinute);
   const e = await event(), on = `/api/g/${e.id}/directions`, body = { from: 'Station Road' };
   const all = await Promise.all(Array.from({ length: DIRECTIONS_PER_MINUTE + 1 }, () => call('POST', on, { token: e.guest, body })));
   assert.deepEqual(all.filter(r => r.status === 429).map(r => r.error), ['Too many requests. Wait a minute and try again.']);

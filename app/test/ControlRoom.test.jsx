@@ -43,7 +43,7 @@ describe('control room', () => {
     const tile = name => screen.getByText(name).closest('.tile').querySelector('b').textContent;
     expect([tile('coming'), tile('reached'), tile('on the way'), tile('need help')]).toEqual(['6', '2', '4', '4']);
     expect(screen.getByText('Gupta family').closest('li').textContent).toContain('9800000000');
-    expect(screen.getByText('Live')).toBeTruthy();
+    expect(await screen.findByText('Live')).toBeTruthy();
     expect(live.opened).toHaveLength(1);
     expect(live.opened[0]).toMatchObject({ role: 'host', eventId: ID, token: KEY });
     expect(api.asked).toContainEqual([`/api/e/${ID}`, KEY]);
@@ -52,7 +52,7 @@ describe('control room', () => {
   test('news, alerts and positions arrive live, with labels', async () => {
     const live = fakeLive();
     render(<ControlRoom eventId={ID} hostKey={KEY} api={fakeApi()} follow={live.follow} Map={MapStub} />);
-    await screen.findByText('Control room');
+    await screen.findByText('Live');
     await live.say({ type: 'event', kind: 'news.match', at: 't1', detail: { story: { headline: 'Fog delays trains', url: 'https://a.test/1', outlet: 'Example News', status: 'reported' } } });
     await live.say({ type: 'event', kind: 'radar.planb', at: 't2', detail: { guestIds: ['g2'], simulated: true } });
     await live.say({ type: 'event', kind: 'driver.location', at: 't3', detail: { driverId: '3', lat: 24.5, lng: 73.6 } });
@@ -70,7 +70,7 @@ describe('control room', () => {
     let n = 0;
     const api = fakeApi({ book: () => view({ guests: [{ id: 'g1', name: 'Nani ji', size: 2, rsvp: 'yes', arrived: n++ > 0 }] }) }), live = fakeLive();
     render(<ControlRoom eventId={ID} hostKey={KEY} api={api} follow={live.follow} Map={MapStub} />);
-    await screen.findByText('Control room');
+    await screen.findByText('Live');
     vi.useFakeTimers();
     await live.say({ type: 'book' }); await live.say({ type: 'book' }); await live.say({ type: 'open' });
     await act(async () => { await vi.advanceTimersByTimeAsync(300); });
