@@ -2,7 +2,7 @@
 // items only follow it. Every change is a conditional write, so a state moves forward and a final one never changes.
 import { GetCommand, QueryCommand, UpdateCommand, DeleteCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
 import { SFNClient, SendTaskSuccessCommand } from '@aws-sdk/client-sfn';
-import { Problem } from '../../../src/wedding.js';
+import { Problem } from '../../../src/event.js';
 import { ddb, TABLE, read } from '../store.js';
 
 export const FINAL = ['confirmed', 'help', 'noreply', 'failed'];
@@ -11,9 +11,9 @@ const CRASH_MS = 60_000, NEVER_STARTED = 30 * 60_000, LATE = 60 * 60_000, TRIES 
 // Everything that touches the outside world. Tests swap these.
 let sfn; export const io = { ddb, read, now: () => Date.now(), sleep: ms => new Promise(r => setTimeout(r, ms)), get sfn() { return sfn ||= new SFNClient({}); }, set sfn(v) { sfn = v; } };
 
-export const audioKey = (weddingId, replanId, guestId) => `audio/${weddingId}/${replanId}/${guestId}.mp3`;
+export const audioKey = (eventId, replanId, guestId) => `audio/${eventId}/${replanId}/${guestId}.mp3`;
 export const isFinal = row => FINAL.includes(row.state);
-const pk = id => 'W#' + id, rowKey = (w, r, g) => ({ pk: pk(w), sk: `O#${r}#${g}` }), keyOf = row => ({ pk: row.pk, sk: row.sk });
+const pk = id => 'E#' + id, rowKey = (w, r, g) => ({ pk: pk(w), sk: `O#${r}#${g}` }), keyOf = row => ({ pk: row.pk, sk: row.sk });
 const lost = e => e.name === 'ConditionalCheckFailedException';
 export const pause = n => io.sleep(Math.random() * Math.min(2000, 50 * 2 ** n));
 export const each = async (list, fn, size = 20) => { const todo = [...list]; await Promise.all(Array.from({ length: Math.min(size, todo.length) }, async () => { while (todo.length) await fn(todo.shift()); })); };
@@ -27,20 +27,20 @@ async function update(Key, UpdateExpression, ConditionExpression, values, more =
 }
 const S = { ExpressionAttributeNames: { '#s': 'state' } };
 
-export async function rows(weddingId, replanId) {
+export async function rows(eventId, replanId) {
   const out = []; let ExclusiveStartKey;
   do {
-    const r = await send(new QueryCommand({ TableName: TABLE, ConsistentRead: true, KeyConditionExpression: 'pk = :p AND begins_with(sk, :s)', ExpressionAttributeValues: { ':p': pk(weddingId), ':s': replanId ? `O#${replanId}#` : 'O#' }, ExclusiveStartKey }));
+    const r = await send(new QueryCommand({ TableName: TABLE, ConsistentRead: true, KeyConditionExpression: 'pk = :p AND begins_with(sk, :s)', ExpressionAttributeValues: { ':p': pk(eventId), ':s': replanId ? `O#${replanId}#` : 'O#' }, ExclusiveStartKey }));
     out.push(...r.Items); ExclusiveStartKey = r.LastEvaluatedKey;
   } while (ExclusiveStartKey);
   return out;
 }
-export const row = (weddingId, replanId, guestId) => get(rowKey(weddingId, replanId, guestId));
+export const row = (eventId, replanId, guestId) => get(rowKey(eventId, replanId, guestId));
 
 // The book as it is now, or null once it is erased. v is read first, so a write conditioned on it proves nothing changed since.
-export async function look(weddingId) {
-  const v = (await get({ pk: pk(weddingId), sk: 'META' }))?.v; if (v === undefined) return null;
-  try { return await io.read(weddingId, b => ({ v, meta: b.meta, guests: new Map(b.guests().map(g => [g.id, g])), replans: new Map(b.replans().map(r => [r.id, r])) })); } catch (e) { if (e.status === 404) return null; throw e; }
+export async function look(eventId) {
+  const v = (await get({ pk: pk(eventId), sk: 'META' }))?.v; if (v === undefined) return null;
+  try { return await io.read(eventId, b => ({ v, meta: b.meta, guests: new Map(b.guests().map(g => [g.id, g])), replans: new Map(b.replans().map(r => [r.id, r])) })); } catch (e) { if (e.status === 404) return null; throw e; }
 }
 
 // What the book says about one household and one plan. null: still waiting for them.
@@ -54,11 +54,11 @@ export function answer(g, replanId) {
 }
 
 // Writes 'queued' items, only while the book exists. Safe to repeat: existing items keep their state.
-export async function queue(weddingId, replanId, guestIds, { ttl, by }) {
-  const now = io.now(), check = { ConditionCheck: { TableName: TABLE, Key: { pk: pk(weddingId), sk: 'META' }, ConditionExpression: 'attribute_exists(v)' } };
+export async function queue(eventId, replanId, guestIds, { ttl, by }) {
+  const now = io.now(), check = { ConditionCheck: { TableName: TABLE, Key: { pk: pk(eventId), sk: 'META' }, ConditionExpression: 'attribute_exists(v)' } };
   for (let i = 0; i < guestIds.length; i += 99) {
     const puts = guestIds.slice(i, i + 99).map(g => ({ Update: {
-      TableName: TABLE, Key: rowKey(weddingId, replanId, g), UpdateExpression: 'SET #s = if_not_exists(#s, :queued), guestId = :g, replanId = :r, tries = if_not_exists(tries, :zero), startedAt = if_not_exists(startedAt, :now), updatedAt = if_not_exists(updatedAt, :now), #by = if_not_exists(#by, :by), #ttl = :ttl',
+      TableName: TABLE, Key: rowKey(eventId, replanId, g), UpdateExpression: 'SET #s = if_not_exists(#s, :queued), guestId = :g, replanId = :r, tries = if_not_exists(tries, :zero), startedAt = if_not_exists(startedAt, :now), updatedAt = if_not_exists(updatedAt, :now), #by = if_not_exists(#by, :by), #ttl = :ttl',
       ExpressionAttributeNames: { '#s': 'state', '#by': 'by', '#ttl': 'ttl' }, ExpressionAttributeValues: { ':queued': 'queued', ':g': g, ':r': replanId, ':zero': 0, ':now': now, ':by': by, ':ttl': ttl }
     } }));
     if (!await commit([check, ...puts])) return false;
@@ -77,8 +77,8 @@ async function commit(TransactItems) {
 
 // A worker takes a household. The task token is stored before anyone reads the book, so an answer that
 // arrives at any moment is seen either by the worker's read or by WatchFn, which then finds the token.
-export async function claim(weddingId, replanId, guestId, token) {
-  const Key = rowKey(weddingId, replanId, guestId), add = token ? ', tokens :t' : '', values = token && { ':t': new Set([token]) };
+export async function claim(eventId, replanId, guestId, token) {
+  const Key = rowKey(eventId, replanId, guestId), add = token ? ', tokens :t' : '', values = token && { ':t': new Set([token]) };
   for (let n = 0; n < TRIES; n++) {
     const now = await get(Key); if (!now || isFinal(now)) return now || null;
     const next = now.state === 'ready'
@@ -111,11 +111,11 @@ const closing = (r, a) => ({ Key: keyOf(r), UpdateExpression: 'SET #s = :s, why 
 // said: answers seen in the stream, in case the book has moved on since. giveUp(row): a last state for those still waiting, or null.
 // Giving up is conditioned on the book's version, so nobody who has confirmed can be marked as silent.
 // Returns the households still waiting, or null if the book is erased.
-export async function settle(weddingId, list, { said = new Map(), giveUp } = {}) {
+export async function settle(eventId, list, { said = new Map(), giveUp } = {}) {
   for (let n = 0; n < TRIES; n++) {
     await each(list.filter(isFinal), finish);
     const open = list.filter(r => !isFinal(r)); if (!open.length) return [];
-    const book = await look(weddingId); if (!book) return null;
+    const book = await look(eventId); if (!book) return null;
     const quit = [], wait = [];
     await each(open, async r => {
       const now = answer(book.guests.get(r.guestId), r.replanId), a = now && now.state !== 'noreply' ? now : said.get(r.sk) || now;
@@ -124,7 +124,7 @@ export async function settle(weddingId, list, { said = new Map(), giveUp } = {})
     });
     if (!quit.length) return wait;
     for (let i = 0; i < quit.length; i += 99) {
-      const now = io.now(), same = { ConditionCheck: { TableName: TABLE, Key: { pk: pk(weddingId), sk: 'META' }, ConditionExpression: 'v = :v', ExpressionAttributeValues: { ':v': book.v } } };
+      const now = io.now(), same = { ConditionCheck: { TableName: TABLE, Key: { pk: pk(eventId), sk: 'META' }, ConditionExpression: 'v = :v', ExpressionAttributeValues: { ':v': book.v } } };
       if (await commit([same, ...quit.slice(i, i + 99).map(([r, a]) => { const { Key, values, ...c } = closing(r, a); return { Update: { TableName: TABLE, Key, ...c, ...S, ExpressionAttributeValues: { ...values, ':now': now } } }; })]) !== true) break;
     }
     // Look again: some may have answered meanwhile, and whoever closed needs their task ended.
@@ -136,19 +136,19 @@ export async function settle(weddingId, list, { said = new Map(), giveUp } = {})
 export const overdue = r => io.now() > r.by + LATE;
 export const lastWord = r => r.state === 'ready' ? { state: 'noreply', why: 'timeout' } : { state: 'failed', why: 'novoice' };
 
-export async function crashing(weddingId, replanId) { return (await get({ pk: pk(weddingId), sk: 'CRASH#' + replanId }))?.until > io.now(); }
+export async function crashing(eventId, replanId) { return (await get({ pk: pk(eventId), sk: 'CRASH#' + replanId }))?.until > io.now(); }
 // Demo switch. It lives beside the plan, so it is erased with the book and can never touch another one.
-export async function setCrash(weddingId, replanId, on) {
-  const Key = { pk: pk(weddingId), sk: 'CRASH#' + replanId }, until = io.now() + CRASH_MS;
+export async function setCrash(eventId, replanId, on) {
+  const Key = { pk: pk(eventId), sk: 'CRASH#' + replanId }, until = io.now() + CRASH_MS;
   if (!on) { await send(new DeleteCommand({ TableName: TABLE, Key })); return; }
-  const there = { ConditionCheck: { TableName: TABLE, Key: { pk: pk(weddingId), sk: 'R#' + replanId }, ConditionExpression: 'attribute_exists(pk)' } };
+  const there = { ConditionCheck: { TableName: TABLE, Key: { pk: pk(eventId), sk: 'R#' + replanId }, ConditionExpression: 'attribute_exists(pk)' } };
   if (!await commit([there, { Put: { TableName: TABLE, Item: { ...Key, until, ttl: Math.ceil(until / 1000) + 3600 } } }])) throw new Problem(404, 'That plan isn’t here any more.');
 }
 
 // What the family sees. If the machinery itself died, a household long past its deadline shows as needing a call,
 // so the list can't show 'waiting' for ever.
-export async function listOutreach(weddingId, replanId) {
-  const [list, out, plan] = await Promise.all([rows(weddingId, replanId), get({ pk: pk(weddingId), sk: 'OUT#' + replanId }), get({ pk: pk(weddingId), sk: 'R#' + replanId })]);
+export async function listOutreach(eventId, replanId) {
+  const [list, out, plan] = await Promise.all([rows(eventId, replanId), get({ pk: pk(eventId), sk: 'OUT#' + replanId }), get({ pk: pk(eventId), sk: 'R#' + replanId })]);
   const have = new Map(list.map(r => [r.guestId, r])), approved = plan?.data?.approved ?? null;
   const households = [...new Set([...(out?.guestIds || []), ...have.keys()])].map(guestId => {
     const r = have.get(guestId) || { state: 'queued', tries: 0, updatedAt: approved, by: approved + NEVER_STARTED - LATE };

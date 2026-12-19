@@ -25,10 +25,10 @@ Sent to the default EventBridge bus, source `nimantran.news`, detail-type `news.
 
 | pk | sk | Holds |
 | --- | --- | --- |
-| `W#<eventId>` | `NEWS#<storyId>` | `headline`, `url`, `outlet`, `summary`, `type`, `places`, `from`, `to`, `status`, `outlets`, `guestIds`, `replay`, `announced`, `ttl` (the event's own) |
+| `E#<eventId>` | `NEWS#<storyId>` | `headline`, `url`, `outlet`, `summary`, `type`, `places`, `from`, `to`, `status`, `outlets`, `guestIds`, `replay`, `announced`, `ttl` (the event's own) |
 | `NEWS` | `URL#<hash>` | the sorted form of one article, so it is never sent to the model twice. Kept 7 days |
 
-`W#` follows today's keys; R18 renames it with the rest. Only headline, link and our own one-line summary of a story are kept, never the article text.
+Only headline, link and our own one-line summary of a story are kept, never the article text.
 
 ### Functions
 

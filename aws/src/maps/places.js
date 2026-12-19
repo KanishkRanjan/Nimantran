@@ -1,12 +1,12 @@
 import { GetCommand, QueryCommand, DeleteCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
-import { Problem, newId } from '../../../src/wedding.js';
+import { Problem, newId } from '../../../src/event.js';
 import { ddb, TABLE } from '../store.js';
 import { DEMO_PLACES } from './demo.js';
 
 export const KINDS = ['gate', 'lot', 'landmark'], MAX_PLACES = 60;
 const NAME_MAX = 60, NOTE_MAX = 140, ID = /^[a-z0-9-]{1,24}$/;
 const NO_EVENT = 'This event isn’t here any more.';
-const pk = eventId => 'W#' + eventId, sk = placeId => 'PLACE#' + placeId;
+const pk = eventId => 'E#' + eventId, sk = placeId => 'PLACE#' + placeId;
 
 function words(v, what, max, needed) {
   if (v === undefined || v === null || v === '') { if (needed) throw new Problem(400, `Give ${what}.`); return undefined; }

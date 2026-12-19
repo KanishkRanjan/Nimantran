@@ -3,7 +3,7 @@ import { DeleteTableCommand } from '@aws-sdk/client-dynamodb';
 import { store, details, dump } from '../core/setup.js';
 import { listPlaces, putPlace, removePlace, loadDemo, checkPlace, positions, MAX_PLACES } from '../../src/maps/places.js';
 import { DEMO_PLACES } from '../../src/maps/demo.js';
-import { Problem } from '../../../src/wedding.js';
+import { Problem } from '../../../src/event.js';
 
 after(() => store.ddb.send(new DeleteTableCommand({ TableName: store.TABLE })));
 const event = async () => (await store.createBook(details())).id;

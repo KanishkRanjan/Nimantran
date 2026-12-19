@@ -33,11 +33,11 @@ Returns:
 - `link` never holds where the guest is: Google Maps starts from the phone's own location.
 - Text in `from` is matched against the event's own places first, then geocoded with Location Service `Geocode`, biased to the main gate. A match more than 50 km away is refused.
 - The gate is chosen by Location Service `CalculateRouteMatrix`: the quickest lot (or gate, on foot, or for a gate with no lot) from `from`. The steps come from `CalculateRoutes` along that one route.
-- Refusals are `Problem`s from `src/wedding.js` with a message a guest can hear: no gates marked, no step-free gate marked, a place we can't find or that is too far away. The helpline hands over to a host on any of them.
+- Refusals are `Problem`s from `src/event.js` with a message a guest can hear: no gates marked, no step-free gate marked, a place we can't find or that is too far away. The helpline hands over to a host on any of them.
 
 ## Places
 
-Stored by `places.js` as `pk W#<eventId>`, `sk PLACE#<placeId>`, `{ place, ttl }`. `ttl` is copied from the event's `META`, and the items go when the event is erased.
+Stored by `places.js` as `pk E#<eventId>`, `sk PLACE#<placeId>`, `{ place, ttl }`. `ttl` is copied from the event's `META`, and the items go when the event is erased.
 
 ```js
 { id: 'gate-2', kind: 'gate', name: { en: 'Gate 2', hi: 'गेट 2' }, lat: 24.5995, lng: 73.7012, stepFree: true, main: false, note: { en: 'Ramp on the left of the gate.', hi: '...' } }
@@ -54,13 +54,13 @@ Stored by `places.js` as `pk W#<eventId>`, `sk PLACE#<placeId>`, `{ place, ttl }
 
 ## Routes
 
-`routes.js` exports a route table, `{ method, path: RegExp, run({ params, token, body }) }`. `aws/src/api.js` mounts it with one line, after the rate limit. A route with `limit: [name, perMinute]` gets its own limit per caller too: the directions routes allow `DIRECTIONS_PER_MINUTE` (12), since each one makes paid Location calls. Every route checks its own caller: the host key for `/api/w/...`, a guest token for `/api/g/...`.
+`routes.js` exports a route table, `{ method, path: RegExp, run({ params, token, body }) }`. `aws/src/api.js` mounts it with one line, after the rate limit. A route with `limit: [name, perMinute]` gets its own limit per caller too: the directions routes allow `DIRECTIONS_PER_MINUTE` (12), since each one makes paid Location calls. Every route checks its own caller: the host key for `/api/e/...`, a guest token for `/api/g/...`.
 
 | Route | Caller | Body | Returns |
 | --- | --- | --- | --- |
-| `GET /api/w/:id/places` | host | | `{ places }` |
-| `POST /api/w/:id/places` | host | `{ type: 'place.put', data: place }`, `{ type: 'place.remove', data: { id } }`, `{ type: 'places.demo' }` | `{ places }` |
-| `POST /api/w/:id/directions` | host | `{ from, stepFree, travel, lang }` | directions, to preview what a guest hears |
+| `GET /api/e/:id/places` | host | | `{ places }` |
+| `POST /api/e/:id/places` | host | `{ type: 'place.put', data: place }`, `{ type: 'place.remove', data: { id } }`, `{ type: 'places.demo' }` | `{ places }` |
+| `POST /api/e/:id/directions` | host | `{ from, stepFree, travel, lang }` | directions, to preview what a guest hears |
 | `POST /api/g/:id/directions` | guest | `{ from, stepFree, travel, lang }` | directions for that guest |
 
 ## Demo venue
@@ -69,7 +69,7 @@ Stored by `places.js` as `pk W#<eventId>`, `sk PLACE#<placeId>`, `{ place, ttl }
 
 ## What a screen needs (for the ui lane)
 
-- Host control room: a list of places with kind, name in English and Hindi, a pin on a map (or lat and lng), the lot's gate, step-free and main switches, a note; buttons to save, remove, and load the demo venue. A "try it" box that calls `POST /api/w/:id/directions` and shows the steps and the link.
+- Host control room: a list of places with kind, name in English and Hindi, a pin on a map (or lat and lng), the lot's gate, step-free and main switches, a note; buttons to save, remove, and load the demo venue. A "try it" box that calls `POST /api/e/:id/directions` and shows the steps and the link.
 - Guest page: "Get directions" opens `link`; the steps are shown under it in the guest's language.
 
 ## Tests

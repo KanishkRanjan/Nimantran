@@ -4,7 +4,7 @@ export const KEEP_NEWS = 20, KEEP_ALERTS = 30;
 const POSITION_KINDS = { 'guest.location': 'guest', 'driver.location': 'driver' };
 
 const people = list => list.reduce((n, g) => n + (g.size || 0), 0);
-export const eventOf = view => view.event ?? view.wedding ?? {};
+export const eventOf = view => view.event ?? {};
 
 export function headcount(guests = []) {
   const coming = guests.filter(g => g.rsvp === 'yes');

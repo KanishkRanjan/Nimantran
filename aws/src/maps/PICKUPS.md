@@ -8,7 +8,7 @@
 
 | In | Shape |
 | --- | --- |
-| `arrivals` | `[{ id, size, arr, drop, to? }]`, at most 800. `arr` is minutes (as `mins()` in `src/wedding.js` gives). `drop` names the station, airport or bus stand the guest reaches. `to` names where the car takes them, `venue` by default (a hotel, say) |
+| `arrivals` | `[{ id, size, arr, drop, to? }]`, at most 800. `arr` is minutes (as `mins()` in `src/event.js` gives). `drop` names the station, airport or bus stand the guest reaches. `to` names where the car takes them, `venue` by default (a hotel, say) |
 | `places` | `{ [name]: [longitude, latitude] }` for each `drop` and `to`. R08's `PLACE#` items are the source once they exist |
 | `window` | minutes; guests reaching the same `drop` within it may share a car |
 
@@ -42,7 +42,7 @@ Out, one entry per car, in order of pickup time:
 
 ## Who calls it
 
-Core mounts it on the host API (host token check first), for example `GET /api/w/<eventId>/pickups` returning `{ cars, desk }`. The API function's role already holds `geo-routes:OptimizeWaypoints` (`aws/infra/lib/pickups.js`).
+Core mounts it on the host API (host token check first), for example `GET /api/e/<eventId>/pickups` returning `{ cars, desk }`. The API function's role already holds `geo-routes:OptimizeWaypoints` (`aws/infra/lib/pickups.js`).
 
 ## What the travel desk screen needs (UI lane)
 

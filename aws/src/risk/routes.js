@@ -1,4 +1,4 @@
-import { Problem } from '../../../src/wedding.js';
+import { Problem } from '../../../src/event.js';
 import { rankByRisk, score } from './score.js';
 import { loadData } from './data.js';
 import { overseasPlan } from './overseas.js';

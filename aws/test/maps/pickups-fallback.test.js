@@ -1,7 +1,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { groupPickups, orderStops, io, MAX_ARRIVALS, AT_ONCE } from '../../src/maps/pickups.js';
-import { Problem } from '../../../src/wedding.js';
+import { Problem } from '../../../src/event.js';
 import { fakeGeo, PLACES, at } from './pickups-fakes.js';
 
 let geo; beforeEach(() => { io.geo = geo = fakeGeo(); });
