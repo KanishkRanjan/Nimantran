@@ -27,7 +27,7 @@ A guest taps Talk on the invitation page. A guest who hasn't replied yet gives t
 | `VOICE_SECRET_ARN` or `VOICE_SECRET` | Required. The same plain string the API signs with, 32 characters or more |
 | `TABLE` | DynamoDB table |
 | `VOICE_MODEL_ID` | Default `amazon.nova-2-5-sonic` |
-| `BEDROCK_REGION` | Default `us-east-1` |
+| `BEDROCK_REGION` | Default `ap-northeast-1` (Tokyo). The stack sets it from `aws/infra/lib/region.js` |
 | `CALLS_PER_HOUR` | Default 20 per household. Refused calls don't count |
 | `MAX_CALLS` | Default 10 per container. Bedrock's default is 20 at once per account and Region |
 | `PORT` | Default 8080 |

@@ -14,7 +14,7 @@ More: [the contract](DESIGN.md), [voice notes and follow-up](src/flow/README.md)
 
 ## Cost
 
-Prices for us-east-1, read on 17 December 2026. Free allowances differ between accounts, so check yours.
+Prices were read for us-east-1 on 17 December 2026; Sydney's are a little higher. Free allowances differ between accounts, so check yours.
 
 | State | About |
 | --- | --- |
@@ -48,7 +48,7 @@ Run these from the project root.
     (cd aws && npm ci) && (cd aws/infra && npm ci)
     cd aws/infra
     npm test
-    npx cdk bootstrap aws://$(aws sts get-caller-identity --query Account --output text)/us-east-1    # once per account
+    npx cdk bootstrap aws://$(aws sts get-caller-identity --query Account --output text)/ap-southeast-2    # once per account
     npm run deploy
 
 CDK lists the permissions it will create and asks before it goes on. The script then uploads `web/`, clears CloudFront's copy and prints the address. Run it again after any change, including one to `web/` only: CloudFront keeps a list of the site's files, so a new page needs a deploy.
@@ -75,7 +75,7 @@ Turning it on can take 15 minutes or more, mostly CloudFront setting up its priv
 
 Guests can ask the helpline on WhatsApp too (R16). It needs a WhatsApp Business Account linked to AWS End User Messaging Social. That link is the one step done in the console, because Meta's sign-up runs there and CloudFormation can't do it:
 
-1. In the AWS console, open AWS End User Messaging Social in `us-east-1`, choose **Add WhatsApp phone number**, and finish Meta's sign-up with the helpline's phone number. Skip the event destination step: the stack sets it.
+1. In the AWS console, open AWS End User Messaging Social in `ap-southeast-2`, choose **Add WhatsApp phone number**, and finish Meta's sign-up with the helpline's phone number. Skip the event destination step: the stack sets it.
 2. Copy the WABA id (`waba-…`), the phone number id (`phone-number-id-…`) and the number itself, digits only with the country code.
 3. Add them to every deploy, like this:
 
@@ -90,7 +90,7 @@ A deploy without them removes the WhatsApp topic and the guest page's WhatsApp b
 This deletes every book and voice note, with no way back. Afterwards:
 
 - If it stops on a subnet, gateway or VPC, wait five minutes and run it again: CloudFront can take a while to let go of its connection. After turning voice off, check that the VPC is gone.
-- `aws logs describe-log-groups --region us-east-1 --query "logGroups[?contains(logGroupName, 'Nimantran')].logGroupName"` lists any log group a function recreated while it was being removed. Delete each with `aws logs delete-log-group --region us-east-1 --log-group-name <name>`.
+- `aws logs describe-log-groups --region ap-southeast-2 --query "logGroups[?contains(logGroupName, 'Nimantran')].logGroupName"` lists any log group a function recreated while it was being removed. Delete each with `aws logs delete-log-group --region us-east-1 --log-group-name <name>`.
 - The `CDKToolkit` stack, its S3 bucket and its image repository stay, because other CDK apps in the account may use them. They hold old copies of the code and cost cents.
 
 ## Good to know

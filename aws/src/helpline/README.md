@@ -11,7 +11,7 @@ Guests ask a question on their invitation page, and the helpline answers from th
 3. **Facts**, gathered for this event only:
    - computed live from the guest book: the venue and schedule (sessions, or the start time), how many of the expected guests have reached, the gates, lots and landmarks the hosts marked (`PLACE#`, R08), and the caller's own table and room (`ARRIVE#<guestId>`, R10) when set;
    - the hosts' own facts, from a Bedrock Knowledge Base, with a metadata filter `eventId = <this event>` on every retrieval.
-4. **Amazon Nova 2 Lite** (`us.amazon.nova-2-lite-v1:0`, Converse, temperature 0) writes at most two sentences from the facts, in the guest's language. If the facts don't answer it, the model replies `HANDOVER`.
+4. **Amazon Nova 2 Lite** (`global.amazon.nova-2-lite-v1:0`, Converse, temperature 0) writes at most two sentences from the facts, in the guest's language. If the facts don't answer it, the model replies `HANDOVER`.
 5. **Guardrails** (`ApplyGuardrail`, source `OUTPUT`) checks the answer against the facts with contextual grounding (grounding 0.75, relevance 0.5) and blocks phone numbers and emails. If it intervenes, the answer is dropped and the question is handed over.
 
 A handover stores the question for the hosts and tells them it exists. Nothing the helpline fails at reaches the guest as a guess: a Bedrock error is a 500, and the page says to ring the family.
@@ -67,7 +67,7 @@ The live channel (R11) forwards both to the hosts' open pages. The host page toa
 
 `HelplineFn` runs the AWS Distro for OpenTelemetry layer (Application Signals, `AWSOpenTelemetryDistroJs`) with `AWS_LAMBDA_EXEC_WRAPPER=/opt/otel-instrument` and X-Ray active tracing. The stack turns on CloudWatch Transaction Search (1% of spans indexed, all spans kept in `aws/spans`) and Application Signals. One question shows as one trace: Knowledge Base retrieval, the Nova call and the Guardrails check, each with its time. That trace and a Guardrails handover are the video's proof moments.
 
-The layer ARN is a constant, `OTEL_LAYER` in `aws/infra/lib/helpline.js`, taken from the ADOT docs' Node.js table for `us-east-1` (version 16 on 18 Dec 2026). Check it there before deploying.
+The layer ARN is built by `otelLayer` in `aws/infra/lib/region.js` from the stack's region and `OTEL_LAYER_VERSION`. Version 16 exists in `ap-southeast-2` (checked 19 Dec 2026, published 18 Sep 2026). Check the ADOT docs' Node.js table before deploying.
 
 ## Logs
 

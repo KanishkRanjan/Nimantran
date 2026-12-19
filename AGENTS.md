@@ -91,7 +91,7 @@ These apply to every agent and every change. A PR that breaks one is not merged.
 
 - Node 22, ES modules, plain JavaScript, `node:test`. No TypeScript. Match the style of the file you are in.
 - New screens are React in `app/` (JSX, Vite, Vitest and Testing Library). `web/` stays plain JS with no build step until its pages move to `app/`. `app/` imports shared rules from `web/` and `src/`, never copies them.
-- AWS SDK v3 only. Region `us-east-1`. Serverless first.
+- AWS SDK v3 only. Region `ap-southeast-2` (Sydney), set once in `aws/infra/lib/region.js`; live voice calls Nova Sonic in `ap-northeast-1`. Serverless first.
 - Every AWS resource is created in `aws/infra/` with CDK. Never in the console.
 - No secrets, keys, account ids or real phone numbers in the repo. Fixtures are fictional.
 - Ask before adding a dependency. Pin its version.

@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import { App } from 'aws-cdk-lib';
 import { Template, Match } from 'aws-cdk-lib/assertions';
 import { Nimantran } from '../lib/stack.js';
+import { REGION, CLOUDFRONT_ORIGIN_FACING } from '../lib/region.js';
 
-const build = props => Template.fromStack(new Nimantran(new App(), 'Nimantran', { env: { account: '111111111111', region: 'us-east-1' }, ...props }));
+const build = props => Template.fromStack(new Nimantran(new App(), 'Nimantran', { env: { account: '111111111111', region: REGION }, ...props }));
 const off = build({}), on = build({ voice: true, siteHost: 'example.cloudfront.net' });
 const all = (t, type) => Object.entries(t.findResources(type)), cdn = t => all(t, 'AWS::CloudFront::Distribution')[0][1].Properties.DistributionConfig;
 const list = v => [v].flat();
@@ -36,7 +37,7 @@ test('CloudFront and ApiFn share the origin secret, and it is never written in t
 });
 test('security headers match web/_headers, plus microphone, live calls and voice notes', () => {
   const p = all(on, 'AWS::CloudFront::ResponseHeadersPolicy')[0][1].Properties.ResponseHeadersPolicyConfig, csp = JSON.stringify(p.SecurityHeadersConfig.ContentSecurityPolicy);
-  for (const part of ["default-src 'none'", "script-src 'self'", "frame-ancestors 'none'", "connect-src 'self' wss://example.cloudfront.net https://maps.geo.us-east-1.amazonaws.com;", "media-src 'self' blob: https://"]) assert.ok(csp.includes(part), part);
+  for (const part of ["default-src 'none'", "script-src 'self'", "frame-ancestors 'none'", "connect-src 'self' wss://example.cloudfront.net https://maps.geo.ap-southeast-2.amazonaws.com;", "media-src 'self' blob: https://"]) assert.ok(csp.includes(part), part);
   const custom = Object.fromEntries(p.CustomHeadersConfig.Items.map(i => [i.Header, i.Value]));
   assert.equal(custom['Permissions-Policy'], 'camera=(), microphone=(self), geolocation=()'); assert.equal(custom['X-Robots-Tag'], 'noindex');
   for (const b of [cdn(on).DefaultCacheBehavior, ...cdn(on).CacheBehaviors]) assert.ok(b.ResponseHeadersPolicyId);
@@ -89,11 +90,11 @@ test('voice has no NAT gateway, a private load balancer and one small task', () 
 });
 test('nothing in the voice network is open to the internet', () => {
   const rules = [...all(on, 'AWS::EC2::SecurityGroup').flatMap(([, g]) => g.Properties.SecurityGroupIngress || []), ...all(on, 'AWS::EC2::SecurityGroupIngress').map(([, r]) => r.Properties)];
-  assert.equal(rules.length, 2); for (const r of rules) { assert.ok(!r.CidrIp && !r.CidrIpv6); assert.ok(r.SourcePrefixListId === 'pl-3b927c52' || r.SourceSecurityGroupId); }
+  assert.equal(rules.length, 2); for (const r of rules) { assert.ok(!r.CidrIp && !r.CidrIpv6); assert.ok(r.SourcePrefixListId === CLOUDFRONT_ORIGIN_FACING || r.SourceSecurityGroupId); }
 });
 test('the voice task may call exactly one model', () => {
   const g = grants(on).filter(g => g.actions.some(a => a.startsWith('bedrock:')) && !g.name.startsWith('NewsFn') && !g.name.startsWith('Helpline') && !g.name.startsWith('IntakeFn') && !g.name.startsWith('TicketFn')); assert.equal(g.length, 1);
-  assert.equal(g[0].s.Resource, 'arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-2-5-sonic'); assert.match(g[0].name, /^VoiceTask/);
-  on.hasResourceProperties('AWS::ECS::TaskDefinition', { ContainerDefinitions: [Match.objectLike({ Environment: Match.arrayWith([{ Name: 'VOICE_MODEL_ID', Value: 'amazon.nova-2-5-sonic' }, { Name: 'ORIGINS', Value: Match.anyValue() }]) })] });
+  assert.match(JSON.stringify(g[0].s.Resource), /:bedrock:ap-northeast-1::foundation-model\/amazon\.nova-2-5-sonic/); assert.match(g[0].name, /^VoiceTask/);
+  on.hasResourceProperties('AWS::ECS::TaskDefinition', { ContainerDefinitions: [Match.objectLike({ Environment: Match.arrayWith([{ Name: 'VOICE_MODEL_ID', Value: 'amazon.nova-2-5-sonic' }, { Name: 'ORIGINS', Value: Match.anyValue() }, { Name: 'AWS_REGION', Value: REGION }, { Name: 'BEDROCK_REGION', Value: 'ap-northeast-1' }]) })] });
 });
-test('voice avoids the one zone CloudFront can’t reach', () => { const s = all(on, 'AWS::EC2::Subnet'); assert.equal(s.length, 4); for (const [, x] of s) { assert.match(x.Properties.AvailabilityZoneId, /^use1-az[12]$/); assert.equal(x.Properties.AvailabilityZone, undefined); } });
+test('voice names its two zones by id, so each account gets the same ones', () => { const s = all(on, 'AWS::EC2::Subnet'); assert.equal(s.length, 4); for (const [, x] of s) { assert.match(x.Properties.AvailabilityZoneId, /^apse2-az[13]$/); assert.equal(x.Properties.AvailabilityZone, undefined); } });

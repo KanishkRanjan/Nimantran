@@ -4,8 +4,9 @@ import { App } from 'aws-cdk-lib';
 import { Template, Match } from 'aws-cdk-lib/assertions';
 import { Nimantran } from '../lib/stack.js';
 import { PULL_MINUTES } from '../lib/risk.js';
+import { REGION } from '../lib/region.js';
 
-const t = Template.fromStack(new Nimantran(new App(), 'Nimantran', { env: { account: '111111111111', region: 'us-east-1' } }));
+const t = Template.fromStack(new Nimantran(new App(), 'Nimantran', { env: { account: '111111111111', region: REGION } }));
 const all = type => Object.entries(t.findResources(type));
 const fnNamed = prefix => all('AWS::Lambda::Function').find(([n]) => n.startsWith(prefix));
 const statements = prefix => all('AWS::IAM::Policy').filter(([n]) => n.startsWith(prefix)).flatMap(([, p]) => p.Properties.PolicyDocument.Statement);

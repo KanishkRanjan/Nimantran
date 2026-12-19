@@ -4,8 +4,9 @@ import { App } from 'aws-cdk-lib';
 import { Template } from 'aws-cdk-lib/assertions';
 import { Nimantran } from '../lib/stack.js';
 import { flowContent } from '../lib/connect.js';
+import { REGION } from '../lib/region.js';
 
-const stack = more => Template.fromStack(new Nimantran(new App(), 'Nimantran', { env: { account: '111111111111', region: 'us-east-1' }, ...more }));
+const stack = more => Template.fromStack(new Nimantran(new App(), 'Nimantran', { env: { account: '111111111111', region: REGION }, ...more }));
 const text = v => JSON.stringify(v);
 
 test('nothing Connect-related is created unless connect is on', () => {
@@ -45,7 +46,7 @@ test('Connect adds no IAM permission to any role, and the flow calls the helplin
   assert.ok(!text(after.findResources('AWS::IAM::Policy')).includes('connect:'));
   const flow = text(Object.values(after.findResources('AWS::Connect::ContactFlow'))[0].Properties.Content);
   assert.match(flow, /HelplineFn/); assert.match(flow, /abc123/);
-  const parsed = JSON.parse(flowContent('arn:aws:lambda:us-east-1:1:function:f', 'e1'));
+  const parsed = JSON.parse(flowContent('arn:aws:lambda:ap-southeast-2:1:function:f', 'e1'));
   assert.ok(parsed.Actions.every(a => parsed.Actions.some(b => b.Identifier === a.Transitions?.NextAction) || !a.Transitions?.NextAction));
   assert.ok(parsed.Actions.some(a => /AI helpline/.test(a.Parameters.Text ?? '')));
 });

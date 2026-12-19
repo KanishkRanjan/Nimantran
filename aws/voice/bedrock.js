@@ -2,7 +2,7 @@
 import { BedrockRuntimeClient, InvokeModelWithBidirectionalStreamCommand } from '@aws-sdk/client-bedrock-runtime';
 import { NodeHttp2Handler } from '@smithy/node-http-handler';
 
-export function bedrock({ region = 'us-east-1', model = 'amazon.nova-2-5-sonic', client } = {}) {
+export function bedrock({ region = 'ap-northeast-1', model = 'amazon.nova-2-5-sonic', client } = {}) {
   client ||= new BedrockRuntimeClient({ region, requestHandler: new NodeHttp2Handler({ requestTimeout: 300000, sessionTimeout: 300000, disableConcurrentStreams: false, maxConcurrentStreams: 20 }) });
   return async (input, abortSignal) => {
     const body = (async function* () { for await (const event of input) yield { chunk: { bytes: Buffer.from(JSON.stringify({ event })) } }; })();

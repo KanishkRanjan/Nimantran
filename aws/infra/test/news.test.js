@@ -7,8 +7,9 @@ import { Template } from 'aws-cdk-lib/assertions';
 import { Nimantran } from '../lib/stack.js';
 import { ROOT } from '../lib/pages.js';
 import { NEWS_MODEL } from '../lib/news.js';
+import { REGION } from '../lib/region.js';
 
-const t = Template.fromStack(new Nimantran(new App(), 'Nimantran', { env: { account: '111111111111', region: 'us-east-1' } }));
+const t = Template.fromStack(new Nimantran(new App(), 'Nimantran', { env: { account: '111111111111', region: REGION } }));
 const all = type => Object.entries(t.findResources(type));
 const fnName = all('AWS::Lambda::Function').find(([n]) => n.startsWith('NewsFn'))[0];
 const fn = t.findResources('AWS::Lambda::Function')[fnName].Properties;
@@ -23,18 +24,19 @@ test('news watch runs every 30 minutes from an EventBridge schedule', () => {
   t.hasResourceProperties('AWS::Lambda::Permission', { Principal: 'events.amazonaws.com', Action: 'lambda:InvokeFunction' });
 });
 test('the function has the model and the settings its code reads', () => {
-  assert.equal(fn.Environment.Variables.NEWS_MODEL_ID, 'us.amazon.nova-2-lite-v1:0'); assert.equal(NEWS_MODEL, 'us.amazon.nova-2-lite-v1:0');
+  assert.equal(fn.Environment.Variables.NEWS_MODEL_ID, 'global.amazon.nova-2-lite-v1:0'); assert.equal(NEWS_MODEL, 'global.amazon.nova-2-lite-v1:0');
   assert.equal(fn.Timeout, 300);
   const code = ['handler', 'watch', 'state', 'classify', 'feeds'].map(f => readFileSync(join(ROOT, 'aws/src/news', f + '.js'), 'utf8')).join('\n');
   for (const [, v] of code.matchAll(/process\.env\.(\w+)/g)) assert.ok(v in fn.Environment.Variables, v);
 });
-test('it may call only Nova 2 Lite, through the US inference profile, and nothing else on Bedrock', () => {
+test('it may call only Nova 2 Lite, through the global inference profile from Sydney, and nothing else on Bedrock', () => {
   const s = statements.filter(s => [s.Action].flat().some(a => a.startsWith('bedrock:')));
   assert.equal(s.length, 1); assert.deepEqual([s[0].Action].flat(), ['bedrock:InvokeModel']);
   const allowed = JSON.stringify(s[0].Resource);
-  assert.match(allowed, /inference-profile\/us\.amazon\.nova-2-lite-v1:0/);
-  for (const region of ['us-east-1', 'us-east-2', 'us-west-2']) assert.match(allowed, new RegExp(`${region}::foundation-model/amazon\\.nova-2-lite-v1:0`));
-  assert.equal(allowed.match(/foundation-model/g).length, 3);
+  assert.match(allowed, /:bedrock:ap-southeast-2:111111111111:inference-profile\/global\.amazon\.nova-2-lite-v1:0/);
+  assert.match(allowed, /:bedrock:ap-southeast-2::foundation-model\/amazon\.nova-2-lite-v1:0/);
+  assert.match(allowed, /:bedrock:::foundation-model\/amazon\.nova-2-lite-v1:0/);
+  assert.equal(allowed.match(/foundation-model/g).length, 2);
 });
 test('it sends events only to the default bus', () => {
   const [s] = holding('events:PutEvents'); assert.deepEqual([s.Action].flat(), ['events:PutEvents']);

@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { App } from 'aws-cdk-lib';
 import { Template, Match } from 'aws-cdk-lib/assertions';
 import { Nimantran } from '../lib/stack.js';
-import { MODEL, PROFILE, PROFILE_REGIONS, EMBEDDINGS, DIMENSIONS, GROUNDING, RELEVANCE, OTEL_LAYER, HELPLINE_PATHS } from '../lib/helpline.js';
+import { MODEL, PROFILE, EMBEDDINGS, DIMENSIONS, GROUNDING, RELEVANCE, HELPLINE_PATHS } from '../lib/helpline.js';
+import { REGION } from '../lib/region.js';
 
-const t = Template.fromStack(new Nimantran(new App(), 'Nimantran', { env: { account: '111111111111', region: 'us-east-1' } }));
+const t = Template.fromStack(new Nimantran(new App(), 'Nimantran', { env: { account: '111111111111', region: REGION } }));
 const all = type => Object.entries(t.findResources(type));
 const helplineFn = () => all('AWS::Lambda::Function').find(([n]) => n.startsWith('HelplineFn'));
 const statements = prefix => all('AWS::IAM::Policy').filter(([n]) => n.startsWith(prefix)).flatMap(([, p]) => p.Properties.PolicyDocument.Statement);
@@ -47,7 +48,8 @@ test('the helpline function may call only Nova 2 Lite, its guardrail and its own
   assert.deepEqual(bedrock.flatMap(actions).sort(), ['bedrock:ApplyGuardrail', 'bedrock:InvokeModel', 'bedrock:Retrieve', 'bedrock:StartIngestionJob']);
   const invoke = text(bedrock.find(x => actions(x).includes('bedrock:InvokeModel')).Resource);
   assert.match(invoke, new RegExp(`inference-profile/${PROFILE.replace(/[.:]/g, '\\$&')}`));
-  for (const region of PROFILE_REGIONS) assert.ok(invoke.includes(`arn:aws:bedrock:${region}::foundation-model/${MODEL}`) || invoke.includes(`:bedrock:${region}::foundation-model/${MODEL}`), region);
+  assert.equal(PROFILE, 'global.' + MODEL);
+  for (const region of [REGION, '']) assert.ok(invoke.includes(`:bedrock:${region}::foundation-model/${MODEL}`), region || 'global');
   assert.ok(!invoke.includes('*'), 'no wildcard model');
   assert.match(text(bedrock.find(x => actions(x).includes('bedrock:Retrieve')).Resource), /HelplineKnowledge/);
   assert.match(text(s.find(x => actions(x).includes('events:PutEvents')).Resource), /event-bus\/default/);
@@ -56,7 +58,7 @@ test('the helpline function may call only Nova 2 Lite, its guardrail and its own
 
 test('the helpline is traced with the OpenTelemetry layer and Transaction Search', () => {
   const [, f] = helplineFn();
-  assert.deepEqual(f.Properties.Layers, [OTEL_LAYER]);
+  assert.match(text(f.Properties.Layers), /:lambda:ap-southeast-2:615299751070:layer:AWSOpenTelemetryDistroJs:16/);
   assert.deepEqual(f.Properties.TracingConfig, { Mode: 'Active' });
   assert.equal(f.Properties.Environment.Variables.AWS_LAMBDA_EXEC_WRAPPER, '/opt/otel-instrument');
   assert.match(text(all('AWS::IAM::Role').find(([n]) => n.startsWith('HelplineFn'))[1].Properties.ManagedPolicyArns), /CloudWatchLambdaApplicationSignalsExecutionRolePolicy/);

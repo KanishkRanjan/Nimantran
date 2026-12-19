@@ -9,11 +9,9 @@ import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
 import { Secret } from 'aws-cdk-lib/aws-secretsmanager';
 import { READ } from './stack.js';
 import { ROOT } from './pages.js';
+import { ZONE_IDS, CLOUDFRONT_ORIGIN_FACING, VOICE_MODEL, VOICE_REGION } from './region.js';
 
-export const MODEL = 'amazon.nova-2-5-sonic', PORT = 8080;
-// AWS's own list of the addresses CloudFront calls origins from, in us-east-1. Check it with:
-// aws ec2 describe-managed-prefix-lists --filters Name=prefix-list-name,Values=com.amazonaws.global.cloudfront.origin-facing
-const CLOUDFRONT = 'pl-3b927c52';
+export const MODEL = VOICE_MODEL, PORT = 8080;
 
 // Live voice calls: CloudFront -> private load balancer -> one small Fargate task -> Bedrock.
 export function addVoice(stack, { live, can }) {
@@ -24,12 +22,11 @@ export function addVoice(stack, { live, can }) {
 
   // No NAT gateway: the task sits in a public subnet so it can reach AWS, but only the load balancer can reach it.
   const vpc = new ec2.Vpc(stack, 'Vpc', { maxAzs: 2, natGateways: 0, restrictDefaultSecurityGroup: false, subnetConfiguration: [{ name: 'task', subnetType: ec2.SubnetType.PUBLIC, cidrMask: 24 }, { name: 'alb', subnetType: ec2.SubnetType.PRIVATE_ISOLATED, cidrMask: 24 }] });
-  // CloudFront can't reach zone use1-az3, and letters like "us-east-1a" mean different zones in each account, so name the zones by id.
-  for (const subnets of [vpc.publicSubnets, vpc.isolatedSubnets]) subnets.forEach((s, i) => { s.node.defaultChild.availabilityZone = undefined; s.node.defaultChild.availabilityZoneId = ['use1-az1', 'use1-az2'][i]; });
+  for (const subnets of [vpc.publicSubnets, vpc.isolatedSubnets]) subnets.forEach((s, i) => { s.node.defaultChild.availabilityZone = undefined; s.node.defaultChild.availabilityZoneId = ZONE_IDS[i]; });
   vpc.addGatewayEndpoint('DynamoDb', { service: ec2.GatewayVpcEndpointAwsService.DYNAMODB });
   const albGroup = new ec2.SecurityGroup(stack, 'VoiceAlbGroup', { vpc, allowAllOutbound: false, description: 'CloudFront to voice load balancer' });
   const taskGroup = new ec2.SecurityGroup(stack, 'VoiceTaskGroup', { vpc, allowAllOutbound: false, description: 'Voice load balancer to voice task' });
-  albGroup.addIngressRule(ec2.Peer.prefixList(CLOUDFRONT), ec2.Port.tcp(80), 'CloudFront only');
+  albGroup.addIngressRule(ec2.Peer.prefixList(CLOUDFRONT_ORIGIN_FACING), ec2.Port.tcp(80), 'CloudFront only');
   albGroup.addEgressRule(taskGroup, ec2.Port.tcp(PORT), 'Voice task');
   taskGroup.addIngressRule(albGroup, ec2.Port.tcp(PORT), 'Load balancer only');
   taskGroup.addEgressRule(ec2.Peer.anyIpv4(), ec2.Port.tcp(443), 'AWS services');
@@ -38,13 +35,13 @@ export function addVoice(stack, { live, can }) {
   task.addContainer('voice', {
     image: ecs.ContainerImage.fromAsset(ROOT, { file: 'aws/voice/Dockerfile', platform: Platform.LINUX_ARM64, exclude: ['*', ...['package.json', 'src/event.js', 'web/plan.js', 'aws/src/store.js', 'aws/src/templates/*.js', 'aws/voice/*.js', 'aws/voice/package.json', 'aws/voice/package-lock.json', 'aws/voice/Dockerfile*'].map(f => '!' + f)] }),
     portMappings: [{ containerPort: PORT }], stopTimeout: Duration.seconds(30), readonlyRootFilesystem: true, // the server gives live calls 20 seconds to finish
-    environment: { TABLE: table.tableName, VOICE_SECRET_ARN: secret.secretArn, VOICE_MODEL_ID: MODEL, ORIGINS: 'https://' + cdn.distributionDomainName, AWS_REGION: stack.region, PORT: String(PORT) },
+    environment: { TABLE: table.tableName, VOICE_SECRET_ARN: secret.secretArn, VOICE_MODEL_ID: MODEL, ORIGINS: 'https://' + cdn.distributionDomainName, AWS_REGION: stack.region, BEDROCK_REGION: VOICE_REGION, PORT: String(PORT) },
     logging: ecs.LogDrivers.awsLogs({ streamPrefix: 'voice', logGroup: new LogGroup(stack, 'VoiceLogs', { retention: RetentionDays.TWO_WEEKS, removalPolicy: RemovalPolicy.DESTROY }) })
   });
   const role = { addToRolePolicy: p => task.addToTaskRolePolicy(p) };
   can(role, [...READ, 'dynamodb:PutItem'], table.tableArn);
   can(role, ['secretsmanager:GetSecretValue'], secret.secretArn);
-  can(role, ['bedrock:InvokeModel'] /* AWS checks this one for live streams too */, `arn:aws:bedrock:${stack.region}::foundation-model/${MODEL}`);
+  can(role, ['bedrock:InvokeModel'] /* AWS checks this one for live streams too */, stack.formatArn({ service: 'bedrock', region: VOICE_REGION, account: '', resource: 'foundation-model', resourceName: MODEL }));
 
   const service = new ecs.FargateService(stack, 'VoiceService', { cluster: new ecs.Cluster(stack, 'VoiceCluster', { vpc }), taskDefinition: task, desiredCount: 1, assignPublicIp: true, vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC }, securityGroups: [taskGroup], minHealthyPercent: 100, maxHealthyPercent: 200, circuitBreaker: { rollback: true }, healthCheckGracePeriod: Duration.seconds(30) });
   // Or the first task starts before it can fetch its image, and removing the stack pulls the internet away from a running task.
