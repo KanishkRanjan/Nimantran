@@ -21,6 +21,8 @@ Exact detail in [aws/DESIGN.md](../aws/DESIGN.md).
 | `E#<eventId>` | `NEWS#<storyId>` | matched story: headline, link, our summary, status, guest ids | risk |
 | `NEWS` | `URL#<hash>` | one article's sorted form, so the model sees it once; 7 days | risk |
 | `L#<ip-hash>` | ... | rate limits | core |
+| `E#<eventId>` | `ARRIVE#<guestId>` | table, room and VIP set by the hosts, location sharing consent, the gate they came in by; `ttl` copied from `META` ([aws/src/maps/ARRIVALS.md](../aws/src/maps/ARRIVALS.md)) | maps |
+| `E#<eventId>` | `FENCES` | which gate geofences were last written to Location Service | maps |
 | `LIVE#<eventId>` | `<connectionId>` | an open live connection: `role`, and for a guest `guestId` and `shard`. Expires after two hours ([aws/src/live/README.md](../aws/src/live/README.md)) | ui |
 | `U#<travellerId>` | `DOC#<docId>` | a forwarded invite card: `{ kind: 'invite', key, invite, at }`, every field `{ value, confidence, low }` ([aws/src/intake/README.md](../aws/src/intake/README.md)). `ttl` 7 days after its last session, or 90 days after upload | intake |
 

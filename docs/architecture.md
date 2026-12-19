@@ -48,7 +48,7 @@ Data         DynamoDB (events, guests, trips) · S3 (history tables, invites, ti
 | R7 | Guest helpline | `aws/src/helpline/`, served by `HelplineFn` to the guest page; calls through `aws/voice/` after R1 | Nova 2 Lite, Knowledge Bases on S3 Vectors with the event's own facts, Guardrails, OpenTelemetry traces in Transaction Search |
 | R8 | Directions | `aws/src/maps/directions.js` | host-marked gates and landmarks |
 | R9 | Re-plan workflow | `aws/src/flow/` | today's replan, approval and outreach |
-| R10 | Arrival alerts | `aws/src/maps/arrival.js` | today's `arrived` action |
+| R10 | Arrival alerts | `aws/src/maps/arrivals.js`, `web/arrive.js` | today's `arrived` action, plus a Location Service tracker and a geofence per gate ([ARRIVALS.md](../aws/src/maps/ARRIVALS.md)) |
 | R11 | Control room | `app/` (React, at `/room/`), `aws/src/live/` | today's host page, plus the live channel (API Gateway WebSocket at `/live`) |
 | R12 | Forward the ticket | `aws/src/intake/ticket.js` | `trainNumber()` in `web/fog.js`, `setTrip` in `Book` |
 | R13 | Shared pickups | `aws/src/maps/pickups.js` | `packCars()` in `web/plan.js` |

@@ -49,8 +49,8 @@ Write these down in the lane's `README.md` (`aws/src/<lane>/README.md`) as soon 
 ### maps
 
 - Venue, gates and host-marked landmarks per event. `directions(eventId, from)` returns a Google Maps link to the right gate plus spoken landmark steps.
-- Geofence entry emits `guest.arrived { eventId, guestId, gate }`.
-- Live positions for the control room map: `guest.location { eventId, guestId, lat, lng, simulated? }` while a guest shares their location, and `driver.location { eventId, driverId, lat, lng, simulated? }` for pickup cars. Only hosts receive them (`aws/src/live/README.md`).
+- Geofence entry emits `guest.arrived { eventId, guestId, gate, gateId, size, elder, vip, alert, simulated? }`, once per guest. Contract: [aws/src/maps/ARRIVALS.md](../aws/src/maps/ARRIVALS.md).
+- Live positions for the control room map: `guest.location { eventId, guestId, lat, lng, simulated? }` while a guest shares their location (R10), and `driver.location { eventId, driverId, lat, lng, simulated? }` for pickup cars. Only hosts receive them (`aws/src/live/README.md`).
 - Pickups: `groupPickups(arrivals)` returns cars, using Location Service `OptimizeWaypoints`.
 
 ### voice

@@ -9,7 +9,7 @@ export async function call(path, token, body) {
   const data = await r.json().catch(() => ({})); if (!r.ok) throw new ApiError(r.status, data.error || 'Something went wrong. Try again.'); return data;
 }
 // What this server can do beyond the basic book. Only the AWS one says anything here; a failed check just means no extras for now.
-let can; export const extras = () => can ||= call('/api/health').then(h => ({ aws: h.aws === true, voice: h.aws === true && h.voice === true, live: h.aws === true && h.live === true, helpline: h.aws === true && h.helpline === true }), () => { can = null; return {}; });
+let can; export const extras = () => can ||= call('/api/health').then(h => ({ aws: h.aws === true, voice: h.aws === true && h.voice === true, live: h.aws === true && h.live === true, helpline: h.aws === true && h.helpline === true, arrivals: h.aws === true && h.arrivals === true }), () => { can = null; return {}; });
 let t; export function toast(m) { const el = $('#toast'); el.textContent = m; el.classList.add('on'); clearTimeout(t); t = setTimeout(() => el.classList.remove('on'), 3800); }
 // Times are stored as Indian time, whatever the phone is set to.
 export function when(s, lang = 'en', o = { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) {

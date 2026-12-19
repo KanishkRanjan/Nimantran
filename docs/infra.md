@@ -40,7 +40,7 @@ From the PRD. A lane that wants a service not on this list asks first in its PR.
 | core | DynamoDB, Lambda, API Gateway, CloudFront, S3 |
 | flow | Step Functions, SQS, EventBridge Scheduler, Polly |
 | risk | Lambda, S3 (history tables), EventBridge (schedules for feed pulls), Bedrock (Nova 2 Lite for news sorting) |
-| maps | Amazon Location Service (places, routes, `OptimizeWaypoints`, trackers, geofences) |
+| maps | Amazon Location Service (places, routes, `OptimizeWaypoints`, trackers, geofences). Arrivals (`aws/infra/lib/arrivals.js`): tracker `<stack>-guests` linked to geofence collection `<stack>-venues`, `ArrivalFn` on the geofence ENTER event; env `TRACKER` and `FENCES` on ApiFn |
 | voice | Bedrock (Nova Sonic, Nova 2 Lite), Bedrock Knowledge Bases on S3 Vectors, Bedrock Guardrails, the helpline's own Lambda and S3 facts bucket (`aws/infra/lib/helpline.js`), X-Ray Transaction Search and Application Signals with the OpenTelemetry layer, AWS End User Messaging Social and SNS for WhatsApp (`aws/infra/lib/whatsapp.js`, only with `-c whatsappWaba/whatsappPhone/whatsappNumber`), AgentCore (Memory), Fargate, AWS End User Messaging (WhatsApp), Amazon Connect, Nova Act |
 | intake | Bedrock Data Automation, S3, Amazon Location Service (place search for venues, routes with traffic for clashes) |
 | ui | CloudFront, S3, and the live channel: API Gateway WebSocket at `/live`, `LiveConnectFn`, `LiveFn` on the table stream and an EventBridge rule; the Amazon Location map key for the control room (`aws/infra/lib/ui.js`). `npm run deploy` builds `app/` and uploads it to `/room/` |

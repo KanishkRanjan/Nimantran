@@ -51,9 +51,9 @@ describe('the live feed', () => {
   });
   test('an arrival becomes an alert and takes the guest off the map', () => {
     let s = feed(emptyFeed, event('guest.location', { guestId: 'g1', lat: 24.6, lng: 73.7 }));
-    s = feed(s, event('guest.arrived', { guestId: 'g1', gate: 2 }), guests);
+    s = feed(s, event('guest.arrived', { guestId: 'g1', gate: 'Gate 2' }), guests);
     expect(s.positions).toEqual({});
-    expect(s.alerts.map(a => a.text)).toEqual(['Nani ji just reached gate 2']);
+    expect(s.alerts.map(a => a.text)).toEqual(['Nani ji just reached Gate 2']);
   });
   test('simulated alerts are marked, unknown kinds and nudges change nothing, and the list is capped', () => {
     const s = feed(emptyFeed, event('radar.planb', { guestIds: ['g2'], simulated: true }));

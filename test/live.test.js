@@ -47,8 +47,9 @@ test('a burst of nudges reloads once', () => {
 test('lane events read as one line for the hosts, with simulated feeds labelled', () => {
   const guests = [{ id: 'g1', name: 'Nani ji' }];
   const event = (kind, detail) => ({ type: 'event', kind, detail });
-  assert.equal(headline(event('guest.arrived', { guestId: 'g1', gate: 2 }), guests), 'Nani ji just reached gate 2');
-  assert.equal(headline(event('guest.arrived', { guestId: 'zz' }), guests), 'A guest just reached');
+  assert.equal(headline(event('guest.arrived', { guestId: 'g1', gate: 'Gate 2' }), guests), 'Nani ji just reached Gate 2');
+  assert.equal(headline(event('guest.arrived', { guestId: 'g1', gate: 'Gate 2', simulated: true }), guests), 'Nani ji just reached Gate 2 (simulated walk)');
+  assert.equal(headline(event('guest.arrived', { guestId: 'zz' }), guests), 'A guest just reached the venue');
   assert.equal(headline(event('host.alert', { kind: 'replan.drafted', guestIds: ['g1'], simulated: true }), guests), 'A new travel plan is drafted for 1 household (simulated). Open it to approve.');
   assert.equal(headline(event('host.alert', { kind: 'late.arrival', guestId: 'g1', arr: '2027-01-11T20:00' }), guests), 'Nani ji will now arrive after the first session starts. Ring them.');
   assert.equal(headline(event('news.match', { story: { headline: 'Fog delays trains', status: 'reported' } })), 'Reported: Fog delays trains');

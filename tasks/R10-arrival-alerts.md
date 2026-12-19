@@ -15,6 +15,8 @@ When a guest enters the venue geofence, send their table, room and the next sess
 
 Guests tap "We've reached" (`guestAct(token, 'arrived')`); hosts can mark arrival.
 
+Built in this task: a Location Service tracker linked to a geofence per gate, consent-based location sharing on the guest page, `ArrivalFn` on the geofence ENTER event, the welcome card, the host's table, room and VIP fields, the buzz, and a simulated walk for the demo. Contract: [aws/src/maps/ARRIVALS.md](../aws/src/maps/ARRIVALS.md).
+
 ## Build
 
 - Location Service tracker and a geofence per venue. Location only after consent, only on travel days, stopped at arrival.
