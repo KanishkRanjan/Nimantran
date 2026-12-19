@@ -13,6 +13,7 @@ Start at [../AGENTS.md](../AGENTS.md).
 | [data-model.md](data-model.md) | When you add a table item or rename `wedding` to `event` |
 | [infra.md](infra.md) | When you add an AWS resource |
 | [decisions.md](decisions.md) | When something seems odd. Add to it when you decide something |
+| [writeup.md](writeup.md) | Before submitting: the draft text for the submission form |
 | [fog-data.md](fog-data.md) | When you touch `web/fog.js` or say anything about fog cancellations |
 
 Package docs: [aws/README.md](../aws/README.md) (deploy, cost), [aws/DESIGN.md](../aws/DESIGN.md) (AWS contract), [aws/src/flow/README.md](../aws/src/flow/README.md), [aws/voice/README.md](../aws/voice/README.md).
