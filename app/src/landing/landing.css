@@ -25,8 +25,8 @@
 .lp-facts li { display: flex; align-items: center; gap: 8px; }
 .lp-facts li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--genda); box-shadow: 0 0 0 3px rgba(245, 124, 31, .18); }
 .lp-hero-art { position: relative; min-height: 520px; }
-.lp-hero-book { width: calc(100% - 110px); padding-top: 8px; }
-.lp-hero-phone { position: absolute; right: 0; top: 76px; width: min(220px, 34%); }
+.lp-hero-book { width: calc(100% - 196px); padding-top: 8px; }
+.lp-hero-phone { position: absolute; right: 0; top: 120px; width: min(220px, 34%); }
 [data-enter] { animation: lp-enter .8s var(--ease) both; }
 .lp-hero-art[data-enter] { animation-delay: .12s; }
 @keyframes lp-enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
