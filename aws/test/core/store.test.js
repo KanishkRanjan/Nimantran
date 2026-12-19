@@ -18,8 +18,9 @@ test('800 full households are added and approved, each in one transaction', asyn
   const guests = await read(id, b => b.guests()); assert.equal(guests.length, 800); assert.equal(guests.filter(g => g.plan.option).length, 750); assert.equal(guests.filter(g => g.plan.state === 'help').length, 50);
   assert.equal((await dump(id)).find(i => i.sk === 'OUT#' + r).guestIds.length, 800);
   // Moving the date resets the erase date on everything at once.
-  await act(id, 'event.save', details({ start: ist(200) })); const ttls = new Set((await dump(id)).filter(i => !i.sk.startsWith('OUT#')).map(i => i.ttl)); assert.equal(ttls.size, 1);
-  assert.equal([...ttls][0], Date.parse(ist(200) + ':00+05:30') / 1000 + 90 * 86400);
+  const moved = ist(200);
+  await act(id, 'event.save', details({ start: moved })); const ttls = new Set((await dump(id)).filter(i => !i.sk.startsWith('OUT#')).map(i => i.ttl)); assert.equal(ttls.size, 1);
+  assert.equal([...ttls][0], Date.parse(moved + ':00+05:30') / 1000 + 90 * 86400);
   await removeBook(id); assert.deepEqual(await dump(id), []);
 });
 
