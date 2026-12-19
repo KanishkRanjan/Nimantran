@@ -3,6 +3,8 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { pins, centre } from './room.js';
 
+export const sendOrigin = url => ({ url, referrerPolicy: 'origin' });
+
 export function PinList({ list, words }) {
   if (!list.length) return <p className="quiet">{words.noPlaces}</p>;
   return (
@@ -28,7 +30,7 @@ export function RoomMap({ style, places, positions, guests, words, load = () => 
       maplibre.setWorkerUrl(workerUrl);
       lib.current = maplibre;
       const { lng, lat, zoom } = centre(places);
-      map.current = new maplibre.Map({ container: box.current, style, center: [lng, lat], zoom, attributionControl: { compact: true } });
+      map.current = new maplibre.Map({ container: box.current, style, center: [lng, lat], zoom, attributionControl: { compact: true }, transformRequest: sendOrigin });
     });
     return () => { gone = true; map.current?.remove(); map.current = null; };
   }, [style]);
