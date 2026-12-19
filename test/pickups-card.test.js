@@ -34,11 +34,18 @@ const card = {
 
 test('the weather card says it is not a forecast and lists figures, plan and sources', () => {
   const html = weatherCardHtml(card);
-  assert.match(html, /Not a forecast\./); assert.match(html, /Typical day high<\/b>: 17\.2 °C<small>Open-Meteo/); assert.match(html, /Bring a warm jacket\./);
+  assert.match(html, /Not a forecast\./); assert.match(html, /Typical day high<\/b><span>17\.2 °C<\/span><small>Open-Meteo/); assert.match(html, /Bring a warm jacket\./);
   assert.match(html, /For 120 people, outdoor evening/); assert.match(html, /264 blankets/); assert.match(html, /href="https:\/\/imdpune\.gov\.in\/Reports\/glossary\.pdf"/);
   assert.match(html, /Hall &lt;x&gt;/); assert.match(html, /IMD &quot;glossary&quot;/);
 });
 
 test('an indoor plan says indoors', () => {
   assert.match(weatherCardHtml({ ...card, cold: { ...card.cold, outdoor: false } }), /indoors/);
+});
+
+test('the weather slot keeps the last result so a redraw can put it back', async () => {
+  const { weatherSlot } = await import('../web/weather-card.js');
+  const card = { notice: 'n', place: { name: 'Agra' }, dates: { from: '2026-12-26', to: '2026-12-27' }, figures: [], packing: { text: 'Warm layers', source: { name: 'IMD' } }, cold: { headcount: 40, outdoor: true, figures: [] }, sources: [] };
+  assert.match(weatherSlot(card), /^<div id="weatherslot"><div class="wx">.*Warm layers/);
+  assert.equal(weatherSlot(null), '<div id="weatherslot"></div>');
 });
