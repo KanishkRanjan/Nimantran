@@ -30,6 +30,7 @@ export function addIntake(stack, { bucket, fn, can }) {
   can(read, ['bedrock:InvokeDataAutomationAsync'], project.attrProjectArn, ...PROFILE_REGIONS.map(profile));
   can(read, ['bedrock:GetDataAutomationStatus'], stack.formatArn({ service: 'bedrock', resource: 'data-automation-invocation', resourceName: '*' }));
   can(read, ['geo-places:SearchText'], stack.formatArn({ service: 'geo-places', account: '', resource: 'provider', resourceName: 'default' }));
+  can(read, ['geo-routes:CalculateRoutes'], stack.formatArn({ service: 'geo-routes', account: '', resource: 'provider', resourceName: 'default' }));
 
   stack.intake = { bucket: cards, read, project };
   new CfnOutput(stack, 'IntakeBucket', { value: cards.bucketName });
