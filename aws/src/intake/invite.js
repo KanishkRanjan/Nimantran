@@ -29,7 +29,7 @@ const resultPrefix = ({ travellerId, docId }) => `bda/${travellerId}/${docId}/`;
 const s3Uri = key => `s3://${env('INTAKE_BUCKET')}/${key}`;
 const fromUri = uri => { const m = /^s3:\/\/([^/]+)\/(.+)$/.exec(uri); if (!m) throw new Error('Not an S3 address'); return { Bucket: m[1], Key: m[2] }; };
 
-function checkFile(file) {
+export function checkFile(file) {
   need(ID.test(file.travellerId || ''), 'travellerId must be letters, digits or -');
   need(ID.test(file.docId || ''), 'docId must be letters, digits or -');
   need(TYPES[file.type], 'A card must be a PDF, JPEG or PNG');
@@ -49,7 +49,7 @@ async function readJson(uri) {
   return JSON.parse(await Body.transformToString());
 }
 
-async function extract(file) {
+export async function extract(file) {
   const { invocationArn } = await io.bda.send(new InvokeDataAutomationAsyncCommand({
     clientToken: file.docId,
     inputConfiguration: { s3Uri: s3Uri(file.key) },
@@ -147,7 +147,7 @@ export async function saveInvite(file, invite, state = 'read') {
   await io.ddb.send(new PutCommand({ TableName: TABLE, Item: { pk: 'U#' + travellerId, sk: 'DOC#' + docId, kind: 'invite', state, key, invite, at: now, ttl: invite ? expiry(invite, now) : Math.floor(now / 1000) + KEEP_UNDATED_DAYS * DAY_SECONDS } }));
 }
 
-const log = (name, more) => console.log(JSON.stringify({ event: name, ...more }));
+export const log = (name, more) => console.log(JSON.stringify({ event: name, ...more }));
 
 export async function handler(event) {
   const file = checkFile(event);

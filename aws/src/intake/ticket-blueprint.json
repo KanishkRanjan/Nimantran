@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "A train or flight ticket or booking confirmation, in English or Hindi. It carries a booking reference (PNR), a train or flight number, the stations or airports travelled between, and the departure and arrival times.",
+  "class": "Travel ticket",
+  "type": "object",
+  "properties": {
+    "pnr": { "type": "string", "inferenceType": "explicit", "instruction": "The PNR or booking reference exactly as printed, without spaces" },
+    "number": { "type": "string", "inferenceType": "explicit", "instruction": "The train number (five digits) or the flight number (airline code and digits, for example 6E2045) exactly as printed, without the train or flight name" },
+    "from": { "type": "string", "inferenceType": "explicit", "instruction": "The station or airport the journey starts from, as printed" },
+    "to": { "type": "string", "inferenceType": "explicit", "instruction": "The station or airport the journey ends at, as printed" },
+    "departure": { "type": "string", "inferenceType": "inferred", "instruction": "When the journey leaves the starting place, as local date and time in the form YYYY-MM-DDTHH:mm. Read Devanagari numerals and Hindi month names. No time zone" },
+    "arrival": { "type": "string", "inferenceType": "inferred", "instruction": "When the journey reaches the end place, in the same form as departure. If only a time is printed, use the date it falls on after departure" }
+  }
+}

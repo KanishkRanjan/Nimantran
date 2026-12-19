@@ -6,7 +6,7 @@ import { App } from 'aws-cdk-lib';
 import { Template, Match } from 'aws-cdk-lib/assertions';
 import { Nimantran } from '../lib/stack.js';
 import { ROOT } from '../lib/pages.js';
-import { blueprintSchema, KEEP_CARD_DAYS, PROFILE_REGIONS } from '../lib/intake.js';
+import { blueprintSchema, ticketBlueprintSchema, KEEP_CARD_DAYS, PROFILE_REGIONS } from '../lib/intake.js';
 
 const t = Template.fromStack(new Nimantran(new App(), 'Nimantran', { env: { account: '111111111111', region: 'us-east-1' } }));
 const all = type => Object.entries(t.findResources(type));
@@ -20,10 +20,10 @@ test('the invite blueprint is the one in aws/src/intake, as a document blueprint
 });
 
 test('the project uses the blueprint and reads photos of cards as documents', () => {
-  const [[blueprint]] = all('AWS::Bedrock::Blueprint');
+  const blueprint = named('AWS::Bedrock::Blueprint', 'InviteBlueprint')[0][0], ticketBlueprint = named('AWS::Bedrock::Blueprint', 'TicketBlueprint')[0][0];
   t.hasResourceProperties('AWS::Bedrock::DataAutomationProject', {
     ProjectName: 'nimantran-invite-cards',
-    CustomOutputConfiguration: { Blueprints: [{ BlueprintArn: { 'Fn::GetAtt': [blueprint, 'BlueprintArn'] }, BlueprintStage: 'LIVE' }] },
+    CustomOutputConfiguration: { Blueprints: [blueprint, ticketBlueprint].map(b => ({ BlueprintArn: { 'Fn::GetAtt': [b, 'BlueprintArn'] }, BlueprintStage: 'LIVE' })) },
     OverrideConfiguration: { ModalityRouting: { jpeg: 'DOCUMENT', png: 'DOCUMENT' } }
   });
 });
@@ -60,7 +60,19 @@ test('the reader holds exactly the permissions it needs, each on its own resourc
   for (const r of statements().flatMap(s => [s.Resource].flat())) assert.notEqual(r, '*');
 });
 
-test('no other function can read the forwarded cards', () => {
-  const others = all('AWS::IAM::Policy').filter(([n]) => !n.startsWith('IntakeFn')).flatMap(([, p]) => p.Properties.PolicyDocument.Statement);
+test('only the invite and ticket readers can read the forwarded cards', () => {
+  const others = all('AWS::IAM::Policy').filter(([n]) => !n.startsWith('IntakeFn') && !n.startsWith('TicketFn')).flatMap(([, p]) => p.Properties.PolicyDocument.Statement);
   assert.ok(!others.some(s => /Cards/.test(JSON.stringify(s.Resource)) && [s.Action].flat().some(a => a.startsWith('s3:Get'))));
+});
+
+test('the ticket blueprint is the one in aws/src/intake and sits in the same project', () => {
+  t.hasResourceProperties('AWS::Bedrock::Blueprint', { BlueprintName: 'nimantran-travel-ticket', Type: 'DOCUMENT', Schema: ticketBlueprintSchema() });
+});
+
+test('the ticket reader has the same time, settings and a exact permissions it needs and no place search', () => {
+  const [[, fn]] = named('AWS::Lambda::Function', 'TicketFn'), vars = fn.Properties.Environment.Variables;
+  assert.equal(fn.Properties.Timeout, 300);
+  for (const v of ['TABLE', 'INTAKE_BUCKET', 'INTAKE_PROJECT_ARN', 'INTAKE_PROFILE_ARN']) assert.ok(vars[v], v);
+  const actions = named('AWS::IAM::Policy', 'TicketFn').flatMap(([, p]) => p.Properties.PolicyDocument.Statement).flatMap(s => [s.Action].flat()).filter(a => !/^(logs|xray):/.test(a)).sort();
+  assert.deepEqual(actions, ['bedrock:GetDataAutomationStatus', 'bedrock:InvokeDataAutomationAsync', 'dynamodb:PutItem', 's3:GetObject', 's3:PutObject']);
 });
