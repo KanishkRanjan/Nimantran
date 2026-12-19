@@ -21,5 +21,5 @@ export function siteHeaders() {
 export function pagesCode(files = [...siteFiles(), ...roomFiles()]) {
   const headers = { ...siteHeaders(), 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' };
   const notFound = { statusCode: 404, statusDescription: 'Not Found', headers: Object.fromEntries(Object.entries(headers).map(([k, value]) => [k, { value }])), body: { encoding: 'text', data: readFileSync(join(WEB, '404.html'), 'utf8') } };
-  return edge('pages.js').replace('__FILES__', () => JSON.stringify(files)).replace('__NOT_FOUND__', () => JSON.stringify(notFound));
+  return edge('pages.js').replace('__ROUTE__', () => edge('route.js').replace(/^export /m, '')).replace('__FILES__', () => JSON.stringify(files)).replace('__NOT_FOUND__', () => JSON.stringify(notFound));
 }

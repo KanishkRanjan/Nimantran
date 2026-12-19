@@ -89,7 +89,5 @@ function addTransactionSearch(stack) {
   const allow = action => cr.AwsCustomResourcePolicy.fromStatements([new iam.PolicyStatement({ actions: [`xray:${action}`], resources: ['*'] })]);
   const destination = new cr.AwsCustomResource(stack, 'TransactionSearch', { onUpdate: xrayCall('UpdateTraceSegmentDestination', { Destination: 'CloudWatchLogs' }), policy: allow('UpdateTraceSegmentDestination'), installLatestAwsSdk: false });
   destination.node.addDependency(policy);
-  const indexing = new cr.AwsCustomResource(stack, 'TransactionSearchIndexing', { onUpdate: xrayCall('UpdateIndexingRules', { Name: 'Default', Rule: { Probabilistic: { DesiredSamplingPercentage: TRACE_PERCENT } } }), policy: allow('UpdateIndexingRules'), installLatestAwsSdk: false });
-  indexing.node.addDependency(destination);
   new signals.CfnDiscovery(stack, 'ApplicationSignals', {});
 }

@@ -38,7 +38,8 @@ export function addUi(stack, { fn, can, live }) {
   new events.Rule(stack, 'LaneEventsToLive', { description: 'Every lane event reaches the hosts watching that event', eventPattern: { source: events.Match.prefix('nimantran.') }, targets: [new targets.LambdaFunction(fanout, { retryAttempts: 2, maxEventAge: STALE_AFTER })] });
 
   api.addEnvironment('LIVE', 'on');
-  cdn.addBehavior(`/${LIVE_PATH}`, new origins.HttpOrigin(`${socket.apiId}.execute-api.${stack.region}.${stack.urlSuffix}`, { protocolPolicy: cf.OriginProtocolPolicy.HTTPS_ONLY }), { ...live, originRequestPolicy: cf.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER });
+  stack.liveUrl = stage.url; stack.liveOrigin = `wss://${socket.apiId}.execute-api.${stack.region}.${stack.urlSuffix}`;
+  if (cdn) cdn.addBehavior(`/${LIVE_PATH}`, new origins.HttpOrigin(`${socket.apiId}.execute-api.${stack.region}.${stack.urlSuffix}`, { protocolPolicy: cf.OriginProtocolPolicy.HTTPS_ONLY }), { ...live, originRequestPolicy: cf.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER });
   addMapKey(stack);
   stack.alarm('LiveErrorAlarm', fanout.metricErrors({ period: Duration.minutes(5) }), 'Live updates are failing: pages still work, but need a refresh.', 3);
 }
@@ -47,7 +48,7 @@ function addMapKey(stack) {
   const { api, cdn } = stack;
   const key = new location.CfnAPIKey(stack, 'MapKey', {
     keyName: `${stack.stackName}-control-room-map`, description: 'Lets the control room page load Amazon Location map tiles, from this site only', noExpiry: true, forceDelete: true,
-    restrictions: { allowActions: MAP_ACTIONS, allowResources: [`arn:${stack.partition}:geo-maps:${stack.region}::provider/default`], allowReferers: [`https://${cdn.distributionDomainName}/*`] },
+    restrictions: { allowActions: MAP_ACTIONS, allowResources: [`arn:${stack.partition}:geo-maps:${stack.region}::provider/default`], allowReferers: [`${stack.siteOrigin ?? 'https://' + cdn.distributionDomainName}/*`] },
   });
   const value = new cr.AwsCustomResource(stack, 'MapKeyValue', {
     onUpdate: { service: 'Location', action: 'DescribeKey', parameters: { KeyName: key.keyName }, physicalResourceId: cr.PhysicalResourceId.of(key.attrKeyArn) },

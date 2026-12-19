@@ -35,6 +35,7 @@ test('with a map style it draws Amazon Location tiles, centred on the main gate,
   const map = lib.made.maps[0];
   expect(map.options).toMatchObject({ style: 'https://maps.example/style', center: [73.7, 24.6], zoom: 15 });
   expect(lib.made.worker).toMatch(/maplibre-gl-worker/);
+  expect(map.options.transformRequest('https://maps.geo.example/v2/tiles/1/2/3?key=k')).toEqual({ url: 'https://maps.geo.example/v2/tiles/1/2/3?key=k', referrerPolicy: 'origin' });
   rerender(<RoomMap style="https://maps.example/style" places={places} positions={positions} guests={guests} words={WORDS} load={lib.load} />);
   const live = lib.made.markers.filter(m => !m.gone);
   expect(live.map(m => [m.element.className, m.at])).toEqual([['pin gate', [73.7, 24.6]], ['pin guest simulated', [73.71, 24.61]]]);

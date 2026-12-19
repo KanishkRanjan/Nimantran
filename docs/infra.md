@@ -5,6 +5,7 @@ Everything runs on AWS in `ap-southeast-2` (Sydney), created by one CDK stack na
 ## Ground rules
 
 - Region `ap-southeast-2` for everything, set once in `aws/infra/lib/region.js`. The team's AWS account may only use Sydney (see [decisions.md](decisions.md)). Two calls leave it: Nova 2 Lite through its `global.` inference profile, and live voice to Nova Sonic in `ap-northeast-1` (Tokyo), because Sydney doesn't offer Nova Sonic. Card and ticket reading uses the `apac.data-automation-v1` profile.
+- CloudFront is the default front door. `-c cdn=false` swaps it for API Gateway serving the pages (see [aws/README.md](../aws/README.md#without-cloudfront)), for accounts AWS hasn't verified for CloudFront yet.
 - A new resource that needs a region-specific value (a zone id, a prefix list, a layer ARN, a model id) takes it from `region.js`, never a literal.
 - Serverless first: Lambda, Step Functions, EventBridge Scheduler, DynamoDB on demand, S3, API Gateway HTTP API, CloudFront. Anything that bills by the hour (Fargate, load balancers, Connect numbers) sits behind a CDK context flag that defaults to off, as `voice=true` does today.
 - Every resource is in CDK. Nothing is created by hand in the console, not even "just to try". If you tried something by hand, delete it and write it in CDK.

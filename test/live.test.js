@@ -59,3 +59,15 @@ test('lane events read as one line for the hosts, with simulated feeds labelled'
   assert.equal(headline(event('radar.due', {})), '');
   assert.equal(headline({ type: 'book' }), '');
 });
+
+test('pages served without CloudFront name the live address in a meta tag, and it wins over the page host', async () => {
+  const { liveUrl } = await import('../web/live.js');
+  const page = content => ({ querySelector: q => q === 'meta[name="nimantran-live"]' ? { content } : null });
+  assert.equal(liveUrl({ protocol: 'https:', host: 'abc.execute-api.ap-southeast-2.amazonaws.com' }, page('wss://xyz.execute-api.ap-southeast-2.amazonaws.com/live')), 'wss://xyz.execute-api.ap-southeast-2.amazonaws.com/live');
+  assert.equal(liveUrl({ protocol: 'https:', host: 'example.test' }, page('')), 'wss://example.test/live');
+  assert.equal(liveUrl({ protocol: 'http:', host: 'localhost:4331' }, undefined), 'ws://localhost:4331/live');
+  const opened = [];
+  class Socket { constructor(url) { opened.push(url); } close() {} }
+  follow({ role: 'host', eventId: 'e', token: 't', on() {}, Socket, where: { protocol: 'https:', host: 'h' }, page: page('wss://live.test/live') })();
+  assert.deepEqual(opened, ['wss://live.test/live']);
+});

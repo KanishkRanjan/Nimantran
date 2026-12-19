@@ -64,6 +64,14 @@ The smoke test makes a book, runs the whole journey and erases it. It can hit th
 
 To watch recovery: approve a plan, press the crash switch on the family page, and see households go back on the queue. It switches itself off after 60 seconds. To see households time out without waiting hours, deploy with `npm run deploy -- -c waitSeconds=120`, then deploy normally afterwards.
 
+## Without CloudFront
+
+A new AWS account may be refused CloudFront until AWS Support verifies it ("Your account must be verified before you can add new CloudFront resources"). Until then, deploy with:
+
+    npm run deploy -- -c cdn=false
+
+API Gateway then serves the pages too: `SiteFn` (`aws/src/site/handler.js`) reads them from the site bucket, adds the same security headers, and tells each page the live-updates address in a `nimantran-live` meta tag. The site address is the API's own `https://….execute-api.ap-southeast-2.amazonaws.com` URL. Live voice needs CloudFront, so `--voice` is refused with `cdn=false`. CloudFront uses price class 200, the cheapest one that has edge locations in India. Once AWS verifies the account, a plain `npm run deploy` puts CloudFront back and gives a new `….cloudfront.net` address.
+
 ## Voice on and off
 
     npm run deploy -- --voice     # on

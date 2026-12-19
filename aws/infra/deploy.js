@@ -30,5 +30,5 @@ for (const type of new Set(siteFiles().map(f => extname(f)))) run('aws', ['s3', 
 run('aws', ['s3', 'sync', WEB, bucket, '--delete', '--size-only', '--only-show-errors', '--exclude', '_headers', '--exclude', '.*', '--exclude', '*/.*', '--exclude', ROOM_PATH.slice(1) + '/*']);
 for (const type of new Set(roomFiles().map(f => extname(f)))) run('aws', ['s3', 'cp', ROOM, bucket + ROOM_PATH, '--recursive', '--only-show-errors', '--exclude', '*', '--include', '*' + type, '--content-type', TYPES[type], '--cache-control', type === '.html' ? PAGE : IMMUTABLE]);
 run('aws', ['s3', 'sync', ROOM, bucket + ROOM_PATH, '--delete', '--size-only', '--only-show-errors']);
-run('aws', ['cloudfront', 'create-invalidation', '--distribution-id', out.DistributionId, '--paths', '/*', '--query', 'Invalidation.Status', '--output', 'text']);
+if (out.DistributionId) run('aws', ['cloudfront', 'create-invalidation', '--distribution-id', out.DistributionId, '--paths', '/*', '--query', 'Invalidation.Status', '--output', 'text']);
 console.log(`\nLive: ${out.SiteUrl}\nCheck it: node test/smoke.js ${out.SiteUrl}`);

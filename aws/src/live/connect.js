@@ -25,7 +25,9 @@ async function admit({ role, eventId, token }) {
 
 const header = (event, name) => Object.entries(event.headers ?? {}).find(([k]) => k.toLowerCase() === name)?.[1];
 
-export async function handler(event, context, now = Date.now()) {
+export const handler = event => admitConnection(event, Date.now());
+
+export async function admitConnection(event, now) {
   const asked = credentials(header(event, 'sec-websocket-protocol'));
   const who = asked && await admit(asked).catch(e => { if (e instanceof Problem) return null; throw e; });
   if (!who) return { statusCode: 403 };
