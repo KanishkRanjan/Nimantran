@@ -1,4 +1,4 @@
-import { Problem } from '../../../src/wedding.js';
+import { Problem } from '../../../src/event.js';
 import { answer } from './answer.js';
 
 export const NO_ANSWER = 'Sorry, the helpline can’t answer just now. Please ring the family.';

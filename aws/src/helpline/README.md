@@ -114,7 +114,7 @@ Nova Act availability (checked 18 Dec 2026): the SDK is Python only (`pip instal
 
 `aws/infra/lib/connect.js`, behind `-c connect=true` (default off: a Connect instance and number bill while they exist). Options: `-c connectCountry=US` (default US) and `-c connectEvent=<eventId>`.
 
-- Creates one Connect instance (inbound calls only), a contact flow that says it is an AI helpline, calls `HelplineFn`, and speaks the reply, the Lambda association, and one DID phone number in the chosen country.
+- Creates one Connect instance (inbound calls only, alias `<stack>-helpline-<account>`, since a Connect-managed instance needs one and the alias must be unique), a contact flow that says it is an AI helpline, calls `HelplineFn`, and speaks the reply, the Lambda association, and one DID phone number in the chosen country.
 - `HelplineFn` is the same agent: `connect-call.js` takes the flow's `{ eventId, question, guestId }` and calls `answer()` with `channel: 'call'`. Returns `{ text, handover, emergency }` as strings.
 - Least privilege: Connect gets only a resource-based `lambda:InvokeFunction` on `HelplineFn`, for that instance's ARN and this account. No IAM role is added.
 - India is refused in CDK. Indian numbers are hard on Connect and need AWS Support.

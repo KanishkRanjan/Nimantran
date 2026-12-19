@@ -20,6 +20,8 @@ test('with the flag there is one instance, one flow, and one number in the US by
   for (const type of ['AWS::Connect::Instance', 'AWS::Connect::ContactFlow', 'AWS::Connect::PhoneNumber', 'AWS::Connect::IntegrationAssociation']) t.resourceCountIs(type, 1);
   t.hasResourceProperties('AWS::Connect::PhoneNumber', { CountryCode: 'US', Type: 'DID' });
   t.hasResourceProperties('AWS::Connect::Instance', { Attributes: { InboundCalls: true, OutboundCalls: false } });
+  const [instance] = Object.values(t.findResources('AWS::Connect::Instance'));
+  assert.deepEqual(instance.Properties.InstanceAlias, { 'Fn::Join': ['-', ['nimantran-helpline', { Ref: 'AWS::AccountId' }]] }, 'a Connect-managed instance needs an alias, kept unique per account');
 });
 
 test('the country is a parameter and India is refused with a pointer to the question', () => {

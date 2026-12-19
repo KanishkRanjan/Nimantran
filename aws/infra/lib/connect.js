@@ -1,5 +1,6 @@
 import * as connect from 'aws-cdk-lib/aws-connect';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import { Aws, Fn } from 'aws-cdk-lib';
 
 export const COUNTRIES = ['US', 'GB', 'CA', 'AU', 'SG'];
 export const DEFAULT_COUNTRY = 'US';
@@ -18,7 +19,7 @@ export const flowContent = (functionArn, eventId) => JSON.stringify({
 export function addConnect(stack, { can, helpline: { helpline }, country = DEFAULT_COUNTRY, eventId = 'set-me' }) {
   if (!COUNTRIES.includes(country)) throw new Error(`Connect phone numbers here are for ${COUNTRIES.join(', ')}. India needs a separate request to AWS Support: ask the team which country’s number to use.`);
   const instance = new connect.CfnInstance(stack, 'ConnectInstance', {
-    identityManagementType: 'CONNECT_MANAGED', instanceAlias: undefined, attributes: { inboundCalls: true, outboundCalls: false },
+    identityManagementType: 'CONNECT_MANAGED', instanceAlias: Fn.join('-', [stack.stackName.toLowerCase(), 'helpline', Aws.ACCOUNT_ID]), attributes: { inboundCalls: true, outboundCalls: false },
   });
   new connect.CfnIntegrationAssociation(stack, 'ConnectHelplineLambda', { instanceId: instance.attrArn, integrationType: 'LAMBDA_FUNCTION', integrationArn: helpline.functionArn });
   helpline.addPermission('ConnectInvoke', { principal: new iam.ServicePrincipal('connect.amazonaws.com'), sourceArn: instance.attrArn, sourceAccount: stack.account });
