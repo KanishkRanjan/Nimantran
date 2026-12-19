@@ -58,7 +58,7 @@ test('forwarded ticket with consent: the guest trip is set and a pickup shows in
   const { id, token } = await bookWithGuest();
   assert.deepEqual(await hostCars(id), []);
   await saveTicket(file('train'), await readTicket(file('train')));
-  const out = await shareTicket({ travellerId: 'trav-1', docId: 'train', weddingId: id, token, consent: true });
+  const out = await shareTicket({ travellerId: 'trav-1', docId: 'train', eventId: id, token, consent: true });
   assert.equal(out.shared, true);
   const g = await hostGuest(id);
   assert.deepEqual(g.trip, { mode: 'train', number: '12963', dep: trainDep, arr: trainArr, drop: 'Station' });
@@ -73,7 +73,7 @@ test('without consent nothing reaches the host', async () => {
   fakeTicketWorld(io);
   const { id, token } = await bookWithGuest();
   await saveTicket(file('train', 'trav-2'), await readTicket(file('train', 'trav-2')));
-  for (const consent of [false, undefined, 'yes', 1]) assert.deepEqual(await shareTicket({ travellerId: 'trav-2', docId: 'train', weddingId: id, token, consent }), { shared: false });
+  for (const consent of [false, undefined, 'yes', 1]) assert.deepEqual(await shareTicket({ travellerId: 'trav-2', docId: 'train', eventId: id, token, consent }), { shared: false });
   const g = await hostGuest(id);
   assert.equal(g.trip, null); assert.equal(g.rsvp, 'none'); assert.deepEqual(await hostCars(id), []);
 });
@@ -82,7 +82,7 @@ test('a low field must be corrected by the guest before sharing, and the correct
   fakeTicketWorld(io);
   const { id, token } = await bookWithGuest();
   await saveTicket(file('flight', 'trav-3'), await readTicket(file('flight', 'trav-3')));
-  const base = { travellerId: 'trav-3', docId: 'flight', weddingId: id, token, consent: true };
+  const base = { travellerId: 'trav-3', docId: 'flight', eventId: id, token, consent: true };
   await assert.rejects(shareTicket(base), /Check the arrival/);
   assert.equal((await hostGuest(id)).trip, null);
   await shareTicket({ ...base, edits: { arr: '2026-12-26T08:05' } });
@@ -92,9 +92,9 @@ test('a low field must be corrected by the guest before sharing, and the correct
 test('sharing needs a saved readable ticket', async () => {
   fakeTicketWorld(io, { match: false });
   const { id, token } = await bookWithGuest();
-  await assert.rejects(shareTicket({ travellerId: 'trav-4', docId: 'nothing', weddingId: id, token, consent: true }), /no ticket/);
+  await assert.rejects(shareTicket({ travellerId: 'trav-4', docId: 'nothing', eventId: id, token, consent: true }), /no ticket/);
   await handler(file('train', 'trav-4'));
-  await assert.rejects(shareTicket({ travellerId: 'trav-4', docId: 'train', weddingId: id, token, consent: true }), /no ticket/);
+  await assert.rejects(shareTicket({ travellerId: 'trav-4', docId: 'train', eventId: id, token, consent: true }), /no ticket/);
 });
 
 test('the PNR is never logged and never reaches the book', async () => {
@@ -103,7 +103,7 @@ test('the PNR is never logged and never reaches the book', async () => {
   const lines = [], orig = console.log; console.log = (...a) => lines.push(a.join(' '));
   try {
     await handler(file('train', 'trav-5'));
-    await shareTicket({ travellerId: 'trav-5', docId: 'train', weddingId: id, token, consent: true });
+    await shareTicket({ travellerId: 'trav-5', docId: 'train', eventId: id, token, consent: true });
   } finally { console.log = orig; }
   assert.ok(lines.length >= 2);
   for (const l of lines) assert.ok(!l.includes('4512398760'));

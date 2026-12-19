@@ -1,7 +1,7 @@
 import { GetCommand, PutCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { trainNumber } from '../../../web/fog.js';
 import { change, TABLE } from '../store.js';
-import { Problem } from '../../../src/wedding.js';
+import { Problem } from '../../../src/event.js';
 import { io, field, extract, checkFile, storeInvite, IntakeError, log } from './invite.js';
 
 export const storeTicket = storeInvite;
@@ -64,14 +64,14 @@ export function tripFrom(ticket, { edits = {}, drop } = {}) {
   return { mode, number, dep: pick('dep'), arr: pick('arr'), drop: drop || DROPS[mode] };
 }
 
-export async function shareTicket({ travellerId, docId, weddingId, token, consent, edits, drop }, opts = {}) {
+export async function shareTicket({ travellerId, docId, eventId, token, consent, edits, drop }, opts = {}) {
   if (consent !== true) return { shared: false };
   const id = checkFile({ travellerId, docId, type: 'application/pdf' });
   const { Item } = await io.ddb.send(new GetCommand({ TableName: TABLE, Key: { pk: 'U#' + id.travellerId, sk: 'DOC#' + id.docId }, ConsistentRead: true }));
   if (!Item || Item.kind !== 'ticket' || Item.state === 'unreadable' || !Item.ticket) throw new IntakeError('BadInput', 'There is no ticket to share.');
   const trip = tripFrom(Item.ticket, { edits, drop });
   try {
-    await change(weddingId, book => {
+    await change(eventId, book => {
       const g = book.byToken(token);
       book.guestAct(token, 'rsvp', { rsvp: 'yes', size: g.size, city: g.city, elder: g.elder, trip });
     }, opts);
