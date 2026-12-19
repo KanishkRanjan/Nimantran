@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict';
-import { build, within, wedding, state, store, stamp, HOUR } from './helpers.js';
+import { build, within, sampleEvent, state, store, stamp, HOUR } from './helpers.js';
 import * as replan from '../../src/flow/replan.js';
 import { sign, verify } from '../../voice/ticket.js';
 
@@ -16,7 +16,7 @@ const alternatives = (w, hours) => hours.map((h, i) => ({ mode: 'train', number:
 const disruption = (b, guest, extra = {}) => ({ id: 'evt-1', 'detail-type': 'replan.simulated', detail: { eventId: b.id, guestIds: [guest.id], ...extra } });
 
 test('a simulated cancellation is drafted, approved by the host, moved, offered a call, and the late arrival alerted', () => run(async w => {
-  const sent = wire(w), b = await wedding(w, 4), [g] = await b.guests();
+  const sent = wire(w), b = await sampleEvent(w, 4), [g] = await b.guests();
   replan.io.alternatives = () => alternatives(w, [30]); replan.io.firstSession = () => stamp(w.time + 24 * HOUR);
   assert.equal(await replan.onDisruption(disruption(b, g)), 'drafted');
   const draft = await store.read(b.id, k => k.replans()); assert.equal(draft.length, 1); assert.equal(draft[0].status, 'draft'); assert.ok(draft[0].options.every(o => o.label.endsWith('(simulated)')));
@@ -34,7 +34,7 @@ test('a simulated cancellation is drafted, approved by the host, moved, offered 
 }));
 
 test('an arrival before the first session raises no alert, and a repeated approval stream changes nothing', () => run(async w => {
-  const sent = wire(w), b = await wedding(w, 2), [g] = await b.guests();
+  const sent = wire(w), b = await sampleEvent(w, 2), [g] = await b.guests();
   replan.io.alternatives = () => alternatives(w, [20]);
   await replan.onDisruption(disruption(b, g)); const [r] = await store.read(b.id, k => k.replans());
   await w.change(b.id, k => k.act('replan.approve', { id: r.id })); await w.sleep(30_000);
@@ -43,7 +43,7 @@ test('an arrival before the first session raises no alert, and a repeated approv
 }));
 
 test('the same disruption twice makes one draft, and a stranger event makes none', () => run(async w => {
-  const sent = wire(w), b = await wedding(w, 2), [g] = await b.guests(); replan.io.alternatives = () => alternatives(w, [20]);
+  const sent = wire(w), b = await sampleEvent(w, 2), [g] = await b.guests(); replan.io.alternatives = () => alternatives(w, [20]);
   assert.equal(await replan.onDisruption(disruption(b, g)), 'drafted'); assert.equal(await replan.onDisruption(disruption(b, g)), 'already handled');
   assert.equal((await store.read(b.id, k => k.replans())).length, 1); assert.equal(sent.filter(e => e.kind === 'replan.drafted').length, 1);
   assert.equal(await replan.onDisruption({ 'detail-type': 'guest.arrived', detail: { eventId: b.id } }), 'ignored');
@@ -51,7 +51,7 @@ test('the same disruption twice makes one draft, and a stranger event makes none
 }));
 
 test('radar.planb uses its own alternatives and news.match falls back to the simulated feed', () => run(async w => {
-  wire(w); const b = await wedding(w, 2), [g] = await b.guests(); replan.io.alternatives = () => alternatives(w, [20, 22]);
+  wire(w); const b = await sampleEvent(w, 2), [g] = await b.guests(); replan.io.alternatives = () => alternatives(w, [20, 22]);
   await replan.onDisruption({ id: 'p1', 'detail-type': 'radar.planb', detail: { eventId: b.id, guestIds: [g.id], alternatives: [{ mode: 'bus', number: 'ZB1', dep: stamp(w.time + 13 * HOUR), arr: stamp(w.time + 20 * HOUR), simulated: true }], simulated: true } });
   let [r] = await store.read(b.id, k => k.replans()); assert.deepEqual(r.options.map(o => [o.number, o.drop]), [['ZB1', 'Bus stand']]);
   await replan.onDisruption({ id: 'n1', 'detail-type': 'news.match', detail: { eventId: b.id, guestIds: [g.id], story: { headline: 'Fog' } } });
