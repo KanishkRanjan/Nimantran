@@ -6,6 +6,11 @@ import { ROOT } from './pages.js';
 import { DATA_AUTOMATION_PROFILE, DATA_AUTOMATION_REGIONS } from './region.js';
 
 export const KEEP_CARD_DAYS = 90, KEEP_RESULT_DAYS = 1, READ_SECONDS = 300;
+export const PLAIN_TEXT_ONLY = {
+  extraction: { granularity: { types: ['DOCUMENT'] }, boundingBox: { state: 'DISABLED' } },
+  generativeField: { state: 'DISABLED' },
+  outputFormat: { textFormat: { types: ['PLAINTEXT'] }, additionalFileFormat: { state: 'DISABLED' } }
+};
 export const PROFILE = DATA_AUTOMATION_PROFILE, PROFILE_REGIONS = DATA_AUTOMATION_REGIONS;
 export const blueprintSchema = () => JSON.parse(readFileSync(join(ROOT, 'aws/src/intake/blueprint.json'), 'utf8'));
 
@@ -22,6 +27,7 @@ export function addIntake(stack, { bucket, fn, can }) {
   const ticketBlueprint = new bedrock.CfnBlueprint(stack, 'TicketBlueprint', { blueprintName: `${name}-travel-ticket`, type: 'DOCUMENT', schema: ticketBlueprintSchema() });
   const project = new bedrock.CfnDataAutomationProject(stack, 'InviteProject', {
     projectName: `${name}-invite-cards`, projectDescription: 'Reads forwarded invitation cards and travel tickets',
+    standardOutputConfiguration: { document: PLAIN_TEXT_ONLY },
     customOutputConfiguration: { blueprints: [blueprint, ticketBlueprint].map(b => ({ blueprintArn: b.attrBlueprintArn, blueprintStage: 'LIVE' })) },
     overrideConfiguration: { modalityRouting: { jpeg: 'DOCUMENT', png: 'DOCUMENT' } }
   });
