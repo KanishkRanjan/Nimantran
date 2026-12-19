@@ -37,15 +37,12 @@ dialog { width: min(660px, 100% - 24px); max-height: calc(100dvh - 24px); paddin
 @media (max-width: 720px) { .every { columns: 1; } .every li { grid-template-columns: 22px 1fr; gap: 0 10px; padding: 5px 0; } .every span { grid-column: 2; text-align: left; } .board { padding: 20px 16px; } .board .key { display: grid; } .board .demo .btn { width: 100%; } }
 /* fog warning */
 .fogwarn h2 { font-size: 27px; margin-bottom: 6px; } .fogwarn p { max-width: 62ch; } small.st { display: block; margin-top: 3px; font-weight: 600; }
-/* clash check */
 .clash { display: grid; gap: 8px; margin-top: 16px; padding: 16px 18px; border-left: 5px solid var(--rani); border-radius: 0 6px 6px 0; background: var(--paper); text-align: left; } .clash > p:first-child { font-size: 17px; line-height: 1.4; } .clash strong { color: var(--lal); } .clash span { color: var(--soft); }
 .clash-leave { font: 400 26px/1.15 Rozha, serif; color: var(--lal); } .clash ul { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid var(--rule); } .clash li { font-size: 16px; line-height: 1.35; color: var(--lal-ink); }
 .clash-none { margin-top: 16px; padding: 12px 14px; border-left: 5px solid var(--mehndi); background: var(--paper); text-align: left; color: #1f6a3b; font-weight: 600; }
-/* pickups and travel desk */
 .pk { display: grid; gap: 14px; margin-bottom: 26px; } .pk h2 { margin-top: 12px; font-size: 30px; } .pk > p { color: var(--soft); }
 .pk-city { padding: 16px 18px 6px; border: 1px solid var(--rule); border-top: 4px solid var(--lal); border-radius: 4px; background: var(--paper); } .pk-city h3 { font-size: 21px; } .pk-city > p { color: var(--soft); font-size: 16px; } .pk-city ul { margin-top: 10px; } .pk-city li { display: grid; gap: 2px; padding: 9px 0 7px; border-top: 1px solid var(--rule); } .pk-city li small, .pk-cars small { display: block; color: var(--soft); font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
 .pk-cars { display: grid; border: 1px solid var(--rule); border-left: 5px solid var(--haldi); border-radius: 4px; background: var(--paper); } .pk-cars li { display: grid; gap: 3px; padding: 12px 16px 10px; } .pk-cars li + li { border-top: 1px solid var(--rule); } .pk-cars b { font-size: 19px; color: var(--lal); }
-/* weather and cold-night plan */
 .wx { display: grid; gap: 14px; margin-bottom: 26px; padding: 22px; border-radius: 6px; background: var(--paper); border: 1px solid var(--rule); border-top: 4px solid var(--mehndi); } .wx h2 { font-size: 30px; } .wx h3 { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 21px; }
 .wx-notice { padding: 10px 14px; border-left: 4px solid var(--genda); background: #fde3bd; font-size: 16px; line-height: 1.4; }
 .wx-figures, .wx-cold { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; } .wx-figures li, .wx-cold li { display: grid; align-content: start; gap: 2px; padding: 12px 14px 9px; border-radius: 4px; background: var(--ivory); border: 1px solid var(--rule); font-size: 17px; } .wx-figures b, .wx-cold b { color: var(--soft); font-size: 15px; font-weight: 600; }
