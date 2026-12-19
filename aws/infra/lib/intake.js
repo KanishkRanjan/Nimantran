@@ -9,7 +9,7 @@ export const KEEP_CARD_DAYS = 90, KEEP_RESULT_DAYS = 1, READ_SECONDS = 300;
 export const PLAIN_TEXT_ONLY = {
   extraction: { granularity: { types: ['DOCUMENT'] }, boundingBox: { state: 'DISABLED' } },
   generativeField: { state: 'DISABLED' },
-  outputFormat: { textFormat: { types: ['PLAINTEXT'] }, additionalFileFormat: { state: 'DISABLED' } }
+  outputFormat: { textFormat: { types: ['PLAIN_TEXT'] }, additionalFileFormat: { state: 'DISABLED' } }
 };
 export const PROFILE = DATA_AUTOMATION_PROFILE, PROFILE_REGIONS = DATA_AUTOMATION_REGIONS;
 export const blueprintSchema = () => JSON.parse(readFileSync(join(ROOT, 'aws/src/intake/blueprint.json'), 'utf8'));

@@ -80,5 +80,5 @@ test('the ticket reader has the same time, settings and a exact permissions it n
 
 test('the project asks for plain document text only, which Data Automation requires and the readers never use', () => {
   const [, project] = Object.entries(t.findResources('AWS::Bedrock::DataAutomationProject'))[0];
-  assert.deepEqual(project.Properties.StandardOutputConfiguration, { Document: { Extraction: { Granularity: { Types: ['DOCUMENT'] }, BoundingBox: { State: 'DISABLED' } }, GenerativeField: { State: 'DISABLED' }, OutputFormat: { TextFormat: { Types: ['PLAINTEXT'] }, AdditionalFileFormat: { State: 'DISABLED' } } } });
+  assert.deepEqual(project.Properties.StandardOutputConfiguration, { Document: { Extraction: { Granularity: { Types: ['DOCUMENT'] }, BoundingBox: { State: 'DISABLED' } }, GenerativeField: { State: 'DISABLED' }, OutputFormat: { TextFormat: { Types: ['PLAIN_TEXT'] }, AdditionalFileFormat: { State: 'DISABLED' } } } });
 });
