@@ -1,6 +1,7 @@
 import { $, esc, count, call, extras, toast, when, stamp, copy, values } from './common.js';
 import { fogCheck, CHECKED } from './fog.js';
 import { follow, batched, headline } from './live.js';
+import { waitingDraft, draftBanner } from './drafts.js';
 const id = location.pathname.split('/')[2], app = $('#app'), dialog = $('#dialog'), store = 'nimantran:' + id;
 let key = location.hash.slice(1), S, tab = 'guests', find = '', show = 'all', last = '', fresh = false;
 try { if (key) localStorage.setItem(store, key); else key = localStorage.getItem(store) || ''; fresh = sessionStorage.getItem('nimantran:new') === id; } catch {}
@@ -42,6 +43,7 @@ function render() {
   app.innerHTML = `<div class="who"><div><h1>${esc(w.title)}</h1><p>${esc(look().label)}. ${esc(w.venue)}, ${esc(w.city)}. ${when(w.start)}</p>${schedule()}</div><div class="when"><b>${past ? esc(look().words.countdownDone) : days > 1 ? `${days} days to go` : days === 1 ? 'Tomorrow!' : 'Today!'}</b><p>${people(yes)} coming, ${people(S.guests.filter(g => g.arrived))} reached</p></div></div>
   ${fresh ? `<div class="welcome"><div><b>Save your family link now.</b><p>It’s the only way back into this book, and there’s no password to reset. Share it only with people who are helping.</p></div><button class="btn solid" type="button" data-do="savelink">Copy family link</button></div>` : ''}
   ${open.map(({ r, all }) => { const ok = people(all.filter(g => g.plan.state === 'confirmed')), n = people(all), todo = all.filter(g => status(g)[2]); return `<section class="trouble"><div class="line"><h2>${ok} of ${n} guests from ${esc(keyName(r.key))} have confirmed a new way.</h2>${todo.length ? `<button class="btn gold" type="button" data-do="todo">See ${count(todo.length, 'household')} to contact</button>` : '<p>Everyone has been messaged. Waiting for replies.</p>'}</div><div class="prog"><i style="width:${n ? ok / n * 100 : 0}%"></i></div></section>`; }).join('')}<div id="boards"></div>
+  ${draftBanner(waitingDraft(S.replans), S.guests, keyName)}
   ${fogTrips().map(([k, { f, all }]) => `<section class="welcome fogwarn"><div><h2>Fog warning: ${count(all.length, 'household')}, ${people(all)} people</h2><p>${esc(fogSays(f))} They leave ${when(all[0].trip.dep)}. <a href="${esc(f.source)}" target="_blank" rel="noopener">Where this is reported</a></p></div><button class="btn solid" type="button" data-do="cancel" data-key="${esc(k)}">Plan another way</button></section>`).join('')}
   <div class="tabs" role="tablist">${[['guests', 'Guests'], ['travel', 'Travel'], ['cars', 'Pickups']].map(([k, n]) => `<button type="button" role="tab" id="tab-${k}" aria-controls="view" aria-selected="${tab === k}" data-tab="${k}">${n}</button>`).join('')}</div><div id="view" role="tabpanel" aria-labelledby="tab-${tab}">${views[tab]()}</div>`;
   outreach(open);
@@ -138,7 +140,7 @@ function settings() {
 
 const G = e => S.guests.find(g => g.id === e.dataset.id);
 const doing = {
-  add: () => guestForm(), import: importForm, open: e => guestForm(G(e)), shut, send: e => sendForm(G(e)), assign: e => assignForm(G(e)), cancel: e => cancelForm(e.dataset.key), dropopt: e => { if ($('#opts').children.length > 1) e.closest('[data-opt]').remove(); },
+  add: () => guestForm(), import: importForm, open: e => guestForm(G(e)), shut, send: e => sendForm(G(e)), assign: e => assignForm(G(e)), cancel: e => waitingDraft(S.replans) ? review() : cancelForm(e.dataset.key), review: () => review(), dropopt: e => { if ($('#opts').children.length > 1) e.closest('[data-opt]').remove(); },
   addsession: () => $('#sessions').insertAdjacentHTML('beforeend', sessionRow()), addhost: () => $('#hosts').insertAdjacentHTML('beforeend', hostRow()),
   dropsession: e => { if ($('#sessions').children.length > 1) e.closest('[data-session]').remove(); }, drophost: e => { if ($('#hosts').children.length > 1) e.closest('[data-host]').remove(); },
   todo: () => { tab = 'guests'; show = 'todo'; find = ''; render(); $('.tabs').scrollIntoView(); },
