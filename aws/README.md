@@ -51,7 +51,7 @@ Run these from the project root.
     npx cdk bootstrap aws://$(aws sts get-caller-identity --query Account --output text)/ap-southeast-2    # once per account
     npm run deploy
 
-CDK lists the permissions it will create and asks before it goes on. The script then uploads `web/`, clears CloudFront's copy and prints the address. Run it again after any change, including one to `web/` only: CloudFront keeps a list of the site's files, so a new page needs a deploy.
+CDK lists the permissions it will create and asks before it goes on. The script then uploads `web/`, clears CloudFront's copy and prints the address. An upload that drops its connection, which happens now and then on the long way to Sydney, is tried up to five times, waiting 2, 4, 8 and 16 seconds between tries. Run it again after any change, including one to `web/` only: CloudFront keeps a list of the site's files, so a new page needs a deploy.
 
 For alarm emails, add `-- -c alarmEmail=<address>` to every deploy, then confirm the email AWS sends.
 
