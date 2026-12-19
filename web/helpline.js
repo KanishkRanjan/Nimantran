@@ -18,9 +18,9 @@ export function replyHtml(r, lang, hostPhone) {
 
 export function helpline({ greet, ask, hostPhone, doc = document }) {
   const el = doc.createElement('section'); el.className = 'talk helpline'; let lang = 'en', greeting = '', whatsapp = null;
-  el.innerHTML = `<h2></h2><p class="greet"></p><form novalidate><label class="field"><span></span><textarea name="q" rows="2" maxlength="${QUESTION_MAX}"></textarea></label><button class="btn solid" type="submit"></button></form><div class="reply" aria-live="polite"></div><a class="btn edge" target="_blank" rel="noopener" hidden></a>`;
+  el.innerHTML = `<h2></h2><p class="greet"></p><form novalidate><label class="field"><span></span><textarea name="q" rows="2" maxlength="${QUESTION_MAX}"></textarea></label><button class="btn solid" type="submit"></button></form><div class="reply" aria-live="polite"></div><a class="btn edge whatsapp" target="_blank" rel="noopener" hidden></a>`;
   const form = el.querySelector('form'), reply = el.querySelector('.reply'), button = form.querySelector('button');
-  const draw = () => { const L = WORDS[lang]; el.lang = lang; el.querySelector('h2').textContent = L.title; el.querySelector('.greet').textContent = greeting; form.querySelector('span').textContent = L.label; form.elements.q.placeholder = L.placeholder; button.textContent = button.disabled ? L.asking : L.ask; const wa = el.querySelector('a.btn'); wa.hidden = !whatsapp; if (whatsapp) { wa.textContent = L.whatsapp; wa.href = whatsappLink(whatsapp); } };
+  const draw = () => { const L = WORDS[lang]; el.lang = lang; el.querySelector('h2').textContent = L.title; el.querySelector('.greet').textContent = greeting; form.querySelector('span').textContent = L.label; form.elements.q.placeholder = L.placeholder; button.textContent = button.disabled ? L.asking : L.ask; const wa = el.querySelector('a.whatsapp'); wa.hidden = !whatsapp; if (whatsapp) { wa.textContent = L.whatsapp; wa.href = whatsappLink(whatsapp); } };
   async function update(next) { lang = next === 'hi' ? 'hi' : 'en'; draw(); try { ({ greeting = '', whatsapp = null } = await greet(lang)); } catch { greeting = ''; whatsapp = null; } draw(); }
   form.addEventListener('submit', async e => {
     e.preventDefault(); const question = form.elements.q.value.trim(); if (!question) return;
