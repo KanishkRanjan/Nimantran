@@ -36,7 +36,7 @@ const inbound = (body, { from = FROM, type = 'text', id = 'wamid.' + ++messageNo
 const reply = async (body, more) => { const before = sent.length; await whatsapp(inbound(body, more)); return sent.slice(before).map(s => s.message.text.body).join('\n---\n'); };
 
 async function event(more = {}) {
-  const { id, key } = await createBook(details({ host: 'Sharma family', hostPhone: '15550002222', ...more }));
+  const { id, key } = await createBook(details({ hosts: [{ name: 'Sharma family', phone: '15550002222' }], ...more }));
   await change(id, b => b.act('guests.add', { guests: [{ name: 'Nani ji', size: 2, rsvp: 'yes', trip }, { name: 'Bose family', size: 3, rsvp: 'no' }] }));
   const guests = await read(id, b => b.guests());
   return { id, key, nani: guests.find(g => g.name === 'Nani ji'), bose: guests.find(g => g.name === 'Bose family') };

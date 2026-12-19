@@ -16,7 +16,7 @@ An AI agent on AWS that gets every guest to a gathering, through cancellations, 
 | --- | --- | --- |
 | `docs/` | PRD, architecture, infra, data model, testing, workflow, lanes, decisions | everyone reads, owners edit |
 | `tasks/` | One file per PRD requirement (R01 to R19): goal, what exists, done-when | see each file |
-| `src/wedding.js` | The guest book (`Book`): every rule that changes a guest or a plan. Used by the Lambdas and the voice server | core |
+| `src/event.js` | The guest book (`Book`): every rule that changes a guest or a plan. Used by the Lambdas and the voice server | core |
 | `web/` | Today's pages: landing, host, guest, new. Plain JS, no build step | ui |
 | `app/` | New screens in React, built with Vite and served at `/room/`. First screen: the control room (R11) | ui |
 | `web/plan.js`, `web/fog.js` | Seat and car rules; the fog cancellation list, one hazard source for Safar Kundli (R05) | flow, risk |

@@ -10,8 +10,9 @@ import { GetCommand, PutCommand, DeleteCommand, UpdateCommand } from '@aws-sdk/l
 import { S3Client, GetObjectCommand, ListObjectsV2Command, DeleteObjectsCommand } from '@aws-sdk/client-s3';
 import { SecretsManagerClient, GetSecretValueCommand } from '@aws-sdk/client-secrets-manager';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { Problem, hash } from '../../src/wedding.js';
+import { Problem, hash } from '../../src/event.js';
 import { read, change, createBook, removeBook, ddb, TABLE } from './store.js';
+import { routes as mapsRoutes } from './maps/routes.js';
 import { routes as riskRoutes } from './risk/routes.js';
 
 const MAX_BODY = 400_000, AUDIO_SECONDS = 300, RISK_PER_MINUTE = 30;
@@ -76,7 +77,7 @@ async function act(id, missing, type, view, fn) {
 const opens = keyHash => b => { if (b.meta.keyHash !== keyHash) throw new Problem(404, NO_BOOK); };
 
 async function host(id, keyHash, type, data) {
-  if (type === 'wedding.delete') { await removeBook(id, { keyHash, missing: NO_BOOK, cleanup: () => eraseAudio(id) }); return { deleted: true }; }
+  if (type === 'event.delete') { await removeBook(id, { keyHash, missing: NO_BOOK, cleanup: () => eraseAudio(id) }); return { deleted: true }; }
   return act(id, NO_BOOK, type, (b, checkOnly) => { opens(keyHash)(b); return checkOnly || b.hostView(); }, b => b.act(type, data));
 }
 const guest = (id, token, type, data) => act(id, NO_GUEST, type, (b, checkOnly) => checkOnly || b.guestView(token), b => b.guestAct(token, type, data));
@@ -89,24 +90,26 @@ async function audio(id, token) {
 }
 async function voice(id, token) {
   const g = await read(id, b => b.byToken(token), { missing: NO_GUEST }); if (!process.env.VOICE_SECRET_ARN) return { ticket: null };
-  return { ticket: await (await deps.ticket()).sign({ weddingId: id, guestId: g.id, purpose: g.plan ? 'plan' : 'rsvp' }, await deps.secret(process.env.VOICE_SECRET_ARN)) };
+  return { ticket: await (await deps.ticket()).sign({ eventId: id, guestId: g.id, purpose: g.plan ? 'plan' : 'rsvp' }, await deps.secret(process.env.VOICE_SECRET_ARN)) };
 }
 
 async function api(event) {
   const method = event.requestContext.http.method, post = method === 'POST', path = event.rawPath, who = caller(event);
   if (!post && method !== 'GET') throw new Problem(405, 'Not allowed.');
   if (!await allowed(who, 'api', 240)) throw new Problem(429, 'Too many requests. Wait a minute and try again.');
-  if (path === '/api/weddings' && post) {
+  if (path === '/api/events' && post) {
     if (!await allowed(who, 'new', 8)) throw new Problem(429, 'Too many new books. Wait a minute and try again.');
     return json(await createBook(body(event)));
   }
   if (path === '/api/health' && !post) return health();
-  if (path === '/api/risk/score' && post) {
+  const risk = riskRoutes[`${method} ${path}`];
+  if (risk && post) {
     if (!await allowed(who, 'risk', RISK_PER_MINUTE)) throw new Problem(429, 'Too many requests. Wait a minute and try again.');
-    return json(await riskRoutes['POST /api/risk/score'](body(event)));
+    return json(await risk(body(event)));
   }
-  const m = path.match(/^\/api\/(w|g)\/([a-z2-9]{12})(?:\/(audio|voice|outreach\/([a-z2-9]{8})(\/crash)?))?$/), extra = m?.[3]?.split('/')[0];
-  if (!m || (extra && ((extra === 'outreach') !== (m[1] === 'w') || post !== (extra === 'voice' || !!m[5])))) throw new Problem(404, 'Not found.');
+  for (const r of mapsRoutes) { const p = r.method === method && path.match(r.path); if (p && r.limit && !await allowed(who, ...r.limit)) throw new Problem(429, 'Too many requests. Wait a minute and try again.'); if (p) return json(await r.run({ params: p.slice(1), token: (event.headers?.authorization || '').replace(/^Bearer /, ''), body: post ? body(event) : {} })); }
+  const m = path.match(/^\/api\/(e|g)\/([a-z2-9]{12})(?:\/(audio|voice|outreach\/([a-z2-9]{8})(\/crash)?))?$/), extra = m?.[3]?.split('/')[0];
+  if (!m || (extra && ((extra === 'outreach') !== (m[1] === 'e') || post !== (extra === 'voice' || !!m[5])))) throw new Problem(404, 'Not found.');
   const id = m[2], token = (event.headers?.authorization || '').replace(/^Bearer /, ''); if (!/^[a-z2-9]{20,32}$/.test(token)) throw new Problem(404, 'This link is incomplete. Copy all of it and try again.');
   if (extra === 'audio') return json(await audio(id, token));
   if (extra === 'voice') return json(await voice(id, token));
@@ -117,7 +120,7 @@ async function api(event) {
     await state.setCrash(id, m[4], on); return json({ on });
   }
   const { type, data } = post ? body(event) : {}; if (post && typeof type !== 'string') throw new Problem(400, 'Unknown action.');
-  return json(m[1] === 'w' ? await host(id, await hash(token), type, data) : await guest(id, token, type, data));
+  return json(m[1] === 'e' ? await host(id, await hash(token), type, data) : await guest(id, token, type, data));
 }
 
 export async function handler(event) {

@@ -26,8 +26,8 @@ Served by `HelplineFn` (`handler.js`), not `ApiFn`. API Gateway sends these exac
 | --- | --- | --- | --- |
 | `GET /api/g/:id/helpline?lang=en\|hi` | guest token | | `{ greeting }`: says it is an AI answering for the hosts |
 | `POST /api/g/:id/helpline` | guest token | `{ question, lang? }` | `answer()`. 409 for a guest who said no |
-| `GET /api/w/:id/helpline` | host key | | `{ facts, asks, topics }` |
-| `POST /api/w/:id/helpline` | host key | `{ type: 'fact.put', data: { id?, topic, en, hi? } }` | `{ facts, asks, topics }` |
+| `GET /api/e/:id/helpline` | host key | | `{ facts, asks, topics }` |
+| `POST /api/e/:id/helpline` | host key | `{ type: 'fact.put', data: { id?, topic, en, hi? } }` | `{ facts, asks, topics }` |
 | | | `{ type: 'fact.remove', data: { id } }` | same |
 | | | `{ type: 'ask.clear', data: { id } }` | same: the host answered it |
 | | | `{ type: 'ask', data: { question, lang? } }` | `answer()` with `channel: 'host'` |
@@ -38,8 +38,8 @@ Served by `HelplineFn` (`handler.js`), not `ApiFn`. API Gateway sends these exac
 
 | pk | sk | Holds |
 | --- | --- | --- |
-| `W#<eventId>` | `KB#<factId>` | `{ fact: { id, topic, en, hi? }, ttl }` |
-| `W#<eventId>` | `ASK#<ms>-<rand>` | `{ ask: { id, guestId, channel, reason, question, at, emergency? }, ttl }`, newest first, question cut to 300 letters |
+| `E#<eventId>` | `KB#<factId>` | `{ fact: { id, topic, en, hi? }, ttl }` |
+| `E#<eventId>` | `ASK#<ms>-<rand>` | `{ ask: { id, guestId, channel, reason, question, at, emergency? }, ttl }`, newest first, question cut to 300 letters |
 | `HELPLINE` | `SYNC` | `{ pending: true }` while a Knowledge Base sync is owed |
 
 `pk` becomes `E#` with the rest of the table in R18. `reason` is `not-in-facts`, `guardrail`, `other-guest` or `emergency`.
@@ -90,12 +90,35 @@ One JSON line per answer: `{ event: 'helpline', channel, grounded, handover, rea
 
 | pk | sk | Holds |
 | --- | --- | --- |
-| `W#<eventId>` | `WACODE#<guestId>` | `{ code }`, the guest's code |
+| `E#<eventId>` | `WACODE#<guestId>` | `{ code }`, the guest's code |
 | `WACODE#<code>` | `CODE` | `{ eventId, guestId }` |
 | `WA#<sha256 of number>` | `LINK` | `{ eventId, guestId }` |
 | `WAMSG#<hash of message id>` | `SEEN` | handled once, 2 days |
 
 `GET /api/g/:id/helpline` also returns `whatsapp: { number, code, text } | null`.
+
+## Status reader and phone line (R17)
+
+### Status reader
+
+`status-reader.js`. When a guest asks "is my train late?" (`asksAboutStatus`) and has a train or flight number, `answer()` reads that service's PUBLIC status page and adds one fact line to the facts. The model and Guardrails then phrase and check it like any other fact. Never an account sign-in; the instruction sent to the browser agent says so.
+
+- `readStatus({ mode, number }, { act })` returns `{ status: 'on-time'|'delayed'|'cancelled'|'unknown', delay (minutes or null), source (url), checkedAt, simulated? }`.
+- Pages: trains `confirmtkt.com/train-running-status/<5 digits>`, flights `flightaware.com/live/flight/<IATA code and number>`. Only these two public pages are ever opened. Check them before the demo.
+- `act` is injected. Tests use a fake. If no reader is configured, or it fails, the helpline just answers without a status line.
+- Simulated readings (`STATUS_SIMULATE=delayed|on-time`) carry `simulated: true` and the fact line says "simulated example, not a live reading".
+
+Nova Act availability (checked 18 Dec 2026): the SDK is Python only (`pip install nova-act`, Python 3.10+, API key or IAM auth, us-east-1). There is no Node SDK. So the real invocation path is a small Python worker, outside this repo's Lambdas: it takes `{ url, instruction, schema }`, runs `NovaAct(starting_page=url).act_get(instruction, schema=schema)`, and returns `{ status, delayMinutes }`. Set `STATUS_WORKER_URL` on `HelplineFn` to its HTTPS address and `workerAct` posts to it. The worker is not built yet.
+
+### Phone line (Amazon Connect)
+
+`aws/infra/lib/connect.js`, behind `-c connect=true` (default off: a Connect instance and number bill while they exist). Options: `-c connectCountry=US` (default US) and `-c connectEvent=<eventId>`.
+
+- Creates one Connect instance (inbound calls only, alias `<stack>-helpline-<account>`, since a Connect-managed instance needs one and the alias must be unique), a contact flow that says it is an AI helpline, calls `HelplineFn`, and speaks the reply, the Lambda association, and one DID phone number in the chosen country.
+- `HelplineFn` is the same agent: `connect-call.js` takes the flow's `{ eventId, question, guestId }` and calls `answer()` with `channel: 'call'`. Returns `{ text, handover, emergency }` as strings.
+- Least privilege: Connect gets only a resource-based `lambda:InvokeFunction` on `HelplineFn`, for that instance's ARN and this account. No IAM role is added.
+- India is refused in CDK. Indian numbers are hard on Connect and need AWS Support.
+- Not built yet: turning the caller's speech into `question` (an Amazon Lex bot in the flow) and identifying the guest. The flow reads `question` and `guestId` from contact attributes.
 
 ## Not here yet
 
