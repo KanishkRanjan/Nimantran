@@ -73,3 +73,9 @@ Newest first. One entry per decision: what, why, and what it rules out. Add an e
 - **Why:** the team's AWS account was made with AWS's new sign-up, which ties it to one region chosen from the contact address. Here that is Sydney; us-east-1 is refused for every regional service. Sydney has no Nova Sonic, and Tokyo is the closest region that does. Owner chose to keep this account and stay on the Free plan.
 - **Limits:** this account can't use Amazon Connect or Nova Act at all, and AWS End User Messaging Social (WhatsApp) only on the Paid plan, so R16 and R17 can't run on it. Bedrock calls are on hold until AWS Support lifts the account's zero quota. AWS says cross-region features are not supported for these accounts, so the global profile and the Tokyo voice call are confirmed only once that hold is lifted.
 - **Replaces:** "Region `us-east-1`" in AGENTS.md and docs/infra.md.
+
+## 2026-12-19: Pages through API Gateway until CloudFront is allowed
+
+- **What:** `-c cdn=false` deploys the stack with no CloudFront resource. API Gateway serves the pages through `SiteFn`, and pages find the live-updates socket through a meta tag. Page routing is one function, `aws/infra/edge/route.js`, used by both the CloudFront Function and `SiteFn`.
+- **Why:** AWS refuses CloudFront on the team account until Support verifies it. The team needs a shareable link now, and API Gateway is already in the stack and allowed. Amplify was considered: it can't pass the live WebSocket through, and its proxy would hide each caller's address from the rate limits.
+- **Limits:** no live voice and no edge caching while `cdn=false`. The default stays CloudFront.

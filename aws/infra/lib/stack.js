@@ -33,6 +33,7 @@ import { addRisk } from './risk.js';
 import { addIntake } from './intake.js';
 import { addArrivals } from './arrivals.js';
 import { REGION } from './region.js';
+import { addDirectSite } from './site.js';
 
 // Seconds. Lambda wants a queue to hide a message for six times as long as the function that reads it may run.
 const SPEAK = 20, SETTLE = 60;
@@ -45,7 +46,7 @@ export class Nimantran extends Stack {
   // Without this, CDK would ask a real account which zones it has. lib/voice.js picks the actual zones.
   get availabilityZones() { return [`${REGION}a`, `${REGION}b`]; }
 
-  constructor(scope, id, { voice = false, connect, siteHost, alarmEmail, waitSeconds, whatsapp, ...props }) {
+  constructor(scope, id, { voice = false, cdn: useCdn = true, connect, siteHost, alarmEmail, waitSeconds, whatsapp, ...props }) {
     super(scope, id, { description: 'Nimantran: wedding guest travel', ...props });
     const DESTROY = RemovalPolicy.DESTROY;
 
@@ -117,28 +118,35 @@ export class Nimantran extends Stack {
     http.addRoutes({ path: '/api/{proxy+}', methods: [apigw.HttpMethod.ANY], integration: new HttpLambdaIntegration('ApiIntegration', api) });
     new apigw.HttpStage(this, 'ApiStage', { httpApi: http, stageName: '$default', autoDeploy: true, throttle: { rateLimit: 100, burstLimit: 200 } });
 
+    if (voice && !useCdn) throw new Error('Live voice reaches its server only through CloudFront. Deploy without -c cdn=false to turn voice on.');
+    this.siteOrigin = useCdn ? null : http.apiEndpoint;
+
     // Website
-    const h = siteHeaders(), https = cf.ViewerProtocolPolicy.REDIRECT_TO_HTTPS;
-    const csp = h['content-security-policy'].replace("connect-src 'self'", `connect-src 'self'${siteHost ? ' wss://' + siteHost : ''}`) + `; media-src 'self' blob: https://${audio.bucketRegionalDomainName}`;
-    const security = new cf.ResponseHeadersPolicy(this, 'SecurityHeaders', {
-      securityHeadersBehavior: {
-        contentSecurityPolicy: { contentSecurityPolicy: csp, override: true }, contentTypeOptions: { override: true },
-        referrerPolicy: { referrerPolicy: h['referrer-policy'], override: true },
-        strictTransportSecurity: { accessControlMaxAge: Duration.days(365), override: true }
-      },
-      customHeadersBehavior: { customHeaders: [{ header: 'X-Robots-Tag', value: h['x-robots-tag'], override: true }, { header: 'Permissions-Policy', value: h['permissions-policy'].replace('microphone=()', 'microphone=(self)'), override: true }] }
-    });
-    const edgeFn = (name, code) => [{ eventType: cf.FunctionEventType.VIEWER_REQUEST, function: new cf.Function(this, name, { code: cf.FunctionCode.fromInline(code), runtime: cf.FunctionRuntime.JS_2_0 }) }];
-    const viewerIp = edgeFn('ViewerIp', edge('viewer-ip.js'));
-    const live = { viewerProtocolPolicy: cf.ViewerProtocolPolicy.HTTPS_ONLY, cachePolicy: cf.CachePolicy.CACHING_DISABLED, responseHeadersPolicy: security, functionAssociations: viewerIp };
-    const cdn = this.cdn = new cf.Distribution(this, 'Cdn', {
-      comment: 'Nimantran', httpVersion: cf.HttpVersion.HTTP2_AND_3, priceClass: cf.PriceClass.PRICE_CLASS_200, // includes India
-      defaultBehavior: { origin: origins.S3BucketOrigin.withOriginAccessControl(site), viewerProtocolPolicy: https, cachePolicy: cf.CachePolicy.CACHING_OPTIMIZED, responseHeadersPolicy: security, functionAssociations: edgeFn('Pages', pagesCode()) },
-      additionalBehaviors: {
-        '/api/*': { ...live, allowedMethods: cf.AllowedMethods.ALLOW_ALL, originRequestPolicy: cf.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
-          origin: new origins.HttpOrigin(`${http.apiId}.execute-api.${this.region}.${this.urlSuffix}`, { protocolPolicy: cf.OriginProtocolPolicy.HTTPS_ONLY, customHeaders: { 'x-origin-secret': originSecret.secretValue.unsafeUnwrap() } }) }
-      }
-    });
+    let live;
+    if (useCdn) {
+      const h = siteHeaders(), https = cf.ViewerProtocolPolicy.REDIRECT_TO_HTTPS;
+      const csp = h['content-security-policy'].replace("connect-src 'self'", `connect-src 'self'${siteHost ? ' wss://' + siteHost : ''}`) + `; media-src 'self' blob: https://${audio.bucketRegionalDomainName}`;
+      const security = new cf.ResponseHeadersPolicy(this, 'SecurityHeaders', {
+        securityHeadersBehavior: {
+          contentSecurityPolicy: { contentSecurityPolicy: csp, override: true }, contentTypeOptions: { override: true },
+          referrerPolicy: { referrerPolicy: h['referrer-policy'], override: true },
+          strictTransportSecurity: { accessControlMaxAge: Duration.days(365), override: true }
+        },
+        customHeadersBehavior: { customHeaders: [{ header: 'X-Robots-Tag', value: h['x-robots-tag'], override: true }, { header: 'Permissions-Policy', value: h['permissions-policy'].replace('microphone=()', 'microphone=(self)'), override: true }] }
+      });
+      const edgeFn = (name, code) => [{ eventType: cf.FunctionEventType.VIEWER_REQUEST, function: new cf.Function(this, name, { code: cf.FunctionCode.fromInline(code), runtime: cf.FunctionRuntime.JS_2_0 }) }];
+      const viewerIp = edgeFn('ViewerIp', edge('viewer-ip.js'));
+      live = { viewerProtocolPolicy: cf.ViewerProtocolPolicy.HTTPS_ONLY, cachePolicy: cf.CachePolicy.CACHING_DISABLED, responseHeadersPolicy: security, functionAssociations: viewerIp };
+      const cdn = this.cdn = new cf.Distribution(this, 'Cdn', {
+        comment: 'Nimantran', httpVersion: cf.HttpVersion.HTTP2_AND_3, priceClass: cf.PriceClass.PRICE_CLASS_200,
+        defaultBehavior: { origin: origins.S3BucketOrigin.withOriginAccessControl(site), viewerProtocolPolicy: https, cachePolicy: cf.CachePolicy.CACHING_OPTIMIZED, responseHeadersPolicy: security, functionAssociations: edgeFn('Pages', pagesCode()) },
+        additionalBehaviors: {
+          '/api/*': { ...live, allowedMethods: cf.AllowedMethods.ALLOW_ALL, originRequestPolicy: cf.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+            origin: new origins.HttpOrigin(`${http.apiId}.execute-api.${this.region}.${this.urlSuffix}`, { protocolPolicy: cf.OriginProtocolPolicy.HTTPS_ONLY, customHeaders: { 'x-origin-secret': originSecret.secretValue.unsafeUnwrap() } }) }
+        }
+      });
+
+    }
 
     // Alarms, with an email only if one is given: -c alarmEmail=...
     const topic = alarmEmail && new sns.Topic(this, 'Alarms', { enforceSSL: true }); if (topic) topic.addSubscription(new EmailSubscription(alarmEmail));
@@ -156,6 +164,7 @@ export class Nimantran extends Stack {
     addRadar(this, { fn, can });
     addReplan(this, { fn, can, stream });
     addUi(this, { fn, can, live });
+    if (!useCdn) addDirectSite(this, { fn, can, site });
     const helpline = addHelpline(this, { fn, can });
     if (whatsapp) addWhatsApp(this, { fn, can, helpline, ...whatsapp });
     if (connect) addConnect(this, { can, helpline, ...connect });
@@ -163,11 +172,11 @@ export class Nimantran extends Stack {
     addNews(this, { fn, can });
     addIntake(this, { bucket, fn, can });
     addArrivals(this, { fn, can });
-    new CfnOutput(this, 'SiteUrl', { value: 'https://' + cdn.distributionDomainName });
+    new CfnOutput(this, 'SiteUrl', { value: this.cdn ? 'https://' + this.cdn.distributionDomainName : http.apiEndpoint });
     new CfnOutput(this, 'TableName', { value: table.tableName });
     new CfnOutput(this, 'StateMachineArn', { value: machine.stateMachineArn });
     new CfnOutput(this, 'SiteBucket', { value: site.bucketName });
-    new CfnOutput(this, 'DistributionId', { value: cdn.distributionId });
+    if (this.cdn) new CfnOutput(this, 'DistributionId', { value: this.cdn.distributionId });
     new CfnOutput(this, 'Voice', { value: String(voice) });
   }
 }

@@ -1,9 +1,11 @@
 export const PROTOCOL = 'nimantran-live';
 const FIRST_WAIT = 1000, LONGEST_WAIT = 30000, SETTLE = 250;
 
-export function follow({ role, eventId, token, on, Socket = WebSocket, where = location }) {
+export const liveUrl = (where, page = globalThis.document) => page?.querySelector?.('meta[name="nimantran-live"]')?.content || `${where.protocol === 'https:' ? 'wss' : 'ws'}://${where.host}/live`;
+
+export function follow({ role, eventId, token, on, Socket = WebSocket, where = location, page = globalThis.document }) {
   let socket, wait = FIRST_WAIT, timer, stopped = false;
-  const url = `${where.protocol === 'https:' ? 'wss' : 'ws'}://${where.host}/live`;
+  const url = liveUrl(where, page);
   function open() {
     socket = new Socket(url, [PROTOCOL, `${role}.${eventId}.${token}`]);
     socket.onopen = () => { wait = FIRST_WAIT; on({ type: 'open' }); };
