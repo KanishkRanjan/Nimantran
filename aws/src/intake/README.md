@@ -86,7 +86,7 @@ await shareTicket({ travellerId, docId: file.docId, eventId, token, consent: tru
 
 ### Privacy
 
-The PNR stays on the traveller's own `DOC#` item. It is not part of the trip, is not logged, and is never in the host or any guest view. Logs carry only the mode and counts. Sharing the PNR with the host needs a field on the guest in `src/wedding.js` (core lane); it is left out until core adds one.
+The PNR stays on the traveller's own `DOC#` item. It is not part of the trip, is not logged, and is never in the host or any guest view. Logs carry only the mode and counts. Sharing the PNR with the host needs a field on the guest in `src/event.js` (core lane); it is left out until core adds one.
 
 ## Year-round trips (R19)
 

@@ -55,9 +55,9 @@ test('the API can delete voice notes but not touch the website', () => {
 });
 test('no function reserves concurrency, so new accounts can deploy', () => { for (const [n, f] of all(off, 'AWS::Lambda::Function')) assert.equal(f.Properties.ReservedConcurrentExecutions, undefined, n); });
 test('each stream reader sees only the items it needs, and failures are kept', () => {
-  const s = all(off, 'AWS::Lambda::EventSourceMapping').map(([, m]) => m.Properties).filter(m => m.StartingPosition && !m.FunctionName.Ref.startsWith('LiveFn')); assert.equal(s.length, 2);
+  const s = all(off, 'AWS::Lambda::EventSourceMapping').map(([, m]) => m.Properties).filter(m => m.StartingPosition && !m.FunctionName.Ref.startsWith('LiveFn')); assert.equal(s.length, 3);
   const seen = s.map(m => { assert.ok(m.DestinationConfig.OnFailure.Destination); assert.ok(m.MaximumRetryAttempts > 0); return m.FilterCriteria.Filters.map(f => JSON.parse(f.Pattern).dynamodb.Keys.sk.S[0].prefix).join(); });
-  assert.deepEqual(seen.sort(), ['G#', 'OUT#']);
+  assert.deepEqual(seen.sort(), ['G#', 'OUT#', 'OUT#']);
 });
 test('queues: FIFO with a FIFO dead-letter queue, hidden long enough for a slow try', () => {
   const queues = all(off, 'AWS::SQS::Queue').map(([, q]) => q.Properties), q = queues.find(q => q.RedrivePolicy); assert.equal(queues.filter(q => q.FifoQueue).length, 2);

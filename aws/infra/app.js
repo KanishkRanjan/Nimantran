@@ -6,6 +6,7 @@ const app = new App();
 new Nimantran(app, 'Nimantran', {
   env: { account: process.env.CDK_DEFAULT_ACCOUNT, region: 'us-east-1' },
   voice: String(app.node.tryGetContext('voice')) === 'true',
+  connect: String(app.node.tryGetContext('connect')) === 'true' && { country: app.node.tryGetContext('connectCountry') ?? undefined, eventId: app.node.tryGetContext('connectEvent') ?? undefined },
   siteHost: app.node.tryGetContext('siteHost'),
   alarmEmail: app.node.tryGetContext('alarmEmail'),
   waitSeconds: app.node.tryGetContext('waitSeconds'),
