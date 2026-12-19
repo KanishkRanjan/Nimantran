@@ -48,7 +48,8 @@
 .ui-field{padding:9px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--ivory);text-align:left;font-size:13.5px}
 .ui-field-row{display:flex;justify-content:space-between;gap:8px}
 .ui-btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 14px;background:var(--lal);color:#fff;cursor:default;width:100%}
-.ui-note{font-size:12px;color:var(--soft);padding:8px 10px;background:var(--paper);border-radius:10px;text-align:left}
+.ui-note{font-size:12px;color:var(--soft);text-align:left}
+.ui-guest .ui-note{padding:8px 10px;background:var(--paper);border-radius:10px}
 .ui-chat-head{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--mehndi);color:#fff}
 .ui-chat-head div{flex:1;min-width:0;display:flex;flex-direction:column}
 .ui-chat-head b{font-size:14px}

@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { edge, pagesCode, siteFiles } from '../lib/pages.js';
 
 const run = (code, uri, headers = {}) => JSON.parse(JSON.stringify(vm.runInNewContext(code + '\nhandler(event)', { event: { viewer: { ip: '203.0.113.9' }, request: { method: 'GET', uri, headers, querystring: {} } } })));
-const code = pagesCode(), id = 'abc234defg56';
+const code = pagesCode(siteFiles()), id = 'abc234defg56';
 
 test('each address opens the right page', () => {
   for (const [uri, file] of Object.entries({ '/': '/index.html', '/new': '/new.html', '/privacy': '/privacy.html', [`/e/${id}`]: '/host.html', [`/e/${id}/`]: '/host.html', [`/g/${id}`]: '/guest.html', '/app.css': '/app.css', '/fonts/rozha-latin.woff2': '/fonts/rozha-latin.woff2' })) assert.equal(run(code, uri).uri, file, uri);
