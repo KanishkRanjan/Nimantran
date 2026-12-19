@@ -1,4 +1,4 @@
-import { Problem } from '../../../src/wedding.js';
+import { Problem } from '../../../src/event.js';
 
 export const REFERENCE_YEARS = 10;
 export const RAINY_DAY_MM = 2.5;

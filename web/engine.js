@@ -28,7 +28,7 @@ const LAST = 'Mehta Verma Iyer Khan Reddy Bose Gupta Singh Nair Das Joshi Rao Ka
 
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
 
-function makeWedding(seed = 27) {
+function makeEvent(seed = 27) {
   const r = rng(seed), list = [], used = new Set(); let id = 0;
   for (const [city, c] of Object.entries(CITIES)) {
     let left = c.guests, trainLeft = Math.round(c.guests * c.trainShare);
@@ -103,4 +103,4 @@ class Replan {
   }
 }
 const clock = m => { const d = 26 + Math.floor(m / 1440), x = ((m % 1440) + 1440) % 1440, h = Math.floor(x / 60); return `${d} Dec, ${h % 12 || 12}:${String(Math.floor(x % 60)).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
-export { NOW, DEADLINE, VENUE, CITIES, CAR_SEATS, trains, makeWedding, Replan, clock };
+export { NOW, DEADLINE, VENUE, CITIES, CAR_SEATS, trains, makeEvent, Replan, clock };

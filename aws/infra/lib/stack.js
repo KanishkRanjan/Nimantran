@@ -20,7 +20,10 @@ import { SnsAction } from 'aws-cdk-lib/aws-cloudwatch-actions';
 import { EmailSubscription } from 'aws-cdk-lib/aws-sns-subscriptions';
 import { ROOT, edge, pagesCode, siteHeaders } from './pages.js';
 import { addVoice } from './voice.js';
+import { addMaps } from './maps.js';
+import { addPickups } from './pickups.js';
 import { addRadar } from './radar.js';
+import { addReplan } from './replan.js';
 import { addUi } from './ui.js';
 import { addNews } from './news.js';
 import { addHelpline } from './helpline.js';
@@ -144,8 +147,11 @@ export class Nimantran extends Stack {
     this.alarm('FlowFailedAlarm', machine.metricFailed({ period: Duration.minutes(5) }), 'An outreach run failed.');
     this.alarm('ApiErrorAlarm', api.metricErrors({ period: Duration.minutes(5) }), 'The API crashed or timed out.', 3);
 
+    addMaps(this, { can });
     if (voice) addVoice(this, { live, can });
+    addPickups(this, { can });
     addRadar(this, { fn, can });
+    addReplan(this, { fn, can, stream });
     addUi(this, { fn, can, live });
     const helpline = addHelpline(this, { fn, can });
     if (whatsapp) addWhatsApp(this, { fn, can, helpline, ...whatsapp });

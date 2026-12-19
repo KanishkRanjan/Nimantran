@@ -1,9 +1,10 @@
 *
 !package.json
-!src/wedding.js
+!src/event.js
 !web/plan.js
 !web/fog.js
 !aws/src/store.js
+!aws/src/templates/*.js
 !aws/voice/*.js
 !aws/voice/package.json
 !aws/voice/package-lock.json

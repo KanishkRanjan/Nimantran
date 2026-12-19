@@ -25,8 +25,8 @@ function flower(x, state, cx, cy, size, open = SHOW[state][2], dpr = 2) {
 const icons = {}; const icon = s => icons[s] ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 66; const x = c.getContext('2d'); x.scale(3, 3); flower(x, s, 11, 11, 22, undefined, 3); return c.toDataURL(); })();
 
 // `book()` gives the host page's latest copy of the book; `changed()` asks it to fetch a new one.
-export function board(weddingId, key, replanId, { book, changed, contact, title }) {
-  const path = `/api/w/${weddingId}/outreach/${replanId}`, el = document.createElement('section'); let data = null, list = [], timer, trouble = '', errors = 0, stopped = 0, used = false, seen = '', gone = false, tween = 0, grown = new Map(), busy = false;
+export function board(eventId, key, replanId, { book, changed, contact, title }) {
+  const path = `/api/e/${eventId}/outreach/${replanId}`, el = document.createElement('section'); let data = null, list = [], timer, trouble = '', errors = 0, stopped = 0, used = false, seen = '', gone = false, tween = 0, grown = new Map(), busy = false;
   el.className = 'board'; el.setAttribute('aria-labelledby', `bt-${replanId}`);
   el.innerHTML = `<h2 id="bt-${replanId}"></h2><p class="sum"></p><p class="warn" hidden></p><canvas aria-hidden="true"></canvas><ul class="key"></ul><div class="demo" hidden><p role="status"></p><button class="btn small edge" type="button" id="crash-${replanId}"></button></div><div class="ring" hidden><h3></h3><ul></ul></div><details><summary id="all-${replanId}">See every household</summary><ul class="every"></ul></details><p class="sr" role="status"></p>`;
   const $ = s => el.querySelector(s), canvas = $('canvas'), put = (s, html) => { const x = $(s); if (x._last !== html) x.innerHTML = x._last = html; };

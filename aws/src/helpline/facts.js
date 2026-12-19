@@ -1,7 +1,7 @@
 import { GetCommand, PutCommand, DeleteCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { S3Client, PutObjectCommand, DeleteObjectsCommand } from '@aws-sdk/client-s3';
 import { BedrockAgentClient, StartIngestionJobCommand } from '@aws-sdk/client-bedrock-agent';
-import { Problem, newId } from '../../../src/wedding.js';
+import { Problem, newId } from '../../../src/event.js';
 import { ddb, TABLE } from '../store.js';
 
 export const TOPICS = ['schedule', 'venue', 'parking', 'food', 'rooms', 'travel', 'other'], MAX_FACTS = 80, TEXT_MAX = 500;
@@ -17,7 +17,7 @@ export const deps = {
   dataSource: () => process.env.HELPLINE_KB_SOURCE_ID,
 };
 
-const pk = eventId => 'W#' + eventId, sk = factId => 'KB#' + factId;
+const pk = eventId => 'E#' + eventId, sk = factId => 'KB#' + factId;
 export const objectKey = (eventId, factId) => `facts/${eventId}/${factId}.txt`;
 
 function words(v, needed) {

@@ -14,7 +14,7 @@ Nova Sonic calls the guest in Hindi or English and records attendance, headcount
 ## Exists today
 
 - `aws/voice/` runs a live browser call with Nova 2.5 Sonic, but only to read out a re-plan and confirm it (`get_plan`, `confirm_plan`, `ask_for_help` in `tools.js`).
-- Guests reply on the web page through `guestAct(token, 'rsvp', { rsvp, size, elder, city, trip })` in `src/wedding.js`.
+- Guests reply on the web page through `guestAct(token, 'rsvp', { rsvp, size, elder, city, trip })` in `src/event.js`.
 
 ## Build
 

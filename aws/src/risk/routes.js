@@ -1,6 +1,7 @@
-import { Problem } from '../../../src/wedding.js';
+import { Problem } from '../../../src/event.js';
 import { rankByRisk, score } from './score.js';
 import { loadData } from './data.js';
+import { overseasPlan } from './overseas.js';
 
 export const MAX_LEGS = 20;
 const MODES = ['train', 'flight', 'road'], TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/;
@@ -21,5 +22,10 @@ export const routes = {
       return { ranked: rankByRisk(body.legs.map(leg), { now, data }) };
     }
     return score(leg(body?.leg), { now, data });
+  },
+  async 'POST /api/risk/overseas'(body, { now = Date.now() } = {}) {
+    const { event, guest, pickup } = body || {};
+    if (!event || !guest?.tz) throw new Problem(400, 'Send the event and the guest with their time zone.');
+    try { return overseasPlan({ event, guest, pickup }, { now, data: await loadData() }); } catch (e) { throw new Problem(400, e.message); }
   }
 };
