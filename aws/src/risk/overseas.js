@@ -5,13 +5,15 @@ export const VISA_LINKS = [
   { name: 'Indian Visa Online (Government of India)', url: 'https://indianvisaonline.gov.in/evisa/' },
   { name: 'Ministry of External Affairs', url: 'https://www.mea.gov.in/' }
 ];
+export const OFFICIAL_VISA_LINKS = { IN: VISA_LINKS };
 
 export function visaReminder(guest, event, now) {
-  if (!guest.country || !event.country || guest.country === event.country) return null;
+  const links = OFFICIAL_VISA_LINKS[event.country];
+  if (!links || !guest.country || guest.country === event.country) return null;
   const flight = guest.flight, on = flight ? localIn(instant(flight.dep, guest.tz) - 30 * 86400000, guest.tz) : null;
   return {
     text: 'You are travelling to another country for this event. Check the entry rules for your passport on the official sites below before you book or fly. Nimantran gives no visa advice.',
-    links: VISA_LINKS, remindOn: on && instant(on, guest.tz) > now ? on : null
+    links, remindOn: on && instant(on, guest.tz) > now ? on : null
   };
 }
 

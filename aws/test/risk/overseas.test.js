@@ -43,3 +43,7 @@ test('time zones convert with daylight saving and half-hour offsets', () => {
 test('an unknown time zone is refused', () => {
   assert.throws(() => overseasPlan({ event, guest: { ...guest, tz: 'Mars/Base' } }, { now: NOW, data }), /Unknown time zone/);
 });
+
+test('an event outside India gets no visa reminder, since only India\'s official links are known', () => {
+  assert.equal(overseasPlan({ event: { ...event, country: 'GB', tz: 'Europe/London' }, guest: { ...guest, country: 'IN', tz: 'Asia/Kolkata' } }, { now: NOW, data }).visa, null);
+});

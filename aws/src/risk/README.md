@@ -101,9 +101,10 @@ Fog has no history table: Open-Meteo's archive has no fog record we trust, so fo
 
 ## Works anywhere (R14)
 
-- `zones.js`: `instant(local, tz)`, `localIn(ms, tz)`, `inBoth(local, fromTz, eventTz, guestTz)`. Card and leg times are local to a zone; the event's is `event.tz`, default `Asia/Kolkata` (the R18 event model is not merged yet, so the field is accepted as given). `at()` in the alert checks reads unzoned leg times in the event zone, and legs with an offset (`2026-12-26T01:00+00:00`) in theirs.
+- `zones.js`: `instant(local, tz)`, `localIn(ms, tz)`, `inBoth(local, fromTz, eventTz, guestTz)`. Card and leg times are local to a zone; the event's is `event.tz`, default `Asia/Kolkata` (the stored event has no `tz` yet, so the overseas route takes it from the request). `at()` in the alert checks reads unzoned leg times in the event zone, and legs with an offset (`2026-12-26T01:00+00:00`) in theirs.
 - Alerts: `pull.js` also reads GDACS floods (100 km radius) and the [WMO Severe Weather Information Centre](https://severeweather.wmo.int/) CAP alerts (`parseWmo`), saved with the SACHET and GDACS ones. The WMO list page and CAP shape are not checked against the live site yet. `London` is in `places.js`.
-- `overseas.js`: `overseasPlan({ event, guest, pickup })` gives departure, arrival and pickup in the event's and the guest's zones, a one-line message in English, the flight's `score()`, and `visa`: a reminder with links to official Government of India sites only and no advice. Nothing is returned for a guest from the event's own country. `POST /api/risk/overseas` serves it.
+- `POST /api/risk/overseas` (`routes.js`, mounted in `api.js` with the score route's limit of 30 a minute) takes `{ event, guest, pickup }` and returns `overseasPlan`.
+- `overseas.js`: `overseasPlan({ event, guest, pickup })` gives departure, arrival and pickup in the event's and the guest's zones, a one-line message in English, the flight's `score()`, and `visa`: a reminder with links to official Government of India sites only and no advice, given only when the event is in India (`OFFICIAL_VISA_LINKS`). Nothing is returned for a guest from the event's own country. `POST /api/risk/overseas` serves it.
 
 ## Tests
 
