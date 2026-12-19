@@ -21,6 +21,7 @@ const ROWS = [
   ['Hyderabad', 17.39, 78.49, PLAIN, 'Secunderabad'],
   ['Srinagar', 34.08, 74.80, HILL, 'Ganderbal, Budgam'],
   ['Shimla', 31.10, 77.17, HILL, ''],
+  ['London', 51.51, -0.13, PLAIN, 'Heathrow, Greater London, City of London'],
   ['Manali', 32.24, 77.19, HILL, 'Kullu']
 ];
 
