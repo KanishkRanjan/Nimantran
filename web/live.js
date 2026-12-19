@@ -27,6 +27,8 @@ export function headline(message, guests = []) {
   if (message.kind === 'helpline.emergency') return `Emergency: ${name(d.guestId)} needs help now. They were told to ring 112. Ring them.`;
   if (message.kind === 'helpline.handover') return `${d.guestId ? name(d.guestId) : 'A guest'} asked the helpline something it couldn’t answer. Open Helpline to see it.`;
   if (message.kind === 'radar.planb') return `Plan B ready for ${d.guestIds?.length ?? 0} ${d.guestIds?.length === 1 ? 'household' : 'households'}${d.simulated ? ' (simulated feed)' : ''}`;
+  if (message.kind === 'host.alert' && d.kind === 'replan.drafted') return `A new travel plan is drafted for ${d.guestIds?.length ?? 0} ${d.guestIds?.length === 1 ? 'household' : 'households'}${d.simulated ? ' (simulated)' : ''}. Open it to approve.`;
+  if (message.kind === 'host.alert' && d.kind === 'late.arrival') return `${name(d.guestId)} will now arrive after the first session starts. Ring them.`;
   if (message.kind === 'radar.waitlist.stuck') return `A waitlisted ticket is still not confirmed${d.simulated ? ' (simulated feed)' : ''}`;
   return '';
 }

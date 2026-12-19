@@ -43,7 +43,7 @@ test('a phone without location says so, and stop is safe to call twice', () => {
   assert.deepEqual(stops, ['user']); assert.equal(s.on, false);
 });
 
-test('an arrival marked as an alert, or a helpline emergency, buzzes the hosts', () => {
+test('an arrival marked as an alert, a helpline emergency or a late arrival after a re-plan buzzes the hosts', () => {
   const ev = detail => ({ type: 'event', kind: 'guest.arrived', detail });
   assert.equal(urgent(ev({ alert: true })), true);
   assert.equal(urgent(ev({ alert: false })), false);
@@ -51,6 +51,8 @@ test('an arrival marked as an alert, or a helpline emergency, buzzes the hosts',
   assert.equal(urgent({ type: 'book' }), false);
   assert.equal(urgent({ type: 'event', kind: 'helpline.emergency', detail: { eventId: 'e', guestId: 'g' } }), true);
   assert.equal(urgent({ type: 'event', kind: 'helpline.handover', detail: { eventId: 'e', guestId: 'g' } }), false);
+  assert.equal(urgent({ type: 'event', kind: 'host.alert', detail: { kind: 'late.arrival', guestId: 'g' } }), true);
+  assert.equal(urgent({ type: 'event', kind: 'host.alert', detail: { kind: 'replan.drafted', guestIds: ['g'] } }), false);
   const shown = [], buzzed = [];
   class N { static permission = 'granted'; constructor(t) { shown.push(t); } }
   assert.equal(notify('Nani ji just reached Gate 2', { N, vibrate: p => buzzed.push(p) }), true);

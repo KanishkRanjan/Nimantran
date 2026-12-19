@@ -8,6 +8,8 @@ export const KEEP_CARD_DAYS = 90, KEEP_RESULT_DAYS = 1, READ_SECONDS = 300;
 export const PROFILE = 'us.data-automation-v1', PROFILE_REGIONS = ['us-east-1', 'us-east-2', 'us-west-1', 'us-west-2'];
 export const blueprintSchema = () => JSON.parse(readFileSync(join(ROOT, 'aws/src/intake/blueprint.json'), 'utf8'));
 
+export const ticketBlueprintSchema = () => JSON.parse(readFileSync(join(ROOT, 'aws/src/intake/ticket-blueprint.json'), 'utf8'));
+
 export function addIntake(stack, { bucket, fn, can }) {
   const name = stack.stackName.toLowerCase();
   const cards = bucket('Cards', { lifecycleRules: [
@@ -16,9 +18,10 @@ export function addIntake(stack, { bucket, fn, can }) {
   ] });
 
   const blueprint = new bedrock.CfnBlueprint(stack, 'InviteBlueprint', { blueprintName: `${name}-invite-card`, type: 'DOCUMENT', schema: blueprintSchema() });
+  const ticketBlueprint = new bedrock.CfnBlueprint(stack, 'TicketBlueprint', { blueprintName: `${name}-travel-ticket`, type: 'DOCUMENT', schema: ticketBlueprintSchema() });
   const project = new bedrock.CfnDataAutomationProject(stack, 'InviteProject', {
-    projectName: `${name}-invite-cards`, projectDescription: 'Reads forwarded invitation cards: event, venue and sessions',
-    customOutputConfiguration: { blueprints: [{ blueprintArn: blueprint.attrBlueprintArn, blueprintStage: 'LIVE' }] },
+    projectName: `${name}-invite-cards`, projectDescription: 'Reads forwarded invitation cards and travel tickets',
+    customOutputConfiguration: { blueprints: [blueprint, ticketBlueprint].map(b => ({ blueprintArn: b.attrBlueprintArn, blueprintStage: 'LIVE' })) },
     overrideConfiguration: { modalityRouting: { jpeg: 'DOCUMENT', png: 'DOCUMENT' } }
   });
 
@@ -30,8 +33,17 @@ export function addIntake(stack, { bucket, fn, can }) {
   can(read, ['bedrock:InvokeDataAutomationAsync'], project.attrProjectArn, ...PROFILE_REGIONS.map(profile));
   can(read, ['bedrock:GetDataAutomationStatus'], stack.formatArn({ service: 'bedrock', resource: 'data-automation-invocation', resourceName: '*' }));
   can(read, ['geo-places:SearchText'], stack.formatArn({ service: 'geo-places', account: '', resource: 'provider', resourceName: 'default' }));
+  can(read, ['geo-routes:CalculateRoutes'], stack.formatArn({ service: 'geo-routes', account: '', resource: 'provider', resourceName: 'default' }));
 
-  stack.intake = { bucket: cards, read, project };
+  const ticket = fn('TicketFn', 'intake/ticket.js', { timeout: READ_SECONDS, memory: 512, env: { INTAKE_BUCKET: cards.bucketName, INTAKE_PROJECT_ARN: project.attrProjectArn, INTAKE_PROFILE_ARN: profile(stack.region) } });
+  can(ticket, ['dynamodb:PutItem'], stack.table.tableArn);
+  can(ticket, ['s3:GetObject'], cards.arnForObjects('cards/*'), cards.arnForObjects('bda/*'));
+  can(ticket, ['s3:PutObject'], cards.arnForObjects('bda/*'));
+  can(ticket, ['bedrock:InvokeDataAutomationAsync'], project.attrProjectArn, ...PROFILE_REGIONS.map(profile));
+  can(ticket, ['bedrock:GetDataAutomationStatus'], stack.formatArn({ service: 'bedrock', resource: 'data-automation-invocation', resourceName: '*' }));
+
+  stack.intake = { bucket: cards, read, ticket, project };
   new CfnOutput(stack, 'IntakeBucket', { value: cards.bucketName });
   new CfnOutput(stack, 'IntakeFunction', { value: read.functionName });
+  new CfnOutput(stack, 'TicketFunction', { value: ticket.functionName });
 }

@@ -16,6 +16,8 @@ Exact detail in [aws/DESIGN.md](../aws/DESIGN.md).
 | `E#<eventId>` | `CRASH#<replanId>` | demo crash switch | flow |
 | `E#<eventId>` | `PLACE#<placeId>` | a gate, lot or landmark marked by the hosts; `ttl` copied from `META` ([aws/src/maps/README.md](../aws/src/maps/README.md)) | maps |
 | `E#<eventId>` | `RAD#<guestId>#<mode>\|<number>\|<date>#<kind>` | booking radar reminder state: `scheduled` or `sent` ([aws/src/radar/README.md](../aws/src/radar/README.md)) | flow |
+| `E#<eventId>` | `TRG#<id>` | a disruption event already turned into a re-plan draft ([aws/src/flow/README.md](../aws/src/flow/README.md)) | flow |
+| `E#<eventId>` | `PICK#<guestId>` | the guest's pickup after an approved re-plan | flow |
 | `E#<eventId>` | `NEWS#<storyId>` | matched story: headline, link, our summary, status, guest ids | risk |
 | `NEWS` | `URL#<hash>` | one article's sorted form, so the model sees it once; 7 days | risk |
 | `L#<ip-hash>` | ... | rate limits | core |

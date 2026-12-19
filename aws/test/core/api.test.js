@@ -100,6 +100,15 @@ test('the risk score route scores a leg and refuses a bad one', async () => {
   assert.equal((await call('POST', '/api/risk/score', { body: { leg: { mode: 'boat', dep: '2026-12-26T06:00' } } })).status, 400);
 });
 
+test('the overseas route gives a London guest pickup times in both zones, and refuses a guest without a zone', async () => {
+  const event = { eventId: 'e1', tz: 'Asia/Kolkata', country: 'IN' }, guest = { guestId: 'g1', tz: 'Europe/London', country: 'GB', language: 'en' };
+  const plan = await call('POST', '/api/risk/overseas', { body: { event, guest, pickup: '2026-12-26T11:00' } });
+  assert.equal(plan.status, 200);
+  assert.deepEqual(plan.times.pickup, { event: { tz: 'Asia/Kolkata', local: '2026-12-26T11:00' }, guest: { tz: 'Europe/London', local: '2026-12-26T05:30' } });
+  assert.equal((await call('POST', '/api/risk/overseas', { body: { event, guest: { guestId: 'g1' } } })).status, 400);
+  assert.equal((await call('GET', '/api/risk/overseas')).status, 404);
+});
+
 test('a host switches the event to another template over the API, and the guest sees the new words', async () => {
   const w = await make(1), before = await w.host(), next = before.template.en.choices.find(c => c.name !== before.event.template).name;
   const { id, keyHash, created, start, ...editable } = before.event, after = await w.host('event.save', { ...editable, template: next });

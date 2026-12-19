@@ -103,9 +103,10 @@ async function api(event) {
     return json(await createBook(body(event)));
   }
   if (path === '/api/health' && !post) return health();
-  if (path === '/api/risk/score' && post) {
+  const risk = riskRoutes[`${method} ${path}`];
+  if (risk && post) {
     if (!await allowed(who, 'risk', RISK_PER_MINUTE)) throw new Problem(429, 'Too many requests. Wait a minute and try again.');
-    return json(await riskRoutes['POST /api/risk/score'](body(event)));
+    return json(await risk(body(event)));
   }
   for (const r of mapsRoutes) { const p = r.method === method && path.match(r.path); if (p && r.limit && !await allowed(who, ...r.limit)) throw new Problem(429, 'Too many requests. Wait a minute and try again.'); if (p) return json(await r.run({ params: p.slice(1), token: (event.headers?.authorization || '').replace(/^Bearer /, ''), body: post ? body(event) : {} })); }
   for (const r of arrivalRoutes) { const p = r.method === method && path.match(r.path); if (p) return json(await r.run({ params: p.slice(1), token: (event.headers?.authorization || '').replace(/^Bearer /, ''), body: post ? body(event) : {} })); }

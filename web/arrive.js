@@ -1,7 +1,7 @@
 export const SEND_EVERY_MS = 20000, BUZZ = [200, 100, 200];
 const DENIED = 1;
 
-export const urgent = message => message?.type === 'event' && ((message.kind === 'guest.arrived' && !!message.detail?.alert) || message.kind === 'helpline.emergency');
+export const urgent = message => message?.type === 'event' && ((message.kind === 'guest.arrived' && !!message.detail?.alert) || message.kind === 'helpline.emergency' || (message.kind === 'host.alert' && message.detail?.kind === 'late.arrival'));
 
 export function sharer({ post, geo = globalThis.navigator?.geolocation, now = () => Date.now(), every = SEND_EVERY_MS, onStop = () => {}, onError = () => {} }) {
   let watch = null, last = -Infinity, consent = false;
