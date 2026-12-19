@@ -23,7 +23,7 @@ beforeEach(() => {
     model: () => ({ send: async c => { record(c); if (c.constructor.name === 'ConverseCommand') { const [facts, question] = c.input.messages[0].content[0].text.split('\n\nQUESTION:\n'); return { output: { message: { content: [{ text: model(question, facts.slice('FACTS:\n'.length)) }] } } }; } return verdict; } }),
     kb: () => ({ send: async c => { record(c); return { retrievalResults: kbFor(c.input).map(text => ({ content: { text } })) }; } }),
     bus: () => ({ send: async c => { record(c); return { FailedEntryCount: 0 }; } }),
-    modelId: () => 'us.amazon.nova-2-lite-v1:0', knowledgeBase: () => 'KB1', guardrail: () => ({ id: 'GR1', version: '1' }), catchUp: async () => 'done',
+    modelId: () => 'us.amazon.nova-2-lite-v1:0', knowledgeBase: () => 'KB1', guardrail: () => ({ id: 'GR1', version: '1' }), catchUp: async () => 'done', status: { act: () => null, simulated: () => false },
   });
   Object.assign(factDeps, { s3: () => ({ send: async c => { record(c); return {}; } }), agent: () => ({ send: async c => { record(c); return {}; } }), bucket: () => 'facts-bucket', knowledgeBase: () => 'KB1', dataSource: () => 'DS1' });
 });
@@ -233,4 +233,23 @@ test('the routes check the host key and the guest link, and are rate limited', a
   deps.model = () => ({ send: async () => { throw Object.assign(new Error('secret detail'), { name: 'ServiceUnavailableException' }); } });
   const broken = await call('POST', `/api/g/${id}/helpline`, nani.token, { question: 'When is dinner?' }, '10.9.9.1');
   assert.equal(broken.status, 500); assert.ok(!broken.error.includes('secret'));
+});
+
+test('“is my train late?” adds the guest’s own public status to the facts, and only theirs', async () => {
+  const { id, by } = await event(), nani = by('Nani').id, urls = [];
+  deps.status = { act: () => async r => { urls.push(r.url); return { status: 'delayed', delayMinutes: 50 }; }, simulated: () => false };
+  let seen;
+  model = (question, facts) => { seen = facts; return 'Your flight is about 50 minutes late.'; };
+  const r = await ask(id, nani, 'Is my flight late?');
+  assert.equal(r.handover, false); assert.deepEqual(urls, ['https://www.flightaware.com/live/flight/ZZ101']);
+  assert.match(seen, /The caller’s flight ZZ101 is delayed by about 50 minutes, read from a public page/);
+  await ask(id, nani, 'Is there parking?'); assert.equal(urls.length, 1);
+});
+
+test('when the status reader is unavailable the helpline still answers from its facts', async () => {
+  const { id, by } = await event();
+  deps.status = { act: () => async () => { throw new Error('down'); }, simulated: () => false };
+  let seen; model = (q, facts) => { seen = facts; return HANDOVER; };
+  const r = await ask(id, by('Nani').id, 'Is my flight late?');
+  assert.equal(r.handover, true); assert.ok(!/read from a public page/.test(seen));
 });

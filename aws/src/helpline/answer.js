@@ -6,6 +6,7 @@ import { Problem } from '../../../src/event.js';
 import { read, ddb, TABLE } from '../store.js';
 import { catchUp } from './facts.js';
 import { saveAsk } from './asks.js';
+import { asksAboutStatus, tripStatusLine, liveStatus } from './status-reader.js';
 
 export const SOURCE = 'nimantran.helpline', HANDOVER = 'HANDOVER', CHANNELS = ['web', 'call', 'whatsapp', 'host'];
 export const PASSAGES = 5, QUESTION_MAX = 500, NAME_PART_MIN = 3;
@@ -20,6 +21,7 @@ export const deps = {
   knowledgeBase: () => process.env.HELPLINE_KB_ID,
   guardrail: () => ({ id: process.env.HELPLINE_GUARDRAIL_ID, version: process.env.HELPLINE_GUARDRAIL_VERSION }),
   catchUp,
+  status: liveStatus,
 };
 
 export const SAY = {
@@ -117,7 +119,7 @@ const log = said => console.log(JSON.stringify({ event: 'helpline', ...said }));
 async function caller(eventId, guestId, now) {
   return read(eventId, b => {
     const all = b.guests(), me = guestId ? b.guest(guestId) : null, people = l => l.reduce((n, g) => n + g.size, 0);
-    return { meta: b.meta, me: me && { id: me.id, name: me.name }, others: all.filter(g => g.id !== guestId).map(g => g.name), coming: people(all.filter(g => g.rsvp === 'yes')), reached: people(all.filter(g => g.arrived)) };
+    return { meta: b.meta, me: me && { id: me.id, name: me.name, trip: me.trip }, others: all.filter(g => g.id !== guestId).map(g => g.name), coming: people(all.filter(g => g.rsvp === 'yes')), reached: people(all.filter(g => g.arrived)) };
   }, { missing: 'This event isn’t here any more.' });
 }
 
@@ -151,7 +153,8 @@ export async function answer({ eventId, guestId = null, channel, question, lang 
     items(eventId, 'PLACE#').then(l => l.map(i => i.place).filter(Boolean)),
     guestId ? ddb.send(new GetCommand({ TableName: TABLE, Key: { pk: 'E#' + eventId, sk: 'ARRIVE#' + guestId } })).then(r => r.Item ?? null) : null,
   ]);
-  const facts = [...liveFacts({ meta: who.meta, coming: who.coming, reached: who.reached, places, own, now }), ...passages].join('\n');
+  const trip = asksAboutStatus(question) && who.me?.trip ? await tripStatusLine(who.me.trip, now, deps.status) : null;
+  const facts = [...liveFacts({ meta: who.meta, coming: who.coming, reached: who.reached, places, own, now }), ...(trip ? [trip] : []), ...passages].join('\n');
   const text = await ask(facts, question);
   if (!text || text.includes(HANDOVER)) return handOver(base, 'not-in-facts', { passages: passages.length });
   const verdict = await check(facts, question, text);

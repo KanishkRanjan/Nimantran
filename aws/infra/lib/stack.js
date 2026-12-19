@@ -28,6 +28,7 @@ import { addUi } from './ui.js';
 import { addNews } from './news.js';
 import { addHelpline } from './helpline.js';
 import { addWhatsApp } from './whatsapp.js';
+import { addConnect } from './connect.js';
 import { addRisk } from './risk.js';
 import { addIntake } from './intake.js';
 
@@ -42,7 +43,7 @@ export class Nimantran extends Stack {
   // Without this, CDK would ask a real account which zones it has. lib/voice.js picks the actual zones.
   get availabilityZones() { return ['us-east-1a', 'us-east-1b']; }
 
-  constructor(scope, id, { voice = false, siteHost, alarmEmail, waitSeconds, whatsapp, ...props }) {
+  constructor(scope, id, { voice = false, connect, siteHost, alarmEmail, waitSeconds, whatsapp, ...props }) {
     super(scope, id, { description: 'Nimantran: wedding guest travel', ...props });
     const DESTROY = RemovalPolicy.DESTROY;
 
@@ -155,6 +156,7 @@ export class Nimantran extends Stack {
     addUi(this, { fn, can, live });
     const helpline = addHelpline(this, { fn, can });
     if (whatsapp) addWhatsApp(this, { fn, can, helpline, ...whatsapp });
+    if (connect) addConnect(this, { can, helpline, ...connect });
     addRisk(this, { fn, can });
     addNews(this, { fn, can });
     addIntake(this, { bucket, fn, can });
