@@ -1,7 +1,7 @@
 import { test, after } from 'node:test'; import assert from 'node:assert/strict';
 import { DeleteTableCommand } from '@aws-sdk/client-dynamodb'; import { GetCommand, PutCommand } from '@aws-sdk/lib-dynamodb';
 import { store, details, trip } from '../core/setup.js';
-import { handler as connect, credentials, livePk, PROTOCOL, CONNECTION_SECONDS } from '../../src/live/connect.js';
+import { handler as connect, admitConnection, credentials, livePk, PROTOCOL, CONNECTION_SECONDS } from '../../src/live/connect.js';
 import { handler as fanout, fromStream, fromBus, recipients, connections, deps, NUDGE } from '../../src/live/fanout.js';
 
 const { createBook, change, read, shard, ddb, TABLE } = store;
@@ -38,7 +38,7 @@ test('a host key and a guest token open a connection; anything else is refused a
   const h = await stored('conn-host')(id);
   assert.equal(h.role, 'host'); assert.equal(h.guestId, undefined);
 
-  await connect({ headers: { 'sec-websocket-protocol': `${PROTOCOL},guest.${id}.${guests[1].token}` }, requestContext: { connectionId: 'conn-g1' } }, {}, now);
+  await admitConnection({ headers: { 'sec-websocket-protocol': `${PROTOCOL},guest.${id}.${guests[1].token}` }, requestContext: { connectionId: 'conn-g1' } }, now);
   const g = await stored('conn-g1')(id);
   assert.deepEqual([g.role, g.guestId, g.shard, g.ttl], ['guest', guests[1].id, shard(guests[1].id), now / 1000 + CONNECTION_SECONDS]);
 
@@ -110,4 +110,12 @@ test('stream batches and lane events are pushed to the right sockets, and dead s
   await fanout({ Records: [record('E#' + id, 'META')] });
   assert.deepEqual(sent.map(([c]) => c).sort(), ['g0', 'g1', 'h1']);
   assert.deepEqual((await connections(id)).map(c => c.connectionId).sort(), ['g0', 'g1', 'h1']);
+});
+
+test('Lambda passes a callback as the third argument; the connection still gets a real expiry time', async () => {
+  const { id, key } = await event(1), before = Math.floor(Date.now() / 1000), callback = () => {};
+  const r = await connect({ headers: { 'sec-websocket-protocol': `${PROTOCOL},host.${id}.${key}` }, requestContext: { connectionId: 'conn-callback' } }, {}, callback);
+  assert.equal(r.statusCode, 200);
+  const { Item } = await store.ddb.send(new GetCommand({ TableName: store.TABLE, Key: { pk: livePk(id), sk: 'conn-callback' } }));
+  assert.ok(Number.isInteger(Item.ttl) && Item.ttl >= before + CONNECTION_SECONDS, String(Item.ttl));
 });
