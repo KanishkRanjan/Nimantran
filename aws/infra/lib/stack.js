@@ -23,6 +23,7 @@ import { addVoice } from './voice.js';
 import { addMaps } from './maps.js';
 import { addPickups } from './pickups.js';
 import { addRadar } from './radar.js';
+import { addReplan } from './replan.js';
 import { addUi } from './ui.js';
 import { addNews } from './news.js';
 import { addHelpline } from './helpline.js';
@@ -150,6 +151,7 @@ export class Nimantran extends Stack {
     if (voice) addVoice(this, { live, can });
     addPickups(this, { can });
     addRadar(this, { fn, can });
+    addReplan(this, { fn, can, stream });
     addUi(this, { fn, can, live });
     const helpline = addHelpline(this, { fn, can });
     if (whatsapp) addWhatsApp(this, { fn, can, helpline, ...whatsapp });
