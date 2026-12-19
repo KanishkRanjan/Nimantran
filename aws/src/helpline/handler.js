@@ -1,4 +1,4 @@
-import { Problem } from '../../../src/wedding.js';
+import { Problem } from '../../../src/event.js';
 import { json, body, caller, allowed } from '../api.js';
 import { routes } from './routes.js';
 import { handler as whatsapp } from './whatsapp.js';

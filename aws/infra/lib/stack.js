@@ -20,6 +20,8 @@ import { SnsAction } from 'aws-cdk-lib/aws-cloudwatch-actions';
 import { EmailSubscription } from 'aws-cdk-lib/aws-sns-subscriptions';
 import { ROOT, edge, pagesCode, siteHeaders } from './pages.js';
 import { addVoice } from './voice.js';
+import { addMaps } from './maps.js';
+import { addPickups } from './pickups.js';
 import { addRadar } from './radar.js';
 import { addUi } from './ui.js';
 import { addNews } from './news.js';
@@ -27,6 +29,7 @@ import { addHelpline } from './helpline.js';
 import { addWhatsApp } from './whatsapp.js';
 import { addConnect } from './connect.js';
 import { addRisk } from './risk.js';
+import { addIntake } from './intake.js';
 
 // Seconds. Lambda wants a queue to hide a message for six times as long as the function that reads it may run.
 const SPEAK = 20, SETTLE = 60;
@@ -144,7 +147,9 @@ export class Nimantran extends Stack {
     this.alarm('FlowFailedAlarm', machine.metricFailed({ period: Duration.minutes(5) }), 'An outreach run failed.');
     this.alarm('ApiErrorAlarm', api.metricErrors({ period: Duration.minutes(5) }), 'The API crashed or timed out.', 3);
 
+    addMaps(this, { can });
     if (voice) addVoice(this, { live, can });
+    addPickups(this, { can });
     addRadar(this, { fn, can });
     addUi(this, { fn, can, live });
     const helpline = addHelpline(this, { fn, can });
@@ -152,6 +157,7 @@ export class Nimantran extends Stack {
     if (connect) addConnect(this, { can, helpline, ...connect });
     addRisk(this, { fn, can });
     addNews(this, { fn, can });
+    addIntake(this, { bucket, fn, can });
     new CfnOutput(this, 'SiteUrl', { value: 'https://' + cdn.distributionDomainName });
     new CfnOutput(this, 'TableName', { value: table.tableName });
     new CfnOutput(this, 'StateMachineArn', { value: machine.stateMachineArn });

@@ -26,8 +26,8 @@ Served by `HelplineFn` (`handler.js`), not `ApiFn`. API Gateway sends these exac
 | --- | --- | --- | --- |
 | `GET /api/g/:id/helpline?lang=en\|hi` | guest token | | `{ greeting }`: says it is an AI answering for the hosts |
 | `POST /api/g/:id/helpline` | guest token | `{ question, lang? }` | `answer()`. 409 for a guest who said no |
-| `GET /api/w/:id/helpline` | host key | | `{ facts, asks, topics }` |
-| `POST /api/w/:id/helpline` | host key | `{ type: 'fact.put', data: { id?, topic, en, hi? } }` | `{ facts, asks, topics }` |
+| `GET /api/e/:id/helpline` | host key | | `{ facts, asks, topics }` |
+| `POST /api/e/:id/helpline` | host key | `{ type: 'fact.put', data: { id?, topic, en, hi? } }` | `{ facts, asks, topics }` |
 | | | `{ type: 'fact.remove', data: { id } }` | same |
 | | | `{ type: 'ask.clear', data: { id } }` | same: the host answered it |
 | | | `{ type: 'ask', data: { question, lang? } }` | `answer()` with `channel: 'host'` |
@@ -38,8 +38,8 @@ Served by `HelplineFn` (`handler.js`), not `ApiFn`. API Gateway sends these exac
 
 | pk | sk | Holds |
 | --- | --- | --- |
-| `W#<eventId>` | `KB#<factId>` | `{ fact: { id, topic, en, hi? }, ttl }` |
-| `W#<eventId>` | `ASK#<ms>-<rand>` | `{ ask: { id, guestId, channel, reason, question, at, emergency? }, ttl }`, newest first, question cut to 300 letters |
+| `E#<eventId>` | `KB#<factId>` | `{ fact: { id, topic, en, hi? }, ttl }` |
+| `E#<eventId>` | `ASK#<ms>-<rand>` | `{ ask: { id, guestId, channel, reason, question, at, emergency? }, ttl }`, newest first, question cut to 300 letters |
 | `HELPLINE` | `SYNC` | `{ pending: true }` while a Knowledge Base sync is owed |
 
 `pk` becomes `E#` with the rest of the table in R18. `reason` is `not-in-facts`, `guardrail`, `other-guest` or `emergency`.
@@ -90,7 +90,7 @@ One JSON line per answer: `{ event: 'helpline', channel, grounded, handover, rea
 
 | pk | sk | Holds |
 | --- | --- | --- |
-| `W#<eventId>` | `WACODE#<guestId>` | `{ code }`, the guest's code |
+| `E#<eventId>` | `WACODE#<guestId>` | `{ code }`, the guest's code |
 | `WACODE#<code>` | `CODE` | `{ eventId, guestId }` |
 | `WA#<sha256 of number>` | `LINK` | `{ eventId, guestId }` |
 | `WAMSG#<hash of message id>` | `SEEN` | handled once, 2 days |

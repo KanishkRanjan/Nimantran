@@ -1,4 +1,4 @@
-import { Problem } from '../../../src/wedding.js';
+import { Problem } from '../../../src/event.js';
 import { referenceDates, climate, iso, RAINY_DAY_MM } from './weather-normals.js';
 import { blankets, heaters, packing } from './weather-plan.js';
 import { STORED } from './weather-stored.js';

@@ -1,9 +1,10 @@
 import { legPlaces, km } from '../places.js';
+import { EVENT_TZ, instant } from '../zones.js';
 
 export const SEVERITY = { Extreme: 'high', Severe: 'high', Moderate: 'medium', Minor: 'low' };
 export const DAY_MS = 86400000, IST = '+05:30';
 
-export const at = text => Date.parse(/[zZ]|[+-]\d\d:\d\d$/.test(text) ? text : text + ':00' + IST);
+export const at = (text, tz = EVENT_TZ) => /[zZ]|[+-]\d\d:\d\d$/.test(text) ? Date.parse(text) : instant(text.slice(0, 16), tz);
 
 export function window(leg) {
   const dep = at(leg.dep), arr = leg.arr ? at(leg.arr) : dep;

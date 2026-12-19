@@ -1,0 +1,289 @@
+{
+ "matched_blueprint": {
+  "arn": "arn:aws:bedrock:us-east-1:111111111111:blueprint/invite-card",
+  "name": "nimantran-invite-card",
+  "confidence": 1
+ },
+ "document_class": {
+  "type": "Invitation card"
+ },
+ "split_document": {
+  "page_indices": [
+   0
+  ]
+ },
+ "inference_result": {
+  "event": "शुभ विवाह: चि. रोहन संग आयु. कविता",
+  "venue": "गुलमोहर वाटिका, सिविल लाइंस, जयपुर",
+  "sessions": [
+   {
+    "name": "हल्दी",
+    "start": "2027-01-03T11:00",
+    "end": "",
+    "venue": ""
+   },
+   {
+    "name": "मेहंदी",
+    "start": "2027-01-03T17:00",
+    "end": "",
+    "venue": ""
+   },
+   {
+    "name": "पाणिग्रहण",
+    "start": "2027-01-04T20:00",
+    "end": "",
+    "venue": ""
+   }
+  ]
+ },
+ "explainability_info": [
+  {
+   "event": {
+    "success": true,
+    "confidence": 0.88,
+    "value": "शुभ विवाह: चि. रोहन संग आयु. कविता",
+    "type": "string",
+    "geometry": [
+     {
+      "page": 0,
+      "boundingBox": {
+       "left": 0.1,
+       "top": 0.1,
+       "width": 0.5,
+       "height": 0.04
+      }
+     }
+    ]
+   },
+   "venue": {
+    "success": true,
+    "confidence": 0.86,
+    "value": "गुलमोहर वाटिका, सिविल लाइंस, जयपुर",
+    "type": "string",
+    "geometry": [
+     {
+      "page": 0,
+      "boundingBox": {
+       "left": 0.1,
+       "top": 0.1,
+       "width": 0.5,
+       "height": 0.04
+      }
+     }
+    ]
+   },
+   "sessions": [
+    {
+     "name": {
+      "success": true,
+      "confidence": 0.93,
+      "value": "हल्दी",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "start": {
+      "success": true,
+      "confidence": 0.81,
+      "value": "2027-01-03T11:00",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "end": {
+      "success": true,
+      "confidence": 0.0,
+      "value": "",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "venue": {
+      "success": true,
+      "confidence": 0.0,
+      "value": "",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     }
+    },
+    {
+     "name": {
+      "success": true,
+      "confidence": 0.91,
+      "value": "मेहंदी",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "start": {
+      "success": true,
+      "confidence": 0.62,
+      "value": "2027-01-03T17:00",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "end": {
+      "success": true,
+      "confidence": 0.0,
+      "value": "",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "venue": {
+      "success": true,
+      "confidence": 0.0,
+      "value": "",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     }
+    },
+    {
+     "name": {
+      "success": true,
+      "confidence": 0.84,
+      "value": "पाणिग्रहण",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "start": {
+      "success": true,
+      "confidence": 0.78,
+      "value": "2027-01-04T20:00",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "end": {
+      "success": true,
+      "confidence": 0.0,
+      "value": "",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     },
+     "venue": {
+      "success": true,
+      "confidence": 0.0,
+      "value": "",
+      "type": "string",
+      "geometry": [
+       {
+        "page": 0,
+        "boundingBox": {
+         "left": 0.1,
+         "top": 0.1,
+         "width": 0.5,
+         "height": 0.04
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

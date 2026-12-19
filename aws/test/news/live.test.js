@@ -13,7 +13,7 @@ const HEADLINE = 'Rail workers strike halts trains out of Lucknow';
 const answers = { [HEADLINE]: { type: 'strike', places: ['Lucknow'], from: '2026-12-20', to: '2026-12-21', modes: ['train'], summary: 'A rail strike stops trains leaving Lucknow.', travel: true }, 'Film festival opens in Goa': { type: 'other', places: ['Goa'], travel: false } };
 
 async function event(city, guests) {
-  const { id } = await store.createBook({ one: 'Live', two: 'Test', host: 'Hosts', hostPhone: '', venue: 'Hall', city, start: at('2026-12-23', '18:00'), lang: 'en' }, { now: () => NOW });
+  const { id } = await store.createBook({ title: 'Live Test', hosts: [{ name: 'Hosts', phone: '' }], venue: 'Hall', city, sessions: [{ type: 'main', start: at('2026-12-23', '18:00') }], lang: 'en' }, { now: () => NOW });
   await store.change(id, b => b.act('guests.add', { guests: guests.map((g, i) => ({ name: 'Fictional ' + i, size: 1, rsvp: 'yes', ...g })) }), { now: () => NOW });
   return { id, guests: await store.read(id, b => b.guests().map(g => g.id)) };
 }

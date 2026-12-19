@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { App } from 'aws-cdk-lib';
+import { Template, Match } from 'aws-cdk-lib/assertions';
+import { Nimantran } from '../lib/stack.js';
+import { ROOT } from '../lib/pages.js';
+import { blueprintSchema, KEEP_CARD_DAYS, PROFILE_REGIONS } from '../lib/intake.js';
+
+const t = Template.fromStack(new Nimantran(new App(), 'Nimantran', { env: { account: '111111111111', region: 'us-east-1' } }));
+const all = type => Object.entries(t.findResources(type));
+const named = (type, prefix) => all(type).filter(([n]) => n.startsWith(prefix));
+const intakeFn = () => named('AWS::Lambda::Function', 'IntakeFn')[0][1].Properties;
+const statements = () => named('AWS::IAM::Policy', 'IntakeFn').flatMap(([, p]) => p.Properties.PolicyDocument.Statement);
+const granted = action => statements().filter(s => [s.Action].flat().includes(action)).flatMap(s => [s.Resource].flat()).map(r => JSON.stringify(r));
+
+test('the invite blueprint is the one in aws/src/intake, as a document blueprint', () => {
+  t.hasResourceProperties('AWS::Bedrock::Blueprint', { BlueprintName: 'nimantran-invite-card', Type: 'DOCUMENT', Schema: blueprintSchema() });
+});
+
+test('the project uses the blueprint and reads photos of cards as documents', () => {
+  const [[blueprint]] = all('AWS::Bedrock::Blueprint');
+  t.hasResourceProperties('AWS::Bedrock::DataAutomationProject', {
+    ProjectName: 'nimantran-invite-cards',
+    CustomOutputConfiguration: { Blueprints: [{ BlueprintArn: { 'Fn::GetAtt': [blueprint, 'BlueprintArn'] }, BlueprintStage: 'LIVE' }] },
+    OverrideConfiguration: { ModalityRouting: { jpeg: 'DOCUMENT', png: 'DOCUMENT' } }
+  });
+});
+
+test('cards expire after 90 days and raw Data Automation output after a day', () => {
+  t.hasResourceProperties('AWS::S3::Bucket', { LifecycleConfiguration: { Rules: Match.arrayWith([
+    Match.objectLike({ Prefix: 'cards/', ExpirationInDays: KEEP_CARD_DAYS, Status: 'Enabled' }),
+    Match.objectLike({ Prefix: 'bda/', ExpirationInDays: 1, Status: 'Enabled' })
+  ]) } });
+  assert.equal(KEEP_CARD_DAYS, 90);
+});
+
+test('the reader has time to wait for Data Automation and every setting its code reads', () => {
+  const f = intakeFn(), vars = f.Environment.Variables, code = readFileSync(join(ROOT, 'aws/src/intake/invite.js'), 'utf8');
+  assert.equal(f.Timeout, 300);
+  for (const v of ['TABLE', ...new Set([...code.matchAll(/env\('(\w+)'\)/g)].map(m => m[1]))]) assert.ok(vars[v], v);
+  assert.deepEqual(Object.keys(vars).filter(v => v.startsWith('INTAKE_')).sort(), ['INTAKE_BUCKET', 'INTAKE_PROFILE_ARN', 'INTAKE_PROJECT_ARN']);
+  assert.match(JSON.stringify(vars.INTAKE_PROFILE_ARN), /data-automation-profile\/us\.data-automation-v1/);
+});
+
+test('the reader holds exactly the permissions it needs, each on its own resource', () => {
+  const actions = statements().flatMap(s => [s.Action].flat()).filter(a => !/^(logs|xray):/.test(a)).sort();
+  assert.deepEqual(actions, ['bedrock:GetDataAutomationStatus', 'bedrock:InvokeDataAutomationAsync', 'dynamodb:PutItem', 'geo-places:SearchText', 's3:GetObject', 's3:PutObject']);
+  assert.deepEqual(granted('dynamodb:PutItem').length, 1); assert.match(granted('dynamodb:PutItem')[0], /Table/);
+  assert.deepEqual(granted('s3:GetObject').map(r => r.match(/\/(cards|bda)\/\*/)[1]).sort(), ['bda', 'cards']);
+  assert.deepEqual(granted('s3:PutObject').map(r => r.match(/\/(cards|bda)\/\*/)[1]), ['bda']);
+  const invoke = granted('bedrock:InvokeDataAutomationAsync');
+  assert.match(invoke[0], /InviteProject.*ProjectArn/);
+  assert.deepEqual(invoke.slice(1).map(r => r.match(/bedrock:([a-z0-9-]+):/)[1]), PROFILE_REGIONS);
+  for (const r of invoke.slice(1)) assert.match(r, /data-automation-profile\/us\.data-automation-v1/);
+  assert.match(granted('bedrock:GetDataAutomationStatus')[0], /bedrock:us-east-1:111111111111:data-automation-invocation\/\*/);
+  assert.match(granted('geo-places:SearchText')[0], /geo-places:us-east-1::provider\/default/);
+  for (const r of statements().flatMap(s => [s.Resource].flat())) assert.notEqual(r, '*');
+});
+
+test('no other function can read the forwarded cards', () => {
+  const others = all('AWS::IAM::Policy').filter(([n]) => !n.startsWith('IntakeFn')).flatMap(([, p]) => p.Properties.PolicyDocument.Statement);
+  assert.ok(!others.some(s => /Cards/.test(JSON.stringify(s.Resource)) && [s.Action].flat().some(a => a.startsWith('s3:Get'))));
+});

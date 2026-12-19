@@ -38,7 +38,7 @@ Access logs of a load balancer or CDN would record the ticket in the URL. Leave 
 
 ## Messages
 
-Connect to `/voice?ticket=...&lang=hi|en`. `lang` is optional and falls back to the wedding's language. Wait for `ready`, then send 16 kHz mono PCM16 frames of at most 16 KB (about 32 ms each is best) without a break, silence included. Speech comes back as 24 kHz mono PCM16.
+Connect to `/voice?ticket=...&lang=hi|en`. `lang` is optional and falls back to the event's language. Wait for `ready`, then send 16 kHz mono PCM16 frames of at most 16 KB (about 32 ms each is best) without a break, silence included. Speech comes back as 24 kHz mono PCM16.
 
 On `interrupted`, drop any audio you have queued. After `plan` or `rsvp`, reload the invitation. An `error` is always followed by `end`, whose reason is `guest`, `done`, `ended`, `idle`, `time`, `replaced`, `restart` or `error`.
 

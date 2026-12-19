@@ -55,14 +55,14 @@ test('a host key and a guest token open a connection; anything else is refused a
 });
 
 test('table changes become updates: hosts hear everything, guests only their shard or their own outreach', () => {
-  assert.deepEqual(fromStream(record('W#abc', 'META')), [{ eventId: 'abc', to: { role: 'host' }, message: NUDGE }, { eventId: 'abc', to: { role: 'guest' }, message: NUDGE }]);
+  assert.deepEqual(fromStream(record('E#abc', 'META')), [{ eventId: 'abc', to: { role: 'host' }, message: NUDGE }, { eventId: 'abc', to: { role: 'guest' }, message: NUDGE }]);
   assert.deepEqual(fromStream(record('E#abc', 'G#07')).map(u => u.to), [{ role: 'host' }, { role: 'guest', shard: 'G#07' }]);
-  assert.deepEqual(fromStream(record('W#abc', 'R#r1', 'INSERT')).map(u => u.to), [{ role: 'host' }]);
-  assert.deepEqual(fromStream(record('W#abc', 'O#plan1234#guest99')), [
+  assert.deepEqual(fromStream(record('E#abc', 'R#r1', 'INSERT')).map(u => u.to), [{ role: 'host' }]);
+  assert.deepEqual(fromStream(record('E#abc', 'O#plan1234#guest99')), [
     { eventId: 'abc', to: { role: 'host' }, message: { type: 'outreach', replanId: 'plan1234' } },
     { eventId: 'abc', to: { role: 'guest', guestId: 'guest99' }, message: NUDGE },
   ]);
-  for (const [pk, sk] of [['W#abc', 'OUT#r1'], ['LIVE#abc', 'conn-1'], ['L#hash', 'L#api#1'], ['W#abc', 'LIVE#x']]) assert.deepEqual(fromStream(record(pk, sk)), [], sk);
+  for (const [pk, sk] of [['E#abc', 'OUT#r1'], ['LIVE#abc', 'conn-1'], ['L#hash', 'L#api#1'], ['E#abc', 'LIVE#x']]) assert.deepEqual(fromStream(record(pk, sk)), [], sk);
 });
 
 test('lane events reach the hosts of that event only, with the event id taken out of the detail', () => {
@@ -81,7 +81,7 @@ test('a guest never receives another guest’s data, only a nudge to reload thei
   ];
   const arrived = { eventId: 'abc', to: { role: 'host' }, message: { type: 'event', kind: 'guest.arrived', detail: { guestId: 'g2', gate: 2 } } };
   const leak = { eventId: 'abc', to: { role: 'guest', guestId: 'g1' }, message: { type: 'event', detail: { phone: 'x' } } };
-  const out = recipients([...fromStream(record('W#abc', 'G#01')), ...fromStream(record('W#abc', 'G#01')), arrived, leak, ...fromStream(record('W#abc', 'O#p1#g2'))], conns);
+  const out = recipients([...fromStream(record('E#abc', 'G#01')), ...fromStream(record('E#abc', 'G#01')), arrived, leak, ...fromStream(record('E#abc', 'O#p1#g2'))], conns);
   const to = Object.fromEntries(out.map(o => [o.connectionId, o.messages]));
   assert.deepEqual(to.host, [NUDGE, arrived.message, { type: 'outreach', replanId: 'p1' }]);
   assert.deepEqual(to.g1, [NUDGE]);
@@ -97,7 +97,7 @@ test('stream batches and lane events are pushed to the right sockets, and dead s
   await ddb.send(new PutCommand({ TableName: TABLE, Item: { pk: livePk(id), sk: 'expired', role: 'host', ttl: 1 } }));
   const sent = fakeSockets(['g2']), sk = shard(guests[0].id);
 
-  assert.deepEqual(await fanout({ Records: [record('W#' + id, sk), record('W#' + id, sk)] }), { batchItemFailures: [] });
+  assert.deepEqual(await fanout({ Records: [record('E#' + id, sk), record('E#' + id, sk)] }), { batchItemFailures: [] });
   const sameShard = guests.map((g, i) => ['g' + i, shard(g.id)]).filter(([, s]) => s === sk).map(([c]) => c).filter(c => c !== 'g2');
   assert.deepEqual(sent.map(([c]) => c).sort(), ['h1', ...sameShard].sort());
   assert.ok(sent.every(([, m]) => m.type === 'book'));
@@ -107,7 +107,7 @@ test('stream batches and lane events are pushed to the right sockets, and dead s
   assert.deepEqual(sent, [['h1', { type: 'event', kind: 'radar.planb', source: 'nimantran.radar', at: 't', detail: { guestIds: [guests[0].id], simulated: true } }]]);
 
   sent.length = 0;
-  await fanout({ Records: [record('W#' + id, 'META')] });
+  await fanout({ Records: [record('E#' + id, 'META')] });
   assert.deepEqual(sent.map(([c]) => c).sort(), ['g0', 'g1', 'h1']);
   assert.deepEqual((await connections(id)).map(c => c.connectionId).sort(), ['g0', 'g1', 'h1']);
 });

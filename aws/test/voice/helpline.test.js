@@ -31,7 +31,7 @@ const of = type => calls.filter(c => c.type === type).map(c => c.input);
 const told = kind => of('PutEventsCommand').map(i => i.Entries[0]).filter(e => e.DetailType === kind).map(e => ({ source: e.Source, ...JSON.parse(e.Detail) }));
 
 async function event(places = [GATE, LOT, TEMPLE]) {
-  const { id, key } = await createBook(details({ host: 'Sharma family' }));
+  const { id, key } = await createBook(details({ hosts: [{ name: 'Sharma family', phone: '' }] }));
   await change(id, b => b.act('guests.add', { guests: [
     { name: 'Nani ji and Nana ji', size: 2, rsvp: 'yes', elder: true, trip },
     { name: 'Gupta family', size: 4, rsvp: 'yes', trip },
@@ -39,8 +39,8 @@ async function event(places = [GATE, LOT, TEMPLE]) {
     { name: 'Bose family', size: 3, rsvp: 'no' }] }));
   const guests = await read(id, b => b.guests()), by = name => guests.find(g => g.name.startsWith(name));
   await change(id, b => b.act('guest.arrived', { id: by('Gupta').id }));
-  const ttl = (await ddb.send(new GetCommand({ TableName: TABLE, Key: { pk: 'W#' + id, sk: 'META' } }))).Item.ttl;
-  for (const place of places) await ddb.send(new PutCommand({ TableName: TABLE, Item: { pk: 'W#' + id, sk: 'PLACE#' + place.id, place, ttl } }));
+  const ttl = (await ddb.send(new GetCommand({ TableName: TABLE, Key: { pk: 'E#' + id, sk: 'META' } }))).Item.ttl;
+  for (const place of places) await ddb.send(new PutCommand({ TableName: TABLE, Item: { pk: 'E#' + id, sk: 'PLACE#' + place.id, place, ttl } }));
   kbFor = input => input.retrievalConfiguration.vectorSearchConfiguration.filter.equals.value === id ? [DINNER] : [];
   return { id, key, by };
 }
@@ -134,7 +134,7 @@ test('the reply comes in the language of the question', async () => {
 
 test('the caller’s own table and room are facts, nobody else’s', async () => {
   const { id, by } = await event(), gupta = by('Gupta').id, nani = by('Nani').id;
-  for (const [guestId, table, room] of [[gupta, '7', '204'], [nani, '3', '101']]) await ddb.send(new PutCommand({ TableName: TABLE, Item: { pk: 'W#' + id, sk: 'ARRIVE#' + guestId, table, room } }));
+  for (const [guestId, table, room] of [[gupta, '7', '204'], [nani, '3', '101']]) await ddb.send(new PutCommand({ TableName: TABLE, Item: { pk: 'E#' + id, sk: 'ARRIVE#' + guestId, table, room } }));
   let facts; model = (q, f) => { facts = f; return 'Your room is 101.'; };
   await ask(id, nani, 'Which is my room?');
   assert.ok(facts.includes('The caller’s own room is 101.')); assert.ok(!facts.includes('204') && !facts.includes(gupta));
@@ -214,19 +214,19 @@ test('the routes check the host key and the guest link, and are rate limited', a
   assert.deepEqual(await call('POST', `/api/g/${id}/helpline`, nani.token, { question: 'When is dinner?' }), { status: 200, text: 'Dinner is at 8 pm.', grounded: true, handover: false });
   assert.equal((await call('POST', `/api/g/${id}/helpline`, bose.token, { question: 'When is dinner?' })).status, 409);
   assert.equal((await call('POST', `/api/g/${id}/helpline`, key, { question: 'When is dinner?' })).status, 404, 'a host key is not a guest link');
-  assert.equal((await call('GET', `/api/w/${id}/helpline`, nani.token)).status, 404, 'a guest link is not a host key');
+  assert.equal((await call('GET', `/api/e/${id}/helpline`, nani.token)).status, 404, 'a guest link is not a host key');
   assert.match((await call('GET', `/api/g/${id}/helpline`, nani.token)).greeting, /AI helpline answering for Sharma family/);
-  const added = await call('POST', `/api/w/${id}/helpline`, key, { type: 'fact.put', data: { topic: 'parking', en: 'Valet at gate 1.' } });
+  const added = await call('POST', `/api/e/${id}/helpline`, key, { type: 'fact.put', data: { topic: 'parking', en: 'Valet at gate 1.' } });
   assert.equal(added.facts.length, 1); assert.ok(added.topics.includes('parking')); assert.deepEqual(added.asks, []);
-  assert.equal((await call('POST', `/api/w/${id}/helpline`, key, { type: 'ask', data: { question: 'When is dinner?' } })).grounded, true);
+  assert.equal((await call('POST', `/api/e/${id}/helpline`, key, { type: 'ask', data: { question: 'When is dinner?' } })).grounded, true);
   assert.equal(of('PutEventsCommand').length, 0, 'a grounded answer alerts nobody');
-  assert.equal((await call('POST', `/api/w/${id}/helpline`, key, { type: 'nope' })).status, 400);
+  assert.equal((await call('POST', `/api/e/${id}/helpline`, key, { type: 'nope' })).status, 400);
   model = () => HANDOVER; await call('POST', `/api/g/${id}/helpline`, nani.token, { question: 'Can I bring my dog?' }, '10.7.7.8');
-  const open = await call('GET', `/api/w/${id}/helpline`, key, undefined, '10.7.7.9');
+  const open = await call('GET', `/api/e/${id}/helpline`, key, undefined, '10.7.7.9');
   assert.equal(open.asks.length, 1); assert.equal(open.asks[0].question, 'Can I bring my dog?');
-  assert.deepEqual((await call('POST', `/api/w/${id}/helpline`, key, { type: 'ask.clear', data: { id: open.asks[0].id } }, '10.7.7.9')).asks, []);
-  assert.equal((await call('POST', `/api/w/${id}/helpline`, key, { type: 'ask.clear', data: { id: '../x' } }, '10.7.7.9')).status, 400);
-  assert.equal((await call('GET', `/api/w/${id}/nothing`, key)).status, 404);
+  assert.deepEqual((await call('POST', `/api/e/${id}/helpline`, key, { type: 'ask.clear', data: { id: open.asks[0].id } }, '10.7.7.9')).asks, []);
+  assert.equal((await call('POST', `/api/e/${id}/helpline`, key, { type: 'ask.clear', data: { id: '../x' } }, '10.7.7.9')).status, 400);
+  assert.equal((await call('GET', `/api/e/${id}/nothing`, key)).status, 404);
   const ip = '10.8.8.8'; let last;
   for (let i = 0; i <= ASKS_PER_MINUTE; i++) last = await call('GET', `/api/g/${id}/helpline`, nani.token, undefined, ip);
   assert.equal(last.status, 429);

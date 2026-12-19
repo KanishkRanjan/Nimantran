@@ -17,7 +17,7 @@ Working on this repo, person or agent: start at [AGENTS.md](AGENTS.md). The spec
 
 - `web/plan.js`: the travel rules (who gets which seat, who shares a car)
 - `web/fog.js`: the fog cancellation list and check, the first of Safar Kundli's hazard sources. See `docs/fog-data.md` for sources and limits.
-- `src/wedding.js`: the guest book and everything that can change it
+- `src/event.js`: the guest book and everything that can change it
 - `web/`: the site. `engine.js` runs the made-up wedding on the front page.
 
 ## Run it

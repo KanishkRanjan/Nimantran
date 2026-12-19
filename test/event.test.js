@@ -1,10 +1,11 @@
-import { test } from 'node:test'; import assert from 'node:assert/strict'; import { Book, Problem } from '../src/wedding.js'; import { packCars } from '../web/plan.js';
+import { test } from 'node:test'; import assert from 'node:assert/strict'; import { Book, Problem, lastStart, SESSION_TYPES, ROLES, MAX_SESSIONS, MAX_HOSTS } from '../src/event.js'; import { packCars } from '../web/plan.js';
 const NOW = Date.parse('2026-12-26T09:00:00+05:30');
-const details = { one: 'Meera', two: 'Aarav', host: 'Sharma family', hostPhone: '98765 43210', venue: 'Lake Garden', city: 'Udaipur', start: '2026-12-27T17:00', lang: 'hi' };
+const details = { title: 'Meera and Aarav', hosts: [{ name: 'Sharma family', phone: '98765 43210' }], venue: 'Lake Garden', city: 'Udaipur', sessions: [{ type: 'main', start: '2026-12-27T17:00' }], lang: 'hi' };
 const fly = { mode: 'flight', number: 'nv 214', dep: '2026-12-26T14:00', arr: '2026-12-26T15:20', drop: 'Airport' };
 const train = { label: 'Night train', mode: 'train', number: '12963', dep: '2026-12-26T19:00', arr: '2026-12-27T07:40', drop: 'Station', seats: 6, changes: 0 };
 const car = { label: 'Shared car', mode: 'road', dep: '2026-12-26T12:00', arr: '2026-12-26T23:30', seats: 10, changes: 0 };
 function setup(...guests) { const m = new Map(), copy = v => v && structuredClone(v); const b = new Book({ get: k => copy(m.get(k)), put: (k, v) => m.set(k, copy(v)), delete: k => m.delete(k), list: p => [...m].filter(([k]) => k.startsWith(p)).map(([, v]) => copy(v)) }, () => NOW); b.create(details, 'x', 'secret'); if (guests.length) b.act('guests.add', { guests: guests.map(g => ({ size: 2, rsvp: 'yes', trip: fly, ...g })) }); return b; }
+const setupGuest = b => { b.act('guests.add', { guests: [{ name: 'Viewer', size: 1 }] }); return b.guests().find(g => g.name === 'Viewer').token; };
 const by = (b, n) => b.guests().find(g => g.name === n), KEY = 'flight|NV214|2026-12-26';
 const fails = (fn, status, re = /./) => assert.throws(fn, e => e instanceof Problem && e.status === status && re.test(e.message));
 const approve = (b, options) => { b.act('replan.draft', { key: KEY, options }); b.act('replan.approve', { id: b.replans()[0].id }); };
@@ -45,10 +46,10 @@ test('a household that grows can’t push a route past its seats', () => {
   }
 });
 test('a mistyped past date can’t trigger the erase timer', () => {
-  const b = setup(); fails(() => b.act('wedding.save', { ...details, start: '2020-12-27T17:00' }), 400, /passed/); assert.equal(b.meta.start, details.start);
-  b.now = () => Date.parse('2026-12-29T09:00:00+05:30'); b.act('wedding.save', { ...details, venue: 'New Garden' }); assert.equal(b.meta.venue, 'New Garden');
+  const b = setup(); fails(() => b.act('event.save', { ...details, sessions: [{ type: 'main', start: '2020-12-27T17:00' }] }), 400, /passed/); assert.equal(b.meta.start, '2026-12-27T17:00');
+  b.now = () => Date.parse('2026-12-29T09:00:00+05:30'); b.act('event.save', { ...details, venue: 'New Garden' }); assert.equal(b.meta.venue, 'New Garden');
 });
-test('empty data is refused, not a crash', () => { const b = setup({ name: 'A' }); for (const t of ['guests.add', 'guest.save', 'wedding.save', 'replan.draft']) assert.throws(() => b.act(t, null), Problem); assert.throws(() => b.guestAct(by(b, 'A').token, 'rsvp', null), Problem); });
+test('empty data is refused, not a crash', () => { const b = setup({ name: 'A' }); for (const t of ['guests.add', 'guest.save', 'event.save', 'replan.draft']) assert.throws(() => b.act(t, null), Problem); assert.throws(() => b.guestAct(by(b, 'A').token, 'rsvp', null), Problem); });
 test('correcting the time of a cancelled journey keeps the new plan', () => {
   for (const edit of [(b, g, trip) => b.guestAct(g.token, 'rsvp', { rsvp: 'yes', size: 2, trip }), (b, g, trip) => b.act('guest.save', { ...g, trip })]) { const b = setup({ name: 'A' }); approve(b, [train]); edit(b, by(b, 'A'), { ...fly, arr: '2026-12-26T15:35' }); assert.equal(by(b, 'A').plan?.option, 'o1'); assert.equal(by(b, 'A').plan.state, 'planned'); }
 });
@@ -64,3 +65,36 @@ test('a page left open on an older plan can’t confirm a newer one', () => {
   const now = b.guestView(t).plan; assert.equal(now.option.id, old.option.id); fails(() => b.guestAct(t, 'confirm', { option: old.option.id, plan: old.id }), 409, /changed/); b.guestAct(t, 'confirm', { option: now.option.id, plan: now.id }); assert.equal(by(b, 'A').trip.mode, 'road');
 });
 test('a number typed before switching to road is dropped', () => { const b = setup({ name: 'A' }); approve(b, [{ ...car, number: '12' }]); assert.equal(b.replans()[0].options[0].number, ''); });
+test('an event keeps several sessions in time order, each with its own time and place', () => {
+  const b = setup(), sessions = [{ type: 'main', start: '2026-12-28T11:00', place: 'Temple lawn' }, { type: 'evening', name: 'Music night', start: '2026-12-27T19:00' }, { type: 'arrival', start: '2026-12-27T12:00' }];
+  b.act('event.save', { ...details, sessions }); const s = b.meta.sessions;
+  assert.deepEqual(s.map(x => [x.type, x.start, x.place, x.name]), [['arrival', '2026-12-27T12:00', '', ''], ['evening', '2026-12-27T19:00', '', 'Music night'], ['main', '2026-12-28T11:00', 'Temple lawn', '']]);
+  assert.equal(b.meta.start, '2026-12-27T12:00'); assert.equal(new Set(s.map(x => x.id)).size, 3);
+  b.act('event.save', { ...details, sessions: s.map(x => x.type === 'main' ? { ...x, place: 'Garden' } : x) }); assert.deepEqual(b.meta.sessions.map(x => x.id), s.map(x => x.id));
+  assert.equal(lastStart(b.meta), Date.parse('2026-12-28T11:00:00+05:30') / 60000);
+  assert.deepEqual(b.guestView(setupGuest(b)).event.sessions.map(x => x.type), ['arrival', 'evening', 'main']);
+});
+test('a re-plan has to arrive before the first session', () => {
+  const b = setup({ name: 'A' }); b.act('event.save', { ...details, sessions: [{ type: 'arrival', start: '2026-12-27T06:00' }, ...details.sessions] }); approve(b, [train]);
+  assert.equal(by(b, 'A').plan.option, null); assert.equal(by(b, 'A').plan.state, 'help');
+});
+test('a session can’t be moved into the past, but one already over can stay', () => {
+  const b = setup(); fails(() => b.act('event.save', { ...details, sessions: [...details.sessions, { type: 'closing', start: '2026-12-25T10:00' }] }), 400, /passed/);
+  b.act('event.save', { ...details, sessions: [{ type: 'arrival', start: '2026-12-26T10:00' }, ...details.sessions] }); b.now = () => Date.parse('2026-12-26T12:00:00+05:30');
+  b.act('event.save', { ...b.meta, venue: 'New Garden' }); assert.equal(b.meta.venue, 'New Garden');
+});
+test('sessions and hosts are checked and capped', () => {
+  const b = setup(), many = n => Array.from({ length: n }, (_, i) => ({ type: 'daytime', name: 'Host ' + i, start: '2026-12-27T1' + (i % 10) + ':00' }));
+  for (const sessions of [[], undefined, many(MAX_SESSIONS + 1), [{ type: 'party', start: '2026-12-27T10:00' }], [{ type: 'main', start: 'tomorrow' }], [{ type: 'main', start: '2031-01-01T10:00' }]]) fails(() => b.act('event.save', { ...details, sessions }), 400);
+  for (const hosts of [[], many(MAX_HOSTS + 1), [{ name: '' }], [{ name: 'A', role: 'boss' }], [{ name: 'A', phone: '12' }]]) fails(() => b.act('event.save', { ...details, hosts }), 400);
+  b.act('event.save', { ...details, hosts: [{ name: 'Asha', phone: '98765 43210', role: 'coordinator' }, { name: 'Ravi' }] });
+  assert.deepEqual(b.meta.hosts.map(h => [h.name, h.phone, h.role]), [['Asha', '919876543210', 'coordinator'], ['Ravi', '', 'lead']]);
+  assert.deepEqual([SESSION_TYPES.length, ROLES.length], [5, 3]);
+});
+
+test('a guest sees the first host and the first host with a phone, not every host', () => {
+  const b = setup({ name: 'A' }); b.act('event.save', { ...details, hosts: [{ name: 'Ravi' }, { name: 'Asha', phone: '15550001111', role: 'coordinator' }, { name: 'Dev', phone: '15550002222', role: 'helper' }] });
+  assert.deepEqual(b.guestView(by(b, 'A').token).event.hosts, [{ name: 'Ravi', phone: '', role: 'lead' }, { name: 'Asha', phone: '15550001111', role: 'coordinator' }]);
+  b.act('event.save', { ...details, hosts: [{ name: 'Asha', phone: '15550001111' }, { name: 'Dev', phone: '15550002222' }] });
+  assert.deepEqual(b.guestView(by(b, 'A').token).event.hosts.map(h => h.name), ['Asha']);
+});
