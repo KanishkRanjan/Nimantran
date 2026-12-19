@@ -1,10 +1,11 @@
 # Infrastructure
 
-Everything runs on AWS in `us-east-1`, created by one CDK stack named `Nimantran` in `aws/infra/`. Commands for sign-in, deploy, cost and teardown are in [aws/README.md](../aws/README.md); this file is the set of rules every lane follows when it adds AWS resources.
+Everything runs on AWS in `ap-southeast-2` (Sydney), created by one CDK stack named `Nimantran` in `aws/infra/`. Commands for sign-in, deploy, cost and teardown are in [aws/README.md](../aws/README.md); this file is the set of rules every lane follows when it adds AWS resources.
 
 ## Ground rules
 
-- Region `us-east-1` for everything. The one exception in the PRD, SMS over Indian routes, is not in the demo.
+- Region `ap-southeast-2` for everything, set once in `aws/infra/lib/region.js`. The team's AWS account may only use Sydney (see [decisions.md](decisions.md)). Two calls leave it: Nova 2 Lite through its `global.` inference profile, and live voice to Nova Sonic in `ap-northeast-1` (Tokyo), because Sydney doesn't offer Nova Sonic. Card and ticket reading uses the `apac.data-automation-v1` profile.
+- A new resource that needs a region-specific value (a zone id, a prefix list, a layer ARN, a model id) takes it from `region.js`, never a literal.
 - Serverless first: Lambda, Step Functions, EventBridge Scheduler, DynamoDB on demand, S3, API Gateway HTTP API, CloudFront. Anything that bills by the hour (Fargate, load balancers, Connect numbers) sits behind a CDK context flag that defaults to off, as `voice=true` does today.
 - Every resource is in CDK. Nothing is created by hand in the console, not even "just to try". If you tried something by hand, delete it and write it in CDK.
 - Removal policy `DESTROY` and log retention two weeks, as in `stack.js`. This is hackathon data.

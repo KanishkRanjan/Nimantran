@@ -4,8 +4,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { WEB, ROOM, ROOM_PATH, siteFiles, roomFiles } from './lib/pages.js';
+import { REGION } from './lib/region.js';
 
-const REGION = 'us-east-1', here = import.meta.dirname, args = process.argv.slice(2), voice = args.includes('--voice'), extra = args.filter(a => a !== '--voice');
+const here = import.meta.dirname, args = process.argv.slice(2), voice = args.includes('--voice'), extra = args.filter(a => a !== '--voice');
 const env = { ...process.env, AWS_REGION: REGION, AWS_DEFAULT_REGION: REGION, AWS_PAGER: '' };
 const run = (cmd, a) => execFileSync(cmd, a, { cwd: here, env, stdio: 'inherit' });
 const ask = (...a) => execFileSync('aws', [...a, '--output', 'text'], { env, stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim();

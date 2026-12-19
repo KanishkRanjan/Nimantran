@@ -1,10 +1,11 @@
 import { App } from 'aws-cdk-lib';
+import { REGION } from './lib/region.js';
 import { Nimantran } from './lib/stack.js';
 
 // The CDK command line fills CDK_DEFAULT_ACCOUNT from whichever profile is signed in.
 const app = new App();
 new Nimantran(app, 'Nimantran', {
-  env: { account: process.env.CDK_DEFAULT_ACCOUNT, region: 'us-east-1' },
+  env: { account: process.env.CDK_DEFAULT_ACCOUNT, region: REGION },
   voice: String(app.node.tryGetContext('voice')) === 'true',
   connect: String(app.node.tryGetContext('connect')) === 'true' && { country: app.node.tryGetContext('connectCountry') ?? undefined, eventId: app.node.tryGetContext('connectEvent') ?? undefined },
   siteHost: app.node.tryGetContext('siteHost'),

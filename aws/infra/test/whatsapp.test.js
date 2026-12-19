@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { App } from 'aws-cdk-lib';
 import { Template, Match } from 'aws-cdk-lib/assertions';
 import { Nimantran } from '../lib/stack.js';
+import { REGION } from '../lib/region.js';
 
 const HEX = '0123456789abcdef0123456789abcdef', whatsapp = { phone: 'phone-number-id-' + HEX, waba: 'waba-' + HEX, number: '15550009999' };
-const stack = more => Template.fromStack(new Nimantran(new App(), 'Nimantran', { env: { account: '111111111111', region: 'us-east-1' }, ...more }));
+const stack = more => Template.fromStack(new Nimantran(new App(), 'Nimantran', { env: { account: '111111111111', region: REGION }, ...more }));
 const t = stack({ whatsapp }), all = type => Object.entries(t.findResources(type)), text = v => JSON.stringify(v);
 const statements = prefix => all('AWS::IAM::Policy').filter(([n]) => n.startsWith(prefix)).flatMap(([, p]) => p.Properties.PolicyDocument.Statement);
 

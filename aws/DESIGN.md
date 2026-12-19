@@ -1,6 +1,6 @@
 # Nimantran on AWS: shared design
 
-Region `us-east-1`. Node 22, ES modules, plain JavaScript, AWS SDK v3. Reuse `src/event.js` (`Book`, `Problem`, `newId`, `hash`, `mins`) and `web/plan.js`; never copy their rules.
+Region `ap-southeast-2` (Sydney), from `aws/infra/lib/region.js`. Node 22, ES modules, plain JavaScript, AWS SDK v3. Reuse `src/event.js` (`Book`, `Problem`, `newId`, `hash`, `mins`) and `web/plan.js`; never copy their rules.
 
 ## Pieces
 CloudFront (one domain) serves:

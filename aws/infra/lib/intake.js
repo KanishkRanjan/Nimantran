@@ -3,9 +3,10 @@ import { join } from 'node:path';
 import { CfnOutput, Duration } from 'aws-cdk-lib';
 import * as bedrock from 'aws-cdk-lib/aws-bedrock';
 import { ROOT } from './pages.js';
+import { DATA_AUTOMATION_PROFILE, DATA_AUTOMATION_REGIONS } from './region.js';
 
 export const KEEP_CARD_DAYS = 90, KEEP_RESULT_DAYS = 1, READ_SECONDS = 300;
-export const PROFILE = 'us.data-automation-v1', PROFILE_REGIONS = ['us-east-1', 'us-east-2', 'us-west-1', 'us-west-2'];
+export const PROFILE = DATA_AUTOMATION_PROFILE, PROFILE_REGIONS = DATA_AUTOMATION_REGIONS;
 export const blueprintSchema = () => JSON.parse(readFileSync(join(ROOT, 'aws/src/intake/blueprint.json'), 'utf8'));
 
 export const ticketBlueprintSchema = () => JSON.parse(readFileSync(join(ROOT, 'aws/src/intake/ticket-blueprint.json'), 'utf8'));

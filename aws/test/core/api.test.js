@@ -63,7 +63,7 @@ test('outreach and the crash switch are for the host only', async () => {
 
 test('a voice note plays only for its own guest, and only for the route they still hold', async () => {
   const w = await planned(), get = t => call('GET', `/api/g/${w.id}/audio`, { token: t });
-  deps.s3 = () => new S3Client({ region: 'us-east-1', credentials: { accessKeyId: 'local', secretAccessKey: 'local' } }); // signing needs no network
+  deps.s3 = () => new S3Client({ region: 'ap-southeast-2', credentials: { accessKeyId: 'local', secretAccessKey: 'local' } });
   const note = option => store.ddb.send(new PutCommand({ TableName: store.TABLE, Item: { pk: 'E#' + w.id, sk: `O#${w.rid}#${w.g.id}`, state: 'ready', note: option } }));
   await note('o1'); assert.equal((await get(w.g.token)).url, null); process.env.AUDIO_BUCKET = 'test-audio';
   const url = new URL((await get(w.g.token)).url); assert.equal(url.pathname, `/audio/${w.id}/${w.rid}/${w.g.id}.mp3`); assert.equal(url.searchParams.get('X-Amz-Expires'), '300'); assert.ok(pageHeaders(true)['content-security-policy'].includes(url.origin));

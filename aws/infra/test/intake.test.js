@@ -7,8 +7,9 @@ import { Template, Match } from 'aws-cdk-lib/assertions';
 import { Nimantran } from '../lib/stack.js';
 import { ROOT } from '../lib/pages.js';
 import { blueprintSchema, ticketBlueprintSchema, KEEP_CARD_DAYS, PROFILE_REGIONS } from '../lib/intake.js';
+import { REGION } from '../lib/region.js';
 
-const t = Template.fromStack(new Nimantran(new App(), 'Nimantran', { env: { account: '111111111111', region: 'us-east-1' } }));
+const t = Template.fromStack(new Nimantran(new App(), 'Nimantran', { env: { account: '111111111111', region: REGION } }));
 const all = type => Object.entries(t.findResources(type));
 const named = (type, prefix) => all(type).filter(([n]) => n.startsWith(prefix));
 const intakeFn = () => named('AWS::Lambda::Function', 'IntakeFn')[0][1].Properties;
@@ -41,7 +42,7 @@ test('the reader has time to wait for Data Automation and every setting its code
   assert.equal(f.Timeout, 300);
   for (const v of ['TABLE', ...new Set([...code.matchAll(/env\('(\w+)'\)/g)].map(m => m[1]))]) assert.ok(vars[v], v);
   assert.deepEqual(Object.keys(vars).filter(v => v.startsWith('INTAKE_')).sort(), ['INTAKE_BUCKET', 'INTAKE_PROFILE_ARN', 'INTAKE_PROJECT_ARN']);
-  assert.match(JSON.stringify(vars.INTAKE_PROFILE_ARN), /data-automation-profile\/us\.data-automation-v1/);
+  assert.match(JSON.stringify(vars.INTAKE_PROFILE_ARN), /data-automation-profile\/apac\.data-automation-v1/);
 });
 
 test('the reader holds exactly the permissions it needs, each on its own resource', () => {
@@ -53,10 +54,10 @@ test('the reader holds exactly the permissions it needs, each on its own resourc
   const invoke = granted('bedrock:InvokeDataAutomationAsync');
   assert.match(invoke[0], /InviteProject.*ProjectArn/);
   assert.deepEqual(invoke.slice(1).map(r => r.match(/bedrock:([a-z0-9-]+):/)[1]), PROFILE_REGIONS);
-  for (const r of invoke.slice(1)) assert.match(r, /data-automation-profile\/us\.data-automation-v1/);
-  assert.match(granted('bedrock:GetDataAutomationStatus')[0], /bedrock:us-east-1:111111111111:data-automation-invocation\/\*/);
-  assert.match(granted('geo-places:SearchText')[0], /geo-places:us-east-1::provider\/default/);
-  assert.match(granted('geo-routes:CalculateRoutes')[0], /geo-routes:us-east-1::provider\/default/);
+  for (const r of invoke.slice(1)) assert.match(r, /data-automation-profile\/apac\.data-automation-v1/);
+  assert.match(granted('bedrock:GetDataAutomationStatus')[0], /bedrock:ap-southeast-2:111111111111:data-automation-invocation\/\*/);
+  assert.match(granted('geo-places:SearchText')[0], /geo-places:ap-southeast-2::provider\/default/);
+  assert.match(granted('geo-routes:CalculateRoutes')[0], /geo-routes:ap-southeast-2::provider\/default/);
   for (const r of statements().flatMap(s => [s.Resource].flat())) assert.notEqual(r, '*');
 });
 

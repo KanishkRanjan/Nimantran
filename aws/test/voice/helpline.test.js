@@ -23,7 +23,7 @@ beforeEach(() => {
     model: () => ({ send: async c => { record(c); if (c.constructor.name === 'ConverseCommand') { const [facts, question] = c.input.messages[0].content[0].text.split('\n\nQUESTION:\n'); return { output: { message: { content: [{ text: model(question, facts.slice('FACTS:\n'.length)) }] } } }; } return verdict; } }),
     kb: () => ({ send: async c => { record(c); return { retrievalResults: kbFor(c.input).map(text => ({ content: { text } })) }; } }),
     bus: () => ({ send: async c => { record(c); return { FailedEntryCount: 0 }; } }),
-    modelId: () => 'us.amazon.nova-2-lite-v1:0', knowledgeBase: () => 'KB1', guardrail: () => ({ id: 'GR1', version: '1' }), catchUp: async () => 'done', status: { act: () => null, simulated: () => false },
+    modelId: () => 'global.amazon.nova-2-lite-v1:0', knowledgeBase: () => 'KB1', guardrail: () => ({ id: 'GR1', version: '1' }), catchUp: async () => 'done', status: { act: () => null, simulated: () => false },
   });
   Object.assign(factDeps, { s3: () => ({ send: async c => { record(c); return {}; } }), agent: () => ({ send: async c => { record(c); return {}; } }), bucket: () => 'facts-bucket', knowledgeBase: () => 'KB1', dataSource: () => 'DS1' });
 });

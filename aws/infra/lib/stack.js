@@ -32,6 +32,7 @@ import { addConnect } from './connect.js';
 import { addRisk } from './risk.js';
 import { addIntake } from './intake.js';
 import { addArrivals } from './arrivals.js';
+import { REGION } from './region.js';
 
 // Seconds. Lambda wants a queue to hide a message for six times as long as the function that reads it may run.
 const SPEAK = 20, SETTLE = 60;
@@ -42,7 +43,7 @@ const ADVANCE = ['dynamodb:UpdateItem', 'dynamodb:ConditionCheckItem']; // the o
 
 export class Nimantran extends Stack {
   // Without this, CDK would ask a real account which zones it has. lib/voice.js picks the actual zones.
-  get availabilityZones() { return ['us-east-1a', 'us-east-1b']; }
+  get availabilityZones() { return [`${REGION}a`, `${REGION}b`]; }
 
   constructor(scope, id, { voice = false, connect, siteHost, alarmEmail, waitSeconds, whatsapp, ...props }) {
     super(scope, id, { description: 'Nimantran: wedding guest travel', ...props });

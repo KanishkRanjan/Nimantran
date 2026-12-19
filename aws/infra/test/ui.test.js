@@ -4,8 +4,9 @@ import { App } from 'aws-cdk-lib';
 import { Template } from 'aws-cdk-lib/assertions';
 import { Nimantran } from '../lib/stack.js';
 import { LIVE_PATH, BOOK_ITEMS } from '../lib/ui.js';
+import { REGION } from '../lib/region.js';
 
-const t = Template.fromStack(new Nimantran(new App(), 'Nimantran', { env: { account: '111111111111', region: 'us-east-1' } }));
+const t = Template.fromStack(new Nimantran(new App(), 'Nimantran', { env: { account: '111111111111', region: REGION } }));
 const all = type => Object.entries(t.findResources(type));
 const fnNamed = prefix => all('AWS::Lambda::Function').find(([n]) => n.startsWith(prefix));
 const policyOf = prefix => all('AWS::IAM::Policy').filter(([n]) => n.startsWith(prefix)).flatMap(([, p]) => p.Properties.PolicyDocument.Statement);
@@ -60,10 +61,10 @@ test('the map key only loads Amazon Location tiles, only from this site, and onl
   const [, key] = all('AWS::Location::APIKey')[0];
   const r = key.Properties.Restrictions;
   assert.deepEqual(r.AllowActions, ['geo-maps:GetTile', 'geo-maps:GetStaticMap']);
-  assert.match(JSON.stringify(r.AllowResources), /geo-maps:us-east-1::provider\/default/);
+  assert.match(JSON.stringify(r.AllowResources), /geo-maps:ap-southeast-2::provider\/default/);
   assert.match(JSON.stringify(r.AllowReferers), /DomainName.*\/\*/);
   const read = all('AWS::IAM::Policy').flatMap(([, p]) => p.Properties.PolicyDocument.Statement).filter(s => actions(s).includes('geo:DescribeKey'));
   assert.equal(read.length, 1);
   assert.match(JSON.stringify(read[0].Resource), /MapKey.*KeyArn/);
-  assert.match(JSON.stringify(fnNamed('ApiFn')[1].Properties.Environment.Variables.MAP_STYLE), /maps\.geo\.us-east-1\..*\/v2\/styles\/Standard\/descriptor\?key=/);
+  assert.match(JSON.stringify(fnNamed('ApiFn')[1].Properties.Environment.Variables.MAP_STYLE), /maps\.geo\.ap-southeast-2\..*\/v2\/styles\/Standard\/descriptor\?key=/);
 });

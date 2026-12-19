@@ -66,3 +66,10 @@ Newest first. One entry per decision: what, why, and what it rules out. Add an e
 
 - **What:** the one AWS step not in CDK is linking the WhatsApp Business Account to AWS End User Messaging Social, done once in the console. The stack takes the WABA id, the phone number id and the number as deploy context, and sets the event destination itself (`aws/infra/lib/whatsapp.js`).
 - **Why:** the link runs through Meta's own sign-up, which only the console offers, and there is no CloudFormation resource for it. Owner approved.
+
+## 2026-12-19: The stack runs in Sydney
+
+- **What:** every resource is created in `ap-southeast-2`. The region, zone ids, CloudFront prefix list, OpenTelemetry layer and model ids live in one file, `aws/infra/lib/region.js`. Nova 2 Lite is called through `global.amazon.nova-2-lite-v1:0`, cards and tickets through `apac.data-automation-v1`, and live voice reaches Nova Sonic in `ap-northeast-1`.
+- **Why:** the team's AWS account was made with AWS's new sign-up, which ties it to one region chosen from the contact address. Here that is Sydney; us-east-1 is refused for every regional service. Sydney has no Nova Sonic, and Tokyo is the closest region that does. Owner chose to keep this account and stay on the Free plan.
+- **Limits:** this account can't use Amazon Connect or Nova Act at all, and AWS End User Messaging Social (WhatsApp) only on the Paid plan, so R16 and R17 can't run on it. Bedrock calls are on hold until AWS Support lifts the account's zero quota. AWS says cross-region features are not supported for these accounts, so the global profile and the Tokyo voice call are confirmed only once that hold is lifted.
+- **Replaces:** "Region `us-east-1`" in AGENTS.md and docs/infra.md.
