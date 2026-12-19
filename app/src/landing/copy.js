@@ -5,7 +5,8 @@ export const NAV = [['#how', 'How it works'], ['#features', 'Features'], ['#help
 
 export const HERO = {
   title: 'Every wedding guest, to the right gate.',
-  lede: 'Nimantran calls each of your guests, keeps track of how every household is travelling, and plans another way the moment a train is cancelled. You approve every change.',
+  lede: 'Nimantran calls every guest in Hindi or English, watches the train, flight or road each household is on, and plans another way the moment fog cancels one. Nothing changes until you approve.',
+  caption: 'Example: fog cancels train 12915 from Delhi at 6:10 am with 38 of your guests on it. By 6:14 Imran and Neha have confirmed the later train.',
   facts: ['Calls in Hindi and English', 'Runs on AWS', 'Nothing is booked or paid for you'],
 };
 
@@ -21,9 +22,9 @@ export const STEPS = [
 ];
 
 export const AUDIENCES = [
-  { id: 'hosts', title: 'For the family hosting', points: ['RSVP calls in Hindi or English', 'One guest book with everyone’s travel', 'Shared pickups by station and time', 'A live control room on the day', '“Nani ji just reached gate 2” alerts'], screen: 'ReplanCard' },
+  { id: 'hosts', title: 'For the family hosting', points: ['RSVP calls in Hindi or English', 'One guest book with everyone’s travel', 'Shared pickups by station and time', 'A live control room on the day', 'Arrival alerts: “Bose family just reached gate 2”'], screen: 'ReplanCard' },
   { id: 'guests', title: 'For your guests', points: ['Forward the invitation card, get a calendar', 'Clash warnings with a leave-by time', 'Booking radar and waitlist watch', 'Directions to the right gate', 'Works for any trip, all year'], screen: 'KundliCard' },
-  { id: 'planners', title: 'For planners and any event', points: ['Many events, one control room', 'Templates change words and schedule', 'Conferences, college fests, meetups', 'Simulated feeds are always labelled'], screen: 'TemplateSwitch' },
+  { id: 'planners', title: 'For planners and any event', points: ['Many events, one control room', 'Templates change words and schedule', 'Conferences, college fests, meetups', 'Simulated feeds are always labelled'], screen: 'PlannerDesk' },
 ];
 
 export const HELPLINE = {
@@ -62,6 +63,20 @@ export const FAQ = [
   ['Is it only for weddings?', 'Weddings come first. A template changes the wording, schedule and roles, so the same system runs a conference or a college fest.'],
   ['Who can see my guests’ details?', 'Only people with your family’s link. One guest’s room, phone or travel is never shown to another guest.'],
 ];
+
+export const HEADINGS = {
+  why: 'Winter is wedding season. It is also fog season.',
+  how: 'How it works',
+  features: 'What the family, the guests and the planner each see',
+  trust: 'What Nimantran promises your family and your guests',
+  aws: 'Which AWS service does which job',
+  awsLede: 'Each row is one job in Nimantran and the AWS service that does it.',
+  faq: 'Questions hosts ask',
+  close: 'Start the guest book before the first train is booked.',
+  closeLede: 'Add the event, share one link on WhatsApp, and Nimantran makes the calls.',
+};
+
+export const CREDITS = 'The 3D map is drawn with three.js (MIT licence).';
 
 export const ARRIVAL = {
   counting: (n, total) => `${n} of ${total} example guests have arrived`,

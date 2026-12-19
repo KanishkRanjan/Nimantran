@@ -1,7 +1,9 @@
 import { test, expect, afterEach, vi } from 'vitest';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import { Landing } from '../src/landing/Landing.jsx';
-import { STEPS, AWS, AUDIENCES, FAQ } from '../src/landing/copy.js';
+import { STEPS, AWS, AUDIENCES, FAQ, CREDITS } from '../src/landing/copy.js';
+import { HOOK } from '../src/landing/Screens.jsx';
+import { WORDS } from '../src/words.js';
 import { REDUCE } from '../src/landing/motion.js';
 
 afterEach(cleanup);
@@ -92,4 +94,42 @@ test('the interactive example is loaded once the page is on screen', () => {
   const demo = vi.fn(() => Promise.resolve());
   render(<Landing media={media(true)} webgl={() => true} loadDemo={demo} />);
   expect(demo).toHaveBeenCalledOnce();
+});
+
+const hero = container => container.querySelector('.lp-hero-art');
+const hookStatus = container => hero(container).querySelector('[data-testid="hook-row"]').textContent;
+const needHelp = container => [...hero(container).querySelectorAll('.ui-tile')].find(t => t.querySelector('dt').textContent === WORDS.needHelp).querySelector('dd').textContent;
+
+test('with reduced motion the hero shows the train already sorted out', () => {
+  const { container } = render(<Landing media={media(true)} webgl={() => true} loadDemo={noDemo} />);
+  expect(hero(container).dataset.phase).toBe('after');
+  expect(hookStatus(container)).toContain('New plan confirmed');
+  expect(hookStatus(container)).not.toContain('Cancelled');
+  expect(needHelp(container)).toBe('15');
+});
+
+test('with motion the hero starts on the cancelled train and then shows the new plan', async () => {
+  const { load } = fakeScene();
+  const { container, unmount } = render(<Landing media={media(false)} webgl={() => true} loadScene={load} loadDemo={noDemo} hookAt={30} />);
+  expect(hero(container).dataset.phase).toBe('before');
+  expect(hookStatus(container)).toContain('Cancelled');
+  expect(needHelp(container)).toBe('17');
+  await waitFor(() => expect(hero(container).dataset.phase).toBe('after'));
+  expect(hookStatus(container)).toContain('New plan confirmed');
+  expect(needHelp(container)).toBe('15');
+  unmount();
+});
+
+test('the hero headcounts add up before and after the new plan', () => {
+  for (const phase of ['before', 'after']) {
+    const [coming, reached, onTheWay, help] = HOOK[phase].tiles;
+    expect(coming).toBe(reached + onTheWay + help);
+  }
+});
+
+test('the footer credits three.js', () => {
+  const { container } = render(<Landing media={media(true)} webgl={() => true} loadDemo={noDemo} />);
+  const foot = container.querySelector('footer');
+  expect(CREDITS).toMatch(/three\.js/);
+  expect(foot.textContent).toContain(CREDITS);
 });

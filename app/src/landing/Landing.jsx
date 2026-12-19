@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { START, TRY, NAV, HERO, NEWS, STEPS, AUDIENCES, HELPLINE, TRUST, AWS, FAQ, ARRIVAL } from './copy.js';
+import { START, TRY, NAV, HERO, HEADINGS, CREDITS, NEWS, STEPS, AUDIENCES, HELPLINE, TRUST, AWS, FAQ, ARRIVAL } from './copy.js';
 import { SCREENS } from './Screens.jsx';
 import { pickMotion, canDraw3d, progressAt, REDUCE, SMALL } from './motion.js';
 
 const TOTAL_GUESTS = 400;
+const HOOK_AT = 1300;
 const loadJourney = () => import('./journey.js');
 const loadExample = () => import('../../../web/landing.js');
 const browserMedia = globalThis.matchMedia ? q => globalThis.matchMedia(q) : undefined;
@@ -16,6 +17,16 @@ function Cta({ center }) {
       <a className="btn edge lp-btn" href={TRY.href}>{TRY.label}</a>
     </div>
   );
+}
+
+export function useHook(motion, delay = HOOK_AT) {
+  const [phase, setPhase] = useState(() => (motion === 'moving' ? 'before' : 'after'));
+  useEffect(() => {
+    if (motion !== 'moving') { setPhase('after'); return undefined; }
+    const timer = setTimeout(() => setPhase('after'), delay);
+    return () => clearTimeout(timer);
+  }, [motion, delay]);
+  return phase;
 }
 
 function useJourney({ motion, setMotion, media, loadScene, section, canvas, steps }) {
@@ -60,10 +71,11 @@ function useJourney({ motion, setMotion, media, loadScene, section, canvas, step
   return state;
 }
 
-export function Landing({ media = browserMedia, webgl = canDraw3d, loadScene = loadJourney, loadDemo = loadExample }) {
+export function Landing({ media = browserMedia, webgl = canDraw3d, loadScene = loadJourney, loadDemo = loadExample, hookAt = HOOK_AT }) {
   const [motion, setMotion] = useState(() => pickMotion({ media, webgl }));
   const canvas = useRef(null), how = useRef(null), steps = useRef(null);
   const journey = useJourney({ motion, setMotion, media, loadScene, section: how, canvas, steps });
+  const phase = useHook(motion, hookAt);
 
   useEffect(() => { loadDemo().catch(() => {}); }, [loadDemo]);
   useEffect(() => {
@@ -88,22 +100,23 @@ export function Landing({ media = browserMedia, webgl = canDraw3d, loadScene = l
       <main id="main">
         <section className="lp-hero" aria-labelledby="lp-title">
           <div className="lp-wrap lp-hero-in">
-            <div className="lp-hero-copy" data-enter>
-              <h1 id="lp-title">{HERO.title}</h1>
+            <h1 id="lp-title" className="lp-hero-title">{HERO.title}</h1>
+            <div className="lp-hero-art" data-phase={phase}>
+              <div className="lp-hero-book"><HostBook phase={phase} /></div>
+              <div className="lp-hero-phone"><GuestPhone /></div>
+              <p className="lp-hero-caption">{HERO.caption}</p>
+            </div>
+            <div className="lp-hero-copy">
               <p className="lp-lede">{HERO.lede}</p>
               <Cta />
               <ul className="lp-facts">{HERO.facts.map(f => <li key={f}>{f}</li>)}</ul>
-            </div>
-            <div className="lp-hero-art" data-enter>
-              <div className="lp-hero-book"><HostBook /></div>
-              <div className="lp-hero-phone"><GuestPhone /></div>
             </div>
           </div>
         </section>
 
         <section className="lp-why" aria-labelledby="why-title">
           <div className="lp-wrap lp-why-in">
-            <h2 id="why-title">Winter is wedding season. It is also fog season.</h2>
+            <h2 id="why-title">{HEADINGS.why}</h2>
             <div className="lp-why-list">
               {NEWS.map(n => <div key={n.figure}><b>{n.figure}</b><p>{n.said}</p><a href={n.href}>{n.source}</a></div>)}
             </div>
@@ -113,7 +126,7 @@ export function Landing({ media = browserMedia, webgl = canDraw3d, loadScene = l
         <section className="lp-how" id="how" ref={how} aria-labelledby="how-title">
           <div className="lp-wrap lp-how-in">
             <div className="lp-how-steps" ref={steps}>
-              <h2 id="how-title">How it works</h2>
+              <h2 id="how-title">{HEADINGS.how}</h2>
               <ol>
                 {STEPS.map((s, i) => (
                   <li key={s.title} data-step={i} data-on={journey.step === i ? 'yes' : 'no'}>
@@ -136,15 +149,15 @@ export function Landing({ media = browserMedia, webgl = canDraw3d, loadScene = l
 
         <section className="lp-features" id="features" aria-labelledby="features-title">
           <div className="lp-wrap">
-            <h2 id="features-title">Built for everyone on the guest list</h2>
+            <h2 id="features-title">{HEADINGS.features}</h2>
             <div className="lp-aud">
               {AUDIENCES.map(a => {
                 const Screen = SCREENS[a.screen];
                 return (
                   <article key={a.id} className="lp-aud-card" aria-labelledby={`${a.id}-title`}>
+                    <div className="lp-aud-ui">{Screen && <Screen />}</div>
                     <h3 id={`${a.id}-title`}>{a.title}</h3>
                     <ul>{a.points.map(p => <li key={p}>{p}</li>)}</ul>
-                    <div className="lp-aud-ui">{Screen && <Screen />}</div>
                   </article>
                 );
               })}
@@ -177,7 +190,7 @@ export function Landing({ media = browserMedia, webgl = canDraw3d, loadScene = l
 
         <section className="lp-trust" aria-labelledby="trust-title">
           <div className="lp-wrap">
-            <h2 id="trust-title">Safe for your family and your guests</h2>
+            <h2 id="trust-title">{HEADINGS.trust}</h2>
             <ul className="lp-trust-grid">{TRUST.map(t => <li key={t.title}><h3>{t.title}</h3><p>{t.body}</p></li>)}</ul>
           </div>
         </section>
@@ -185,8 +198,8 @@ export function Landing({ media = browserMedia, webgl = canDraw3d, loadScene = l
         <section className="lp-aws" id="aws" aria-labelledby="aws-title">
           <div className="lp-wrap lp-aws-in">
             <div>
-              <h2 id="aws-title">Under the hood, AWS does the work</h2>
-              <p className="lp-lede">Each part of Nimantran runs on an AWS service chosen for that job.</p>
+              <h2 id="aws-title">{HEADINGS.aws}</h2>
+              <p className="lp-lede">{HEADINGS.awsLede}</p>
             </div>
             <dl className="lp-aws-list">{AWS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           </div>
@@ -194,15 +207,15 @@ export function Landing({ media = browserMedia, webgl = canDraw3d, loadScene = l
 
         <section className="lp-faq" id="faq" aria-labelledby="faq-title">
           <div className="lp-wrap lp-faq-in">
-            <h2 id="faq-title">Questions hosts ask</h2>
+            <h2 id="faq-title">{HEADINGS.faq}</h2>
             <div className="lp-faq-list">{FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
           </div>
         </section>
 
         <section className="lp-close red" id="book" aria-labelledby="close-title">
           <div className="lp-wrap lp-close-in">
-            <h2 id="close-title">Start your guest book in two minutes.</h2>
-            <p>Add the event, share the link, and Nimantran takes it from there.</p>
+            <h2 id="close-title">{HEADINGS.close}</h2>
+            <p>{HEADINGS.closeLede}</p>
             <div className="lp-cta lp-center">
               <a className="btn gold lp-btn" href={START.href}>{START.label}</a>
               <a className="btn edge lp-btn" href={TRY.href}>{TRY.label}</a>
@@ -211,7 +224,7 @@ export function Landing({ media = browserMedia, webgl = canDraw3d, loadScene = l
         </section>
       </main>
 
-      <footer className="lp-foot"><div className="lp-wrap lp-foot-in"><span className="logo">Nimantran</span><p>An early version. Check every ticket yourself.</p><a href="/privacy">Privacy</a></div></footer>
+      <footer className="lp-foot"><div className="lp-wrap lp-foot-in"><span className="logo">Nimantran</span><p>An early version. Check every ticket yourself.</p><p className="lp-credits">{CREDITS}</p><a href="/privacy">Privacy</a></div></footer>
     </div>
   );
 }

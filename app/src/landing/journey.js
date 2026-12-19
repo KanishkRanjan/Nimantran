@@ -19,7 +19,6 @@ const INDIA = [
   [71.0, 27.8], [70.2, 26.6], [69.6, 25.0], [71.0, 24.4], [68.8, 24.3],
 ];
 const FOGGED = ['Delhi', 'Amritsar', 'Lucknow'], VIA = { Varanasi: 'Jaipur' };
-const OVERSEAS = { lat: 25.5, lon: 58.5, guests: 2 };
 const HOLD_AT = 0.45, TRAVEL = 0.18, STAGGER = 0.12;
 const RSVP = [0.02, 0.3], ROUTES_IN = [0.24, 0.34], SET_OFF = 0.33, STORM = 0.68, REPLAN = 0.8, REPLAN_TRAVEL = 0.1;
 
@@ -145,22 +144,6 @@ function buildRoutes(scene, guests) {
   return { routes: [...byCity.values()], replans: [...replans.values()] };
 }
 
-function buildOverseas(scene, map) {
-  const from = project(OVERSEAS.lat, OVERSEAS.lon), legs = [arc(from, VENUE, { lift: 1.1 })];
-  const line = lineOf(sampled(legs), HALDI, 0); scene.add(line);
-  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(new Float32Array(OVERSEAS.guests * 3), 3));
-  const dots = new Points(g, new PointsMaterial({ map, color: HALDI, size: 0.9, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false }));
-  scene.add(dots);
-  const at = new Vector3();
-  return p => {
-    line.material.opacity = 0.28 * smooth(...ROUTES_IN, p);
-    dots.material.opacity = smooth(...ROUTES_IN, p);
-    const f = clamp01((p - SET_OFF) / 0.24), pos = g.attributes.position.array;
-    for (let i = 0; i < OVERSEAS.guests; i++) { legPoint(legs, f, at); pos[i * 3] = at.x + i * 0.25 * (1 - f); pos[i * 3 + 1] = at.y + 0.1; pos[i * 3 + 2] = at.z; }
-    g.attributes.position.needsUpdate = true;
-  };
-}
-
 function buildVenue(scene, map) {
   const beacon = new Sprite(new SpriteMaterial({ map, color: GENDA, transparent: true, blending: AdditiveBlending, depthWrite: false }));
   beacon.position.copy(VENUE).setY(0.6); scene.add(beacon);
@@ -198,7 +181,7 @@ export function startJourney(canvas, { small = false } = {}) {
   renderer.setClearColor(RAAT);
   const scene = new Scene(), camera = new PerspectiveCamera(40, 1, 0.1, 500), map = glowTexture();
   buildMap(scene, small);
-  const guests = plan(), { routes, replans } = buildRoutes(scene, guests), overseas = buildOverseas(scene, map), venue = buildVenue(scene, map), fog = buildFog(scene, map, small);
+  const guests = plan(), { routes, replans } = buildRoutes(scene, guests), venue = buildVenue(scene, map), fog = buildFog(scene, map, small);
   const spots = [...guests.keys()].sort((a, b) => guests[a].arrive - guests[b].arrive).reduce((s, gi, k) => { const [x, z] = sunflower(k, 0.17); s[gi] = VENUE.clone().add(new Vector3(x, 0, z)); return s; }, []);
 
   const count = guests.length, geometry = new BufferGeometry();
@@ -245,7 +228,7 @@ export function startJourney(canvas, { small = false } = {}) {
     shot(p, width / height, eye, look);
     eye.x += now.x * 1.2; eye.y += now.y * 0.8;
     camera.position.copy(eye); camera.lookAt(look);
-    paintPeople(p); paintRoutes(p); overseas(p); venue(p, time); fog(p, time);
+    paintPeople(p); paintRoutes(p); venue(p, time); fog(p, time);
     renderer.render(scene, camera);
     if (running) frame = requestAnimationFrame(draw);
   }

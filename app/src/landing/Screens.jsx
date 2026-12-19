@@ -22,30 +22,39 @@ function Pill() {
   return <Chip>Example</Chip>;
 }
 
-const TILES = [[WORDS.coming, 400, ''], [WORDS.reached, 212, 'ok'], [WORDS.onTheWay, 171, ''], [WORDS.needHelp, 17, 'warn']];
+export const HOOK = {
+  before: { tiles: [400, 212, 171, 17], status: ['Cancelled', 'rani'], alert: ['Train from Delhi cancelled, 38 guests need another way', '6:10 am'] },
+  after: { tiles: [400, 212, 173, 15], status: ['New plan confirmed', 'ok'], alert: ['Imran and Neha confirmed the later train', '6:14 am'] },
+};
+
+const TILE_NAMES = [[WORDS.coming, ''], [WORDS.reached, 'ok'], [WORDS.onTheWay, ''], [WORDS.needHelp, 'warn']];
 
 const ROWS = [
   ['Nani ji', 2, 'Later train', 'New plan confirmed', 'ok'],
   ['Gupta family', 5, 'Shared car', 'New plan sent', 'amber'],
-  ['Imran and Neha', 2, 'Train from Delhi', 'Cancelled', 'rani'],
   ['Bose family', 4, 'By road', 'Reached', 'ok'],
 ];
 
-export function HostBook() {
+const HOOK_ROW = ['Imran and Neha', 2, 'Train 12915 from Delhi'];
+
+export function HostBook({ phase = 'after' }) {
+  const now = HOOK[phase] ?? HOOK.after;
+  const [status, tone] = now.status;
   return (
-    <figure className="ui-frame ui-host" aria-label="Example screen: the host's control room with headcounts, guest list and alerts">
+    <figure className="ui-frame ui-host" data-phase={phase} aria-label="Example screen: the host's control room with headcounts, guest list and alerts">
       <Bar title={WORDS.room} />
       <div className="ui-host-body">
         <div className="ui-host-main">
           <dl className="ui-tiles">
-            {TILES.map(([k, v, t]) => (
-              <div key={k} className={`ui-tile ${t ? `ui-tile-${t}` : ''}`}><dd>{v}</dd><dt>{k}</dt></div>
+            {TILE_NAMES.map(([k, t], i) => (
+              <div key={k} className={`ui-tile ${t ? `ui-tile-${t}` : ''}`}><dd>{now.tiles[i]}</dd><dt>{k}</dt></div>
             ))}
           </dl>
           <div className="ui-table-wrap">
             <table className="ui-table">
               <thead><tr><th>Household</th><th className="ui-num">People</th><th className="ui-hide-s">Coming by</th><th>Status</th></tr></thead>
               <tbody>
+                <tr className="ui-hook-row" data-testid="hook-row"><td>{HOOK_ROW[0]}</td><td className="ui-num">{HOOK_ROW[1]}</td><td className="ui-hide-s">{HOOK_ROW[2]}</td><td><Chip tone={tone}>{status}</Chip></td></tr>
                 {ROWS.map(([n, p, by, s, t]) => (
                   <tr key={n}><td>{n}</td><td className="ui-num">{p}</td><td className="ui-hide-s">{by}</td><td><Chip tone={t}>{s}</Chip></td></tr>
                 ))}
@@ -56,8 +65,9 @@ export function HostBook() {
         <aside className="ui-alerts">
           <h4>{WORDS.alerts}</h4>
           <ul>
-            <li><b>Nani ji just reached gate 2</b><small>Just now</small></li>
-            <li><b>Train from Delhi cancelled, 38 guests need another way</b><small>12 min ago</small></li>
+            <li key={now.alert[0]} className="ui-alert-new"><b>{now.alert[0]}</b><small>{now.alert[1]}</small></li>
+            {phase === 'after' && <li><b>{HOOK.before.alert[0]}</b><small>{HOOK.before.alert[1]}</small></li>}
+            <li><b>Bose family just reached gate 2</b><small>5:52 am</small></li>
             <li><b>News: fog at Delhi airport</b><Chip tone="amber">{WORDS.reported}</Chip></li>
           </ul>
         </aside>
@@ -166,4 +176,28 @@ export function TemplateSwitch({ render = renderTemplate, names = TEMPLATE_NAMES
   );
 }
 
-export const SCREENS = { HostBook, GuestPhone, HelplineChat, KundliCard, ReplanCard, TemplateSwitch };
+const templateLabel = i => templateLines(renderTemplate, TEMPLATE_NAMES[i]).label;
+const EVENTS = [
+  ['Meera and Aarav', 'Udaipur, 27 Dec', '400 guests', () => templateLabel(0)],
+  ['Sharma reunion', 'Jaipur, 2 Jan', '86 guests', () => 'Reunion'],
+  ['TechFest 2027', 'Pune, 14 Feb', '1,200 guests', () => templateLabel(1)],
+];
+
+export function EventList() {
+  return (
+    <figure className="ui-frame ui-card ui-events" aria-label="Example screen: a planner's list of events in one control room">
+      <div className="ui-card-head"><b>Your events</b><Pill /></div>
+      <ul>
+        {EVENTS.map(([name, where, size, kind]) => (
+          <li key={name}><div><b>{name}</b><small>{where} · {size}</small></div><Chip>{kind()}</Chip></li>
+        ))}
+      </ul>
+    </figure>
+  );
+}
+
+export function PlannerDesk() {
+  return <div className="ui-stack"><EventList /><TemplateSwitch /></div>;
+}
+
+export const SCREENS = { HostBook, GuestPhone, HelplineChat, KundliCard, ReplanCard, TemplateSwitch, EventList, PlannerDesk };
