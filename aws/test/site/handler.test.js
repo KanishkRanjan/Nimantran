@@ -12,6 +12,7 @@ const objects = {
   'new.html': page('<html><head></head><body>new</body></html>'),
   '404.html': page('<html><head></head><body>No such guest list</body></html>'),
   'room/index.html': page('<html><head></head><body>room</body></html>'),
+  'room/landing.html': page('<html><head></head><body>landing</body></html>'),
   'app.css': { type: 'text/css; charset=utf-8', text: 'body{}', cache: 'public, max-age=0, s-maxage=86400, must-revalidate' },
   'fonts/rozha.woff2': { type: 'font/woff2', bytes: Buffer.from([0, 1, 2, 255]), cache: 'public, max-age=31536000, immutable' },
   '.DS_Store': { type: 'application/octet-stream', text: 'x' }
@@ -46,11 +47,18 @@ const get = (handler, rawPath) => handler({ rawPath, requestContext: { http: { m
 
 test('each address opens the right page, with the security headers', async () => {
   const handler = serve();
-  for (const [path, body] of Object.entries({ '/': 'home', '/new': 'new', '/e/abc234defg56': 'host', '/g/abc234defg56/': 'guest', '/room': 'room', '/room/': 'room' })) {
+  for (const [path, body] of Object.entries({ '/': 'landing', '/index.html': 'home', '/new': 'new', '/e/abc234defg56': 'host', '/g/abc234defg56/': 'guest', '/room': 'room', '/room/': 'room' })) {
     const r = await get(handler, path);
     assert.equal(r.statusCode, 200, path); assert.match(text(r), new RegExp(body), path);
     assert.equal(r.headers['content-type'], HTML); assert.equal(r.headers['x-robots-tag'], 'noindex'); assert.equal(r.isBase64Encoded, true);
   }
+});
+
+test('the front page is the old page until the landing page is built', async () => {
+  const { 'room/landing.html': built, ...unbuilt } = objects, handler = siteServer({ s3: fakeS3(unbuilt), bucket: 'site', headers: HEADERS, liveUrl: LIVE });
+  assert.match(text(await get(handler, '/')), /home/);
+  assert.match(text(await get(handler, '/index.html')), /home/);
+  assert.equal((await get(handler, '/room/landing.html')).statusCode, 404);
 });
 
 test('every page is told where live updates are, so the host page and control room still update by themselves', async () => {

@@ -22,6 +22,10 @@ npm run dev
 
 Without the live channel (`live: false` in health) the room reloads every 15 seconds and says so. All wording is in `src/words.js`; an event's template can replace any of it with `template.words` (R18).
 
+## The landing page
+
+The product landing page is the second Vite entry: `landing.html` with its code in `src/landing/`, built next to the control room into `app/dist`. `pageFor()` in `aws/infra/edge/route.js` serves it at `/` once `/room/landing.html` exists, and falls back to `/index.html` before that. The old page (with the interactive demo) stays at `/index.html`, and the landing page links to `/index.html#room`. three.js is loaded lazily, after the first paint, and with reduced motion on the page stays a still, readable fallback. Local `npm run dev` in `aws/` still shows the old page at `/`.
+
 ## Rules
 
 - Shared rules come from `web/` and `src/` by import (`web/live.js`, `web/common.js`), never copied.

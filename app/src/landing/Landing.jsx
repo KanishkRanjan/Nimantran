@@ -1,89 +1,48 @@
 import { useEffect, useRef, useState } from 'react';
-import { CHAPTERS, HERO, ARRIVAL, NEWS, START, TRY } from './copy.js';
+import { START, TRY, NAV, HERO, NEWS, STEPS, AUDIENCES, HELPLINE, TRUST, AWS, FAQ, ARRIVAL } from './copy.js';
 import { SCREENS } from './Screens.jsx';
-import { pickMotion, canDraw3d, progressAt, tiltFor, REDUCE, SMALL } from './motion.js';
+import { pickMotion, canDraw3d, progressAt, REDUCE, SMALL } from './motion.js';
 
 const TOTAL_GUESTS = 400;
 const loadJourney = () => import('./journey.js');
 const loadExample = () => import('../../../web/landing.js');
 const browserMedia = globalThis.matchMedia ? q => globalThis.matchMedia(q) : undefined;
+const { HostBook, GuestPhone, HelplineChat } = SCREENS;
 
-function Cta({ small }) {
+function Cta({ center }) {
   return (
-    <div className="lp-cta">
-      <a className={`btn gold${small ? ' small' : ''}`} href={START.href}>{START.label}</a>
-      <a className={`btn edge${small ? ' small' : ''}`} href={TRY.href}>{TRY.label}</a>
+    <div className={`lp-cta${center ? ' lp-center' : ''}`}>
+      <a className="btn solid lp-btn" href={START.href}>{START.label}</a>
+      <a className="btn edge lp-btn" href={TRY.href}>{TRY.label}</a>
     </div>
   );
 }
 
-function Chapter({ chapter, index }) {
-  const Screen = SCREENS[chapter.screen];
-  return (
-    <section className="lp-chapter" id={chapter.id} aria-labelledby={`${chapter.id}-title`} data-flip={index % 2 ? 'yes' : 'no'}>
-      <div className="lp-copy">
-        <h2 id={`${chapter.id}-title`}>{chapter.title}</h2>
-        {chapter.body.map(p => <p key={p.slice(0, 24)}>{p}</p>)}
-        <div className="lp-aws"><h3>Runs on AWS</h3><ul>{chapter.aws.map(s => <li key={s}>{s}</li>)}</ul></div>
-      </div>
-      <div className="lp-stage" data-tilt><Screen /></div>
-    </section>
-  );
-}
-
-function Beat({ text, stop, children }) {
-  return <div className="lp-beat" data-stop={stop}><p>{text}</p>{children}</div>;
-}
-
-export function Landing({ media = browserMedia, webgl = canDraw3d, loadScene = loadJourney, loadDemo = loadExample }) {
-  const [motion, setMotion] = useState(() => pickMotion({ media, webgl }));
-  const [ready, setReady] = useState(false);
-  const [arrived, setArrived] = useState(null);
-  const canvas = useRef(null), route = useRef(null);
-
-  useEffect(() => {
-    loadDemo().catch(() => {});
-  }, [loadDemo]);
-
-  useEffect(() => {
-    if (typeof media !== 'function') return undefined;
-    const query = media(REDUCE);
-    const calm = () => { if (query.matches) setMotion('still'); };
-    query.addEventListener?.('change', calm);
-    return () => query.removeEventListener?.('change', calm);
-  }, [media]);
-
+function useJourney({ motion, setMotion, media, loadScene, section, canvas, steps }) {
+  const [state, setState] = useState({ ready: false, arrived: null, step: 0 });
   useEffect(() => {
     if (motion !== 'moving') return undefined;
     let scene = null, stops = [0, 1], arrivedAt = null, frame = 0, gone = false;
-    const small = media(SMALL).matches;
-
     const measure = () => {
-      const vh = innerHeight, y = scrollY;
-      const anchors = [0, ...[...route.current.querySelectorAll('[data-stop]')].map(el => {
+      const box = section.current.getBoundingClientRect(), vh = innerHeight, y = -box.top;
+      const anchors = [...steps.current.querySelectorAll('[data-step]')].map(el => {
         const r = el.getBoundingClientRect();
-        return r.top + y + r.height / 2 - vh / 2;
-      })];
-      const progress = progressAt(y, anchors, stops.slice(0, anchors.length));
-      for (const el of route.current.querySelectorAll('[data-tilt]')) {
-        const r = el.getBoundingClientRect();
-        el.style.setProperty('--tilt', tiltFor(r.top, r.height, vh).toFixed(3));
-      }
-      const end = route.current.getBoundingClientRect().bottom;
-      scene?.pause(end < 0 || document.hidden);
-      scene?.update({ progress, side: progress < stops[1] / 2 && !small ? 1 : 0 });
-      if (arrivedAt) setArrived(arrivedAt(progress));
+        return r.top - box.top + r.height / 2 - vh / 2;
+      });
+      const progress = progressAt(y, anchors, stops.length === anchors.length ? stops : anchors.map((_, i) => i / Math.max(1, anchors.length - 1)));
+      const step = anchors.reduce((best, a, i) => (y >= a - vh * 0.3 ? i : best), 0);
+      scene?.pause(box.bottom < 0 || box.top > vh || document.hidden);
+      scene?.update({ progress, side: 0 });
+      setState(s => ({ ready: s.ready || Boolean(scene), arrived: arrivedAt ? arrivedAt(progress) : null, step }));
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; measure(); }); };
     const onPointer = e => scene?.pointer(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1);
-
     loadScene().then(mod => {
       if (gone) return;
-      scene = mod.startJourney(canvas.current, { small });
+      scene = mod.startJourney(canvas.current, { small: media(SMALL).matches });
       stops = mod.STOPS; arrivedAt = mod.arrivedAt ?? null;
-      setReady(true); measure();
+      measure();
     }).catch(() => { if (!gone) setMotion('still'); });
-
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('resize', onScroll);
     addEventListener('pointermove', onPointer, { passive: true });
@@ -97,46 +56,116 @@ export function Landing({ media = browserMedia, webgl = canDraw3d, loadScene = l
       document.removeEventListener('visibilitychange', onScroll);
       scene?.dispose();
     };
-  }, [motion, media, loadScene]);
+  }, [motion, media, loadScene, setMotion, section, canvas, steps]);
+  return state;
+}
+
+export function Landing({ media = browserMedia, webgl = canDraw3d, loadScene = loadJourney, loadDemo = loadExample }) {
+  const [motion, setMotion] = useState(() => pickMotion({ media, webgl }));
+  const canvas = useRef(null), how = useRef(null), steps = useRef(null);
+  const journey = useJourney({ motion, setMotion, media, loadScene, section: how, canvas, steps });
+
+  useEffect(() => { loadDemo().catch(() => {}); }, [loadDemo]);
+  useEffect(() => {
+    if (typeof media !== 'function') return undefined;
+    const query = media(REDUCE);
+    const calm = () => { if (query.matches) setMotion('still'); };
+    query.addEventListener?.('change', calm);
+    return () => query.removeEventListener?.('change', calm);
+  }, [media]);
 
   return (
-    <div className="lp" data-motion={motion} data-ready={ready ? 'yes' : 'no'}>
+    <div className="lp" data-motion={motion} data-ready={journey.ready ? 'yes' : 'no'}>
       <a className="skip" href="#main">Skip to the main content</a>
-      <div className="lp-sky" aria-hidden="true">{motion === 'moving' && <canvas ref={canvas} className="lp-canvas" />}</div>
-      <header className="lp-head">
-        <a className="logo" href="/"><img src="/icon.svg" alt="" />Nimantran</a>
-        <nav aria-label="Main">{CHAPTERS.map(c => <a key={c.id} href={`#${c.id}`}>{c.nav}</a>)}<a href="#room">Try it</a></nav>
-        <a className="btn small gold" href={START.href}>{START.label}</a>
-      </header>
-      <main id="main">
-        <div className="lp-route" ref={route}>
-          <section className="lp-hero" aria-labelledby="lp-title">
-            <h1 id="lp-title">{HERO.title}</h1>
-            <p className="lp-lede">{HERO.lede}</p>
-            <Cta />
-            <p className="lp-note">{HERO.note}</p>
-          </section>
-          {CHAPTERS.map((c, i) => (
-            <div key={c.id}>
-              <Chapter chapter={c} index={i} />
-              <Beat text={c.beat} stop={i + 1} />
-            </div>
-          ))}
-          <Beat stop={CHAPTERS.length + 1} text={motion === 'moving' && arrived != null ? ARRIVAL.counting(arrived, TOTAL_GUESTS) : ARRIVAL.still}>
-            <Cta />
-          </Beat>
+      <header className="lp-nav">
+        <div className="lp-wrap lp-nav-in">
+          <a className="logo" href="/"><img src="/icon.svg" alt="" />Nimantran</a>
+          <nav aria-label="Main">{NAV.map(([href, label]) => <a key={href} href={href}>{label}</a>)}</nav>
+          <a className="btn solid small lp-btn" href={START.href}>{START.label}</a>
         </div>
+      </header>
 
-        <section className="lp-news" aria-labelledby="news-title">
-          <h2 id="news-title">Why winter</h2>
-          <div className="lp-news-list">
-            {NEWS.map(n => <div key={n.figure}><b>{n.figure}</b><p>{n.said}</p><a href={n.href}>{n.source}</a></div>)}
+      <main id="main">
+        <section className="lp-hero" aria-labelledby="lp-title">
+          <div className="lp-wrap lp-hero-in">
+            <div className="lp-hero-copy" data-enter>
+              <h1 id="lp-title">{HERO.title}</h1>
+              <p className="lp-lede">{HERO.lede}</p>
+              <Cta />
+              <ul className="lp-facts">{HERO.facts.map(f => <li key={f}>{f}</li>)}</ul>
+            </div>
+            <div className="lp-hero-art" data-enter>
+              <div className="lp-hero-book"><HostBook /></div>
+              <div className="lp-hero-phone"><GuestPhone /></div>
+            </div>
           </div>
         </section>
 
-        <section className="stage lp-example" id="room"><div className="wrap">
-          <h2>Try it: cancel a train</h2>
-          <p className="lead">This is an example with a made-up wedding: 400 guests, travelling to Udaipur in December. Pick a train and follow everyone who was on it. Each marigold below is one guest.</p>
+        <section className="lp-why" aria-labelledby="why-title">
+          <div className="lp-wrap lp-why-in">
+            <h2 id="why-title">Winter is wedding season. It is also fog season.</h2>
+            <div className="lp-why-list">
+              {NEWS.map(n => <div key={n.figure}><b>{n.figure}</b><p>{n.said}</p><a href={n.href}>{n.source}</a></div>)}
+            </div>
+          </div>
+        </section>
+
+        <section className="lp-how" id="how" ref={how} aria-labelledby="how-title">
+          <div className="lp-wrap lp-how-in">
+            <div className="lp-how-steps" ref={steps}>
+              <h2 id="how-title">How it works</h2>
+              <ol>
+                {STEPS.map((s, i) => (
+                  <li key={s.title} data-step={i} data-on={journey.step === i ? 'yes' : 'no'}>
+                    <span className="lp-num" aria-hidden="true">{i + 1}</span>
+                    <h3>{s.title}</h3>
+                    <p>{s.body}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="lp-how-map">
+              <div className="lp-map-panel" aria-hidden="true">
+                {motion === 'moving' && <canvas ref={canvas} className="lp-canvas" />}
+                <div className="lp-map-still" />
+                <p className="lp-map-count">{motion === 'moving' && journey.arrived != null ? ARRIVAL.counting(journey.arrived, TOTAL_GUESTS) : '400 example guests, 8 cities, one venue'}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="lp-features" id="features" aria-labelledby="features-title">
+          <div className="lp-wrap">
+            <h2 id="features-title">Built for everyone on the guest list</h2>
+            <div className="lp-aud">
+              {AUDIENCES.map(a => {
+                const Screen = SCREENS[a.screen];
+                return (
+                  <article key={a.id} className="lp-aud-card" aria-labelledby={`${a.id}-title`}>
+                    <h3 id={`${a.id}-title`}>{a.title}</h3>
+                    <ul>{a.points.map(p => <li key={p}>{p}</li>)}</ul>
+                    <div className="lp-aud-ui">{Screen && <Screen />}</div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section className="lp-help" id="helpline" aria-labelledby="help-title">
+          <div className="lp-wrap lp-help-in">
+            <div>
+              <h2 id="help-title">{HELPLINE.title}</h2>
+              <p className="lp-lede">{HELPLINE.body}</p>
+              <ul className="lp-ticks">{HELPLINE.points.map(p => <li key={p}>{p}</li>)}</ul>
+            </div>
+            <div className="lp-help-phone"><HelplineChat /></div>
+          </div>
+        </section>
+
+        <section className="stage lp-example" id="room" aria-labelledby="room-title"><div className="wrap">
+          <h2 id="room-title">Try it: cancel a train</h2>
+          <p className="lead">An example with 400 made-up guests travelling to Udaipur in December. Pick a train, cancel it, and follow everyone who was on it.</p>
           <canvas id="toran" className="lp-toran" aria-hidden="true" />
           <div className="window red">
             <div className="map"><canvas id="map" role="img" aria-label="Example map of 400 made-up guests travelling to Udaipur. Each flower is one guest." /><div className="clock"><b id="clock" /><span>Example. Each flower is one guest.</span></div>
@@ -146,19 +175,43 @@ export function Landing({ media = browserMedia, webgl = canDraw3d, loadScene = l
           <p className="note"><span>The guests, trains, times and seats here are made up, and the automatic phone calls are a preview. In your own guest book you enter the travel options and send each plan from your own WhatsApp.</span><button className="text" id="reset" type="button">Start again</button></p>
         </div></section>
 
-        <section className="wrap part" id="card">
-          <div className="card-copy"><h2>It starts with the invitation.</h2><p className="lead">Each household gets its own link on WhatsApp and says how they’re coming. There’s nothing to install and no password.</p>
-            <dl className="facts"><div><dt>In Hindi or English</dt><dd>It can also read itself aloud, for guests who would rather listen.</dd></div><div><dt>Train, flight or road</dt><dd>That one answer is how you know who is stuck later.</dd></div><div><dt>“We’ve reached”</dt><dd>One tap at the gate, and the family’s book shows they’re safe.</dd></div></dl></div>
-          <figure className="patra"><div className="patra-in" lang="hi"><img src="/icon.svg" alt="" width="44" /><p>सपरिवार सादर आमंत्रित</p><h3 className="names">मीरा <span>एवं</span> आरव</h3><p>27 दिसंबर 2026, शाम 5 बजे<br />उदयपुर</p><div className="sample-ans"><b>आप कैसे आ रहे हैं?</b><span>ट्रेन से, दिल्ली से</span></div><div className="sample-btn">हम चार लोग आ रहे हैं</div></div><figcaption>An example invitation</figcaption></figure>
+        <section className="lp-trust" aria-labelledby="trust-title">
+          <div className="lp-wrap">
+            <h2 id="trust-title">Safe for your family and your guests</h2>
+            <ul className="lp-trust-grid">{TRUST.map(t => <li key={t.title}><h3>{t.title}</h3><p>{t.body}</p></li>)}</ul>
+          </div>
+        </section>
+
+        <section className="lp-aws" id="aws" aria-labelledby="aws-title">
+          <div className="lp-wrap lp-aws-in">
+            <div>
+              <h2 id="aws-title">Under the hood, AWS does the work</h2>
+              <p className="lp-lede">Each part of Nimantran runs on an AWS service chosen for that job.</p>
+            </div>
+            <dl className="lp-aws-list">{AWS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          </div>
+        </section>
+
+        <section className="lp-faq" id="faq" aria-labelledby="faq-title">
+          <div className="lp-wrap lp-faq-in">
+            <h2 id="faq-title">Questions hosts ask</h2>
+            <div className="lp-faq-list">{FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+          </div>
+        </section>
+
+        <section className="lp-close red" id="book" aria-labelledby="close-title">
+          <div className="lp-wrap lp-close-in">
+            <h2 id="close-title">Start your guest book in two minutes.</h2>
+            <p>Add the event, share the link, and Nimantran takes it from there.</p>
+            <div className="lp-cta lp-center">
+              <a className="btn gold lp-btn" href={START.href}>{START.label}</a>
+              <a className="btn edge lp-btn" href={TRY.href}>{TRY.label}</a>
+            </div>
+          </div>
         </section>
       </main>
-      <section className="red lp-end" id="book" aria-labelledby="end-title"><div className="wrap">
-        <h2 id="end-title">Every household in one book.</h2>
-        <p className="lead">See who is coming, who is stuck, and who still needs a call.</p>
-        <ul className="lp-promises"><li><b>Private by link</b>Only people with your family’s link can open the book.</li><li><b>Deleted after the event</b>Everything is erased 90 days later, or sooner if you ask.</li><li><b>No ads, no trackers</b>Guests’ numbers stay in your book.</li></ul>
-        <Cta />
-      </div></section>
-      <footer className="lp-foot"><div className="wrap"><span className="logo">Nimantran</span><p>An early version. Check every ticket yourself.</p><a href="/privacy">Privacy</a></div></footer>
+
+      <footer className="lp-foot"><div className="lp-wrap lp-foot-in"><span className="logo">Nimantran</span><p>An early version. Check every ticket yourself.</p><a href="/privacy">Privacy</a></div></footer>
     </div>
   );
 }
