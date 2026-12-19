@@ -46,7 +46,7 @@ test('the reader has time to wait for Data Automation and every setting its code
 
 test('the reader holds exactly the permissions it needs, each on its own resource', () => {
   const actions = statements().flatMap(s => [s.Action].flat()).filter(a => !/^(logs|xray):/.test(a)).sort();
-  assert.deepEqual(actions, ['bedrock:GetDataAutomationStatus', 'bedrock:InvokeDataAutomationAsync', 'dynamodb:PutItem', 'geo-places:SearchText', 's3:GetObject', 's3:PutObject']);
+  assert.deepEqual(actions, ['bedrock:GetDataAutomationStatus', 'bedrock:InvokeDataAutomationAsync', 'dynamodb:PutItem', 'geo-places:SearchText', 'geo-routes:CalculateRoutes', 's3:GetObject', 's3:PutObject']);
   assert.deepEqual(granted('dynamodb:PutItem').length, 1); assert.match(granted('dynamodb:PutItem')[0], /Table/);
   assert.deepEqual(granted('s3:GetObject').map(r => r.match(/\/(cards|bda)\/\*/)[1]).sort(), ['bda', 'cards']);
   assert.deepEqual(granted('s3:PutObject').map(r => r.match(/\/(cards|bda)\/\*/)[1]), ['bda']);
@@ -56,6 +56,7 @@ test('the reader holds exactly the permissions it needs, each on its own resourc
   for (const r of invoke.slice(1)) assert.match(r, /data-automation-profile\/us\.data-automation-v1/);
   assert.match(granted('bedrock:GetDataAutomationStatus')[0], /bedrock:us-east-1:111111111111:data-automation-invocation\/\*/);
   assert.match(granted('geo-places:SearchText')[0], /geo-places:us-east-1::provider\/default/);
+  assert.match(granted('geo-routes:CalculateRoutes')[0], /geo-routes:us-east-1::provider\/default/);
   for (const r of statements().flatMap(s => [s.Resource].flat())) assert.notEqual(r, '*');
 });
 
