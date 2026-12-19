@@ -62,9 +62,15 @@ test('the helpline is traced with the OpenTelemetry layer and Transaction Search
   assert.deepEqual(f.Properties.TracingConfig, { Mode: 'Active' });
   assert.equal(f.Properties.Environment.Variables.AWS_LAMBDA_EXEC_WRAPPER, '/opt/otel-instrument');
   assert.match(text(all('AWS::IAM::Role').find(([n]) => n.startsWith('HelplineFn'))[1].Properties.ManagedPolicyArns), /CloudWatchLambdaApplicationSignalsExecutionRolePolicy/);
-  t.hasResourceProperties('AWS::XRay::TransactionSearchConfig', { IndexingPercentage: 1 });
+  t.resourceCountIs('AWS::XRay::TransactionSearchConfig', 0);
   assert.match(text(all('AWS::Logs::ResourcePolicy')[0][1].Properties.PolicyDocument), /xray\.amazonaws\.com.*aws\/spans/);
-  const [, search] = all('AWS::XRay::TransactionSearchConfig')[0]; assert.ok([search.DependsOn].flat().some(d => d.startsWith('TraceSpansPolicy')));
+  const custom = name => all('Custom::AWS').find(([n]) => n.startsWith(name))[1];
+  const destination = custom('TransactionSearch'), indexing = custom('TransactionSearchIndexing');
+  assert.match(text(destination.Properties.Create), /UpdateTraceSegmentDestination.*CloudWatchLogs/);
+  assert.match(text(indexing.Properties.Create), /UpdateIndexingRules.*DesiredSamplingPercentage[^0-9]+1\b/);
+  for (const r of [destination, indexing]) assert.ok(!r.Properties.Delete, 'removing the stack leaves the account-wide setting alone');
+  assert.ok([destination.DependsOn].flat().some(d => d.startsWith('TraceSpansPolicy')));
+  assert.ok([indexing.DependsOn].flat().some(d => d.startsWith('TransactionSearch')));
   t.resourceCountIs('AWS::ApplicationSignals::Discovery', 1);
 });
 

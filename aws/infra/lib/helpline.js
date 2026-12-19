@@ -6,7 +6,7 @@ import * as logs from 'aws-cdk-lib/aws-logs';
 import * as apigw from 'aws-cdk-lib/aws-apigatewayv2';
 import * as bedrock from 'aws-cdk-lib/aws-bedrock';
 import * as vectors from 'aws-cdk-lib/aws-s3vectors';
-import * as xray from 'aws-cdk-lib/aws-xray';
+import * as cr from 'aws-cdk-lib/custom-resources';
 import * as signals from 'aws-cdk-lib/aws-applicationsignals';
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
 import { READ } from './stack.js';
@@ -14,7 +14,7 @@ import { TEXT_MODEL, TEXT_PROFILE, textModelResources, otelLayer } from './regio
 
 export const MODEL = TEXT_MODEL, PROFILE = TEXT_PROFILE;
 export const EMBEDDINGS = 'amazon.titan-embed-text-v2:0', DIMENSIONS = 1024;
-export const GROUNDING = 0.75, RELEVANCE = 0.5, TRACE_PERCENT = 1;
+export const GROUNDING = 0.75, RELEVANCE = 0.5, TRACE_PERCENT = 1, ACCOUNT_SETTING_BUSY = 'InvalidRequestException';
 export const HELPLINE_PATHS = ['/api/e/{id}/helpline', '/api/g/{id}/helpline'];
 const BEDROCK_TEXT_KEYS = ['AMAZON_BEDROCK_TEXT', 'AMAZON_BEDROCK_METADATA'];
 const BLOCKED = 'I’m not sure about that, so I’ve asked the family to get back to you.';
@@ -85,7 +85,11 @@ function addTransactionSearch(stack) {
       Resource: [logGroup('aws/spans'), logGroup('/aws/application-signals/data')],
       Condition: { ArnLike: { 'aws:SourceArn': stack.formatArn({ service: 'xray', resource: '*' }) }, StringEquals: { 'aws:SourceAccount': stack.account } } }],
   }) });
-  const search = new xray.CfnTransactionSearchConfig(stack, 'TransactionSearch', { indexingPercentage: TRACE_PERCENT });
-  search.node.addDependency(policy);
+  const xrayCall = (action, parameters) => ({ service: 'XRay', action, parameters, physicalResourceId: cr.PhysicalResourceId.of(`transaction-search-${action}`), ignoreErrorCodesMatching: ACCOUNT_SETTING_BUSY });
+  const allow = action => cr.AwsCustomResourcePolicy.fromStatements([new iam.PolicyStatement({ actions: [`xray:${action}`], resources: ['*'] })]);
+  const destination = new cr.AwsCustomResource(stack, 'TransactionSearch', { onUpdate: xrayCall('UpdateTraceSegmentDestination', { Destination: 'CloudWatchLogs' }), policy: allow('UpdateTraceSegmentDestination'), installLatestAwsSdk: false });
+  destination.node.addDependency(policy);
+  const indexing = new cr.AwsCustomResource(stack, 'TransactionSearchIndexing', { onUpdate: xrayCall('UpdateIndexingRules', { Name: 'Default', Rule: { Probabilistic: { DesiredSamplingPercentage: TRACE_PERCENT } } }), policy: allow('UpdateIndexingRules'), installLatestAwsSdk: false });
+  indexing.node.addDependency(destination);
   new signals.CfnDiscovery(stack, 'ApplicationSignals', {});
 }
