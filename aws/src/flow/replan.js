@@ -1,6 +1,6 @@
 import { EventBridgeClient, PutEventsCommand } from '@aws-sdk/client-eventbridge';
 import { GetCommand, PutCommand } from '@aws-sdk/lib-dynamodb';
-import { mins, tripKey } from '../../../src/wedding.js';
+import { mins, tripKey } from '../../../src/event.js';
 import { ddb, TABLE, read, change } from '../store.js';
 import * as simulatedFeed from '../radar/feed.js';
 
@@ -15,7 +15,7 @@ export const io = {
   get events() { return events ||= new EventBridgeClient({}); }, set events(v) { events = v; }
 };
 
-const pk = eventId => 'W#' + eventId;
+const pk = eventId => 'E#' + eventId;
 const ttlOf = () => Math.floor(io.now() / 1000) + 120 * DAY;
 
 async function emit(type, detail) {
@@ -87,8 +87,8 @@ export async function handler(event) {
     const batchItemFailures = [];
     for (const { eventName, dynamodb: d } of event.Records) {
       const item = d.NewImage; if (eventName === 'REMOVE' || !item?.sk?.S.startsWith('OUT#') || item.type?.S !== 'replan.approved') continue;
-      try { console.log(JSON.stringify({ replan: await afterApproval({ eventId: item.weddingId.S, replanId: item.replanId.S, ttl: Number(item.ttl?.N) }), eventId: item.weddingId.S })); } catch (e) {
-        console.error(JSON.stringify({ replan: 'after approval failed', eventId: item.weddingId.S, error: e.name }));
+      try { console.log(JSON.stringify({ replan: await afterApproval({ eventId: item.eventId.S, replanId: item.replanId.S, ttl: Number(item.ttl?.N) }), eventId: item.eventId.S })); } catch (e) {
+        console.error(JSON.stringify({ replan: 'after approval failed', eventId: item.eventId.S, error: e.name }));
         batchItemFailures.push({ itemIdentifier: d.SequenceNumber }); break;
       }
     }

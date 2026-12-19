@@ -2,7 +2,7 @@ import { GetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { BedrockRuntimeClient, ConverseCommand, ApplyGuardrailCommand } from '@aws-sdk/client-bedrock-runtime';
 import { BedrockAgentRuntimeClient, RetrieveCommand } from '@aws-sdk/client-bedrock-agent-runtime';
 import { EventBridgeClient, PutEventsCommand } from '@aws-sdk/client-eventbridge';
-import { Problem } from '../../../src/wedding.js';
+import { Problem } from '../../../src/event.js';
 import { read, ddb, TABLE } from '../store.js';
 import { catchUp } from './facts.js';
 import { saveAsk } from './asks.js';
@@ -59,7 +59,7 @@ const named = n => typeof n === 'string' ? n : n?.en;
 async function items(eventId, prefix) {
   const out = []; let ExclusiveStartKey;
   do {
-    const r = await ddb.send(new QueryCommand({ TableName: TABLE, ConsistentRead: true, KeyConditionExpression: 'pk = :p AND begins_with(sk, :s)', ExpressionAttributeValues: { ':p': 'W#' + eventId, ':s': prefix }, ExclusiveStartKey }));
+    const r = await ddb.send(new QueryCommand({ TableName: TABLE, ConsistentRead: true, KeyConditionExpression: 'pk = :p AND begins_with(sk, :s)', ExpressionAttributeValues: { ':p': 'E#' + eventId, ':s': prefix }, ExclusiveStartKey }));
     out.push(...r.Items); ExclusiveStartKey = r.LastEvaluatedKey;
   } while (ExclusiveStartKey);
   return out;
@@ -129,7 +129,7 @@ async function handOver(base, reason, extra = {}) {
 
 export async function greeting(eventId, lang = 'en') {
   const meta = await read(eventId, b => b.meta, { missing: 'This event isn’t here any more.' });
-  return SAY[lang === 'hi' ? 'hi' : 'en'].greeting(meta.host);
+  return SAY[lang === 'hi' ? 'hi' : 'en'].greeting(meta.hosts[0].name);
 }
 
 export async function answer({ eventId, guestId = null, channel, question, lang }, now = Date.now()) {
@@ -143,13 +143,13 @@ export async function answer({ eventId, guestId = null, channel, question, lang 
     log({ channel, grounded: true, handover: true, reason: 'emergency' });
     return { text: SAY[base.lang].emergency, grounded: true, handover: true, emergency: true };
   }
-  if (asksAboutOthers(question, who.others, [who.me?.name, who.meta.host])) return handOver(base, 'other-guest');
+  if (asksAboutOthers(question, who.others, [who.me?.name, ...who.meta.hosts.map(h => h.name)])) return handOver(base, 'other-guest');
 
   await deps.catchUp().catch(() => {});
   const [passages, places, own] = await Promise.all([
     retrieve(eventId, question),
     items(eventId, 'PLACE#').then(l => l.map(i => i.place).filter(Boolean)),
-    guestId ? ddb.send(new GetCommand({ TableName: TABLE, Key: { pk: 'W#' + eventId, sk: 'ARRIVE#' + guestId } })).then(r => r.Item ?? null) : null,
+    guestId ? ddb.send(new GetCommand({ TableName: TABLE, Key: { pk: 'E#' + eventId, sk: 'ARRIVE#' + guestId } })).then(r => r.Item ?? null) : null,
   ]);
   const facts = [...liveFacts({ meta: who.meta, coming: who.coming, reached: who.reached, places, own, now }), ...passages].join('\n');
   const text = await ask(facts, question);

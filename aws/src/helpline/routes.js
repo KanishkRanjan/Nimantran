@@ -1,4 +1,4 @@
-import { Problem, hash } from '../../../src/wedding.js';
+import { Problem, hash } from '../../../src/event.js';
 import { read } from '../store.js';
 import { answer, greeting } from './answer.js';
 import { listFacts, putFact, removeFact, TOPICS } from './facts.js';
@@ -26,8 +26,8 @@ const EDITS = {
 };
 
 export const routes = [
-  { method: 'GET', path: at('w'), run: async ({ params: [id], token }) => { await asHost(id, token); return board(id); } },
-  { method: 'POST', path: at('w'), run: async ({ params: [id], token, body }) => { await asHost(id, token); const edit = EDITS[body.type]; if (!edit) throw new Problem(400, 'Unknown action.'); return edit(id, body.data); } },
+  { method: 'GET', path: at('e'), run: async ({ params: [id], token }) => { await asHost(id, token); return board(id); } },
+  { method: 'POST', path: at('e'), run: async ({ params: [id], token, body }) => { await asHost(id, token); const edit = EDITS[body.type]; if (!edit) throw new Problem(400, 'Unknown action.'); return edit(id, body.data); } },
   { method: 'GET', path: at('g'), run: async ({ params: [id], token, query }) => { const { guestId, rsvp } = await asGuest(id, token); return { greeting: await greeting(id, lang(query.lang)), whatsapp: rsvp === 'no' ? null : await whatsappFor(id, guestId, lang(query.lang)) }; } },
   {
     method: 'POST', path: at('g'), run: async ({ params: [id], token, body }) => {

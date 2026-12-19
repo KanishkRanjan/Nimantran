@@ -14,8 +14,8 @@ npm run dev
 
 | Part | Where it comes from |
 | --- | --- |
-| Headcount: coming, reached, on the way, need help (people, not households) | the host view, `GET /api/w/:id`, reloaded on every live nudge |
-| Map | `map` from `GET /api/health` (an Amazon Location style URL). Pins: places from `GET /api/w/:id/places` (R08) and the latest `guest.location` / `driver.location` events. With no map, the same pins are listed |
+| Headcount: coming, reached, on the way, need help (people, not households) | the host view, `GET /api/e/:id`, reloaded on every live nudge |
+| Map | `map` from `GET /api/health` (an Amazon Location style URL). Pins: places from `GET /api/e/:id/places` (R08) and the latest `guest.location` / `driver.location` events. With no map, the same pins are listed |
 | News | `news.match` events. "Reported" until a story arrives as `confirmed`, and it never goes back. Only `https://` links |
 | Alerts | `guest.arrived`, `radar.planb`, `radar.waitlist.stuck`, worded by `headline()` in `web/live.js`. Simulated feeds are marked |
 | Needs a call | guests coming who asked for help and haven't arrived |

@@ -6,7 +6,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 const ID = 'abcdefghjkmn', KEY = 'k'.repeat(32);
 const view = (more = {}) => ({
-  wedding: { one: 'Meera', two: 'Aarav', venue: 'Lake Garden' },
+  event: { one: 'Meera', two: 'Aarav', venue: 'Lake Garden' },
   guests: [
     { id: 'g1', name: 'Nani ji', size: 2, rsvp: 'yes', trip: {}, arrived: true },
     { id: 'g2', name: 'Gupta family', size: 4, rsvp: 'yes', trip: {}, plan: { state: 'help' }, phone: '9800000000' },
@@ -46,7 +46,7 @@ describe('control room', () => {
     expect(screen.getByText('Live')).toBeTruthy();
     expect(live.opened).toHaveLength(1);
     expect(live.opened[0]).toMatchObject({ role: 'host', eventId: ID, token: KEY });
-    expect(api.asked).toContainEqual([`/api/w/${ID}`, KEY]);
+    expect(api.asked).toContainEqual([`/api/e/${ID}`, KEY]);
   });
 
   test('news, alerts and positions arrive live, with labels', async () => {
@@ -75,7 +75,7 @@ describe('control room', () => {
     await live.say({ type: 'book' }); await live.say({ type: 'book' }); await live.say({ type: 'open' });
     await act(async () => { await vi.advanceTimersByTimeAsync(300); });
     vi.useRealTimers();
-    expect(api.asked.filter(([p]) => p === `/api/w/${ID}`)).toHaveLength(2);
+    expect(api.asked.filter(([p]) => p === `/api/e/${ID}`)).toHaveLength(2);
     expect(await screen.findByText('2', { selector: '.reached b' })).toBeTruthy();
     expect(live.opened).toHaveLength(1);
   });
@@ -86,7 +86,7 @@ describe('control room', () => {
     render(<ControlRoom eventId={ID} hostKey={KEY} api={api} follow={live.follow} Map={MapStub} />);
     expect(await screen.findByText('Updates every 15 seconds')).toBeTruthy();
     await act(async () => { vi.advanceTimersByTime(15000); });
-    expect(api.asked.filter(([p]) => p === `/api/w/${ID}`).length).toBeGreaterThanOrEqual(2);
+    expect(api.asked.filter(([p]) => p === `/api/e/${ID}`).length).toBeGreaterThanOrEqual(2);
     expect(live.opened).toHaveLength(0);
   });
 

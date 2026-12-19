@@ -6,7 +6,7 @@ Two parts: what runs today, and where each PRD feature plugs in. Read [aws/DESIG
 
 One guest book per event. Hosts add guests and their trips; guests reply on their own invitation page; when a train or flight is cancelled, the hosts draft a re-plan with other routes, fixed rules assign seats, the hosts approve, and every affected household is followed until it confirms or asks for help.
 
-The `Book` class (`src/wedding.js`) holds the rules; AWS runs everything around it:
+The `Book` class (`src/event.js`) holds the rules; AWS runs everything around it:
 
 ```
 AWS:         browser -> CloudFront -> S3 (web/)

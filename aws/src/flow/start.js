@@ -1,7 +1,7 @@
 // StartFn: an approved plan (an OUT# item in the table stream) becomes one Step Functions run.
 // Everything here can be repeated: items are only created once, and the run's name allows one run per plan.
 import { SFNClient, StartExecutionCommand } from '@aws-sdk/client-sfn';
-import { mins } from '../../../src/wedding.js';
+import { mins } from '../../../src/event.js';
 import { queue, rows, settle, look, isFinal, io } from './state.js';
 
 const HOUR = 3600, DAY = 24 * HOUR;
@@ -15,15 +15,15 @@ export function waitFor(book, replanId, now, most = Number(process.env.WAIT_SECO
   return Math.floor(Math.min(most, Math.max(900, first - now / 1000 - HOUR)));
 }
 
-export async function begin({ weddingId, replanId, guestIds, ttl }) {
-  const book = await look(weddingId); if (!book) return 'erased';
+export async function begin({ eventId, replanId, guestIds, ttl }) {
+  const book = await look(eventId); if (!book) return 'erased';
   const wait = waitFor(book, replanId, io.now());
-  if (!await queue(weddingId, replanId, guestIds, { ttl: ttl || Math.floor(io.now() / 1000) + 120 * DAY, by: io.now() + wait * 1000 })) return 'erased';
+  if (!await queue(eventId, replanId, guestIds, { ttl: ttl || Math.floor(io.now() / 1000) + 120 * DAY, by: io.now() + wait * 1000 })) return 'erased';
   // Those with no seat at approval, and anyone who was quicker than us, need no voice note.
-  if (await settle(weddingId, await rows(weddingId, replanId)) === null) return 'erased';
-  const open = (await rows(weddingId, replanId)).filter(r => !isFinal(r)).map(r => r.guestId); if (!open.length) return 'settled';
+  if (await settle(eventId, await rows(eventId, replanId)) === null) return 'erased';
+  const open = (await rows(eventId, replanId)).filter(r => !isFinal(r)).map(r => r.guestId); if (!open.length) return 'settled';
   try {
-    await client().send(new StartExecutionCommand({ stateMachineArn: process.env.STATE_MACHINE_ARN, name: `${weddingId}-${replanId}`, input: JSON.stringify({ weddingId, replanId, wait, guestIds: open }) }));
+    await client().send(new StartExecutionCommand({ stateMachineArn: process.env.STATE_MACHINE_ARN, name: `${eventId}-${replanId}`, input: JSON.stringify({ eventId, replanId, wait, guestIds: open }) }));
     return 'started';
   } catch (e) { if (e.name === 'ExecutionAlreadyExists') return 'already started'; throw e; }
 }
@@ -32,12 +32,12 @@ export async function handler(event) {
   const batchItemFailures = [];
   for (const { eventName, dynamodb: d } of event.Records) {
     const item = d.NewImage; if (eventName === 'REMOVE' || !item?.sk?.S.startsWith('OUT#') || item.type?.S !== 'replan.approved') continue;
-    const weddingId = item.weddingId.S, replanId = item.replanId.S;
+    const eventId = item.eventId.S, replanId = item.replanId.S;
     try {
-      const result = await begin({ weddingId, replanId, guestIds: item.guestIds.L.map(x => x.S), ttl: Number(item.ttl?.N) });
-      console.log(JSON.stringify({ outreach: result, weddingId, replanId }));
+      const result = await begin({ eventId, replanId, guestIds: item.guestIds.L.map(x => x.S), ttl: Number(item.ttl?.N) });
+      console.log(JSON.stringify({ outreach: result, eventId, replanId }));
     } catch (e) {
-      console.error(JSON.stringify({ outreach: 'not started', weddingId, replanId, error: e.name }));
+      console.error(JSON.stringify({ outreach: 'not started', eventId, replanId, error: e.name }));
       batchItemFailures.push({ itemIdentifier: d.SequenceNumber }); break; // Lambda resumes the stream from this record
     }
   }

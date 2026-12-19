@@ -26,7 +26,7 @@ test('a simulated cancellation is drafted, approved by the host, moved, offered 
   const rid = draft[0].id, guests = await b.guests();
   assert.ok(guests.every(x => x.plan.state !== 'planned' || x.plan.option === 'o1'));
   const picks = [...w.db.values()].filter(i => i.sk.startsWith('PICK#')); assert.equal(picks.length, 4); assert.ok(picks.every(p => p.state === 'moved' && p.replanId === rid && p.drop === 'Station'));
-  const calls = sent.filter(e => e.type === 'replan.call.offered'); assert.equal(calls.length, 4); assert.ok(calls.every(c => c.purpose === 'plan' && verify(sign({ weddingId: b.id, guestId: c.guestId, purpose: c.purpose }, SECRET), SECRET).purpose === 'plan'));
+  const calls = sent.filter(e => e.type === 'replan.call.offered'); assert.equal(calls.length, 4); assert.ok(calls.every(c => c.purpose === 'plan' && verify(sign({ eventId: b.id, guestId: c.guestId, purpose: c.purpose }, SECRET), SECRET).purpose === 'plan'));
   const late = sent.filter(e => e.kind === 'late.arrival'); assert.equal(late.length, 4); assert.ok(late.every(a => a.eventId === b.id && a.replanId === rid && a.arr > a.sessionStart));
   for (const x of guests) await w.change(b.id, k => k.guestAct(x.token, 'confirm', { option: x.plan.option })); await w.sleep(5_000);
   const list = await state.listOutreach(b.id, rid); assert.ok(list.households.every(h => h.state === 'confirmed'), JSON.stringify(list.households));

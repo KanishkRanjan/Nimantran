@@ -10,9 +10,9 @@
 <main class="wrap narrow">
   <h1>Start your guest book</h1><p class="lead">This goes on every invitation. You can change it later.</p>
   <form id="form" novalidate>
-    <div class="grid2"><label class="field"><span>First name on the card</span><input name="one" maxlength="40" autocomplete="off" required></label><label class="field"><span>Second name on the card</span><input name="two" maxlength="40" autocomplete="off" required></label></div>
+    <label class="field"><span>Name of the event</span><input name="title" maxlength="80" autocomplete="off" placeholder="Meera and Aarav" required></label>
     <div class="grid2"><label class="field"><span>Venue</span><input name="venue" maxlength="120" required></label><label class="field"><span>City</span><input name="city" maxlength="60" required></label></div>
-    <label class="field"><span>Ceremony starts</span><input name="start" type="datetime-local" required><small>Indian time. Every travel plan has to arrive before this.</small></label>
+    <label class="field"><span>Main session starts</span><input name="start" type="datetime-local" required><small>Indian time. Every travel plan has to arrive before the first session. Add more sessions later in Settings.</small></label>
     <div class="grid2"><label class="field"><span>Invited by</span><input name="host" maxlength="60" placeholder="Sharma family" required></label><label class="field"><span>Phone for guests to ring (optional)</span><input name="hostPhone" type="tel" maxlength="20" autocomplete="tel"><small>Guests with an invitation can see this.</small></label></div>
     <fieldset class="field"><legend>Invitation language</legend><div class="seg"><label lang="hi"><input type="radio" name="lang" value="hi" checked>हिन्दी</label><label><input type="radio" name="lang" value="en">English</label></div><small>Guests can switch on their own page.</small></fieldset>
     <p class="error" id="error" role="alert"></p>

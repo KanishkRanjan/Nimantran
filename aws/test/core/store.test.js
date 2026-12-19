@@ -1,6 +1,6 @@
 import { test, after } from 'node:test'; import assert from 'node:assert/strict';
 import { DeleteTableCommand } from '@aws-sdk/client-dynamodb'; import { PutCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
-import { store, ist, details, trip, KEY, route, people, dump } from './setup.js'; import { Problem, hash } from '../../../src/wedding.js';
+import { store, ist, details, trip, KEY, route, people, dump } from './setup.js'; import { Problem, hash } from '../../../src/event.js';
 const { read, change, createBook, removeBook, shard, ddb, TABLE } = store;
 after(() => ddb.send(new DeleteTableCommand({ TableName: TABLE })));
 const act = (id, type, d) => change(id, b => b.act(type, d)), status = n => e => e instanceof Problem && e.status === n;
@@ -18,7 +18,7 @@ test('800 full households are added and approved, each in one transaction', asyn
   const guests = await read(id, b => b.guests()); assert.equal(guests.length, 800); assert.equal(guests.filter(g => g.plan.option).length, 750); assert.equal(guests.filter(g => g.plan.state === 'help').length, 50);
   assert.equal((await dump(id)).find(i => i.sk === 'OUT#' + r).guestIds.length, 800);
   // Moving the date resets the erase date on everything at once.
-  await act(id, 'wedding.save', details({ start: ist(200) })); const ttls = new Set((await dump(id)).filter(i => !i.sk.startsWith('OUT#')).map(i => i.ttl)); assert.equal(ttls.size, 1);
+  await act(id, 'event.save', details({ start: ist(200) })); const ttls = new Set((await dump(id)).filter(i => !i.sk.startsWith('OUT#')).map(i => i.ttl)); assert.equal(ttls.size, 1);
   assert.equal([...ttls][0], Date.parse(ist(200) + ':00+05:30') / 1000 + 90 * 86400);
   await removeBook(id); assert.deepEqual(await dump(id), []);
 });
@@ -60,7 +60,7 @@ test('readers never see half of a change', async () => {
 test('the outbox is written once, with the approval', async () => {
   const id = await book(...people(3)), r = await draft(id, route(10)), outs = async () => (await dump(id)).filter(i => i.sk.startsWith('OUT#')); assert.equal((await outs()).length, 0);
   const sent = await spy(() => Promise.all(Array.from({ length: 8 }, () => act(id, 'replan.approve', { id: r })))); await act(id, 'replan.approve', { id: r });
-  const [out, ...rest] = await outs(); assert.equal(rest.length, 0); const { pk, sk, ttl, guestIds, ...rest2 } = out; assert.ok(ttl); assert.equal(guestIds.length, 3); assert.deepEqual(rest2, { type: 'replan.approved', weddingId: id, replanId: r });
+  const [out, ...rest] = await outs(); assert.equal(rest.length, 0); const { pk, sk, ttl, guestIds, ...rest2 } = out; assert.ok(ttl); assert.equal(guestIds.length, 3); assert.deepEqual(rest2, { type: 'replan.approved', eventId: id, replanId: r });
   assert.ok(sent.every(t => t.some(x => x.Put?.Item.sk === 'R#' + r) === t.some(x => x.Put?.Item.sk === 'OUT#' + r)));
   assert.equal((await dump(id)).find(i => i.sk === 'META').v, 4); // created, guests, draft, one approval
   await act(id, 'guest.arrived', { id: guestIds[0] }); assert.equal((await outs()).length, 1);
@@ -87,7 +87,7 @@ test('delete beats a change that is already running', async () => {
 
 test('delete takes outreach items too, can be repeated, and finishes after stopping halfway', async () => {
   const { id, key } = await createBook(details()), keyHash = await hash(key); await act(id, 'guests.add', { guests: people(3) }); const r = await draft(id, route(10)); await act(id, 'replan.approve', { id: r });
-  for (let i = 0; i < 60; i++) await ddb.send(new PutCommand({ TableName: TABLE, Item: { pk: 'W#' + id, sk: `O#${r}#${i}`, state: 'queued' } }));
+  for (let i = 0; i < 60; i++) await ddb.send(new PutCommand({ TableName: TABLE, Item: { pk: 'E#' + id, sk: `O#${r}#${i}`, state: 'queued' } }));
   assert.equal(await read(id, b => b.guests().length), 3);
   await assert.rejects(removeBook(id, { keyHash: 'wrong' }), status(404)); assert.equal(await read(id, b => b.guests().length), 3);
   await assert.rejects(removeBook(id, { keyHash, cleanup: () => { throw new Error('storage down'); } }), /storage down/); await assert.rejects(read(id, () => 1), status(404));
@@ -96,11 +96,18 @@ test('delete takes outreach items too, can be repeated, and finishes after stopp
 });
 
 test('create never overwrites, and refuses bad details', async () => {
-  const id = await book(...people(1)); await assert.rejects(createBook(details({ one: 'Other' }), { id }), status(409)); assert.equal(await read(id, b => b.meta.one), 'Test');
+  const id = await book(...people(1)); await assert.rejects(createBook(details({ title: 'Other' }), { id }), status(409)); assert.equal(await read(id, b => b.meta.title), 'Test event');
   await assert.rejects(createBook(details({ start: '2020-01-01T10:00' })), status(400));
 });
 
 test('a book past its erase date no longer opens', async () => {
-  const id = await book(); await ddb.send(new UpdateCommand({ TableName: TABLE, Key: { pk: 'W#' + id, sk: 'META' }, UpdateExpression: 'SET #t = :t', ExpressionAttributeNames: { '#t': 'ttl' }, ExpressionAttributeValues: { ':t': 1 } }));
+  const id = await book(); await ddb.send(new UpdateCommand({ TableName: TABLE, Key: { pk: 'E#' + id, sk: 'META' }, UpdateExpression: 'SET #t = :t', ExpressionAttributeNames: { '#t': 'ttl' }, ExpressionAttributeValues: { ':t': 1 } }));
   await assert.rejects(read(id, () => 1), status(404)); await assert.rejects(act(id, 'guests.add', { guests: people(1) }), status(404));
+});
+
+test('the erase date runs from the last session, not the first', async () => {
+  const id = await book(...people(1)), last = ist(150);
+  await act(id, 'event.save', details({ sessions: [{ type: 'arrival', start: ist(40) }, { type: 'closing', start: last }, { type: 'main', start: ist(72) }] }));
+  const items = await dump(id); assert.ok(items.length > 1); for (const i of items) assert.equal(i.ttl, Date.parse(last + ':00+05:30') / 1000 + 90 * 86400, i.sk);
+  assert.deepEqual(await read(id, b => b.meta.sessions.map(s => s.type)), ['arrival', 'main', 'closing']);
 });
