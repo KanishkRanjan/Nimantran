@@ -20,7 +20,7 @@ export function pageHeaders(guest) {
   const audio = process.env.AUDIO_BUCKET ? ` https://${process.env.AUDIO_BUCKET}.s3.${process.env.AWS_REGION || 'ap-southeast-2'}.amazonaws.com` : '';
   return {
     'content-security-policy': `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self';${guest ? ` media-src 'self' blob:${audio};` : ''} base-uri 'none'; form-action 'self'; frame-ancestors 'none'`,
-    'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex', 'permissions-policy': `camera=(), microphone=(${guest ? 'self' : ''}), geolocation=()`
+    'referrer-policy': 'strict-origin', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex', 'permissions-policy': `camera=(), microphone=(${guest ? 'self' : ''}), geolocation=()`
   };
 }
 

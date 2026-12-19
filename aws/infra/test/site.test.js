@@ -5,7 +5,7 @@ import { App } from 'aws-cdk-lib';
 import { Template } from 'aws-cdk-lib/assertions';
 import { Nimantran } from '../lib/stack.js';
 import { REGION } from '../lib/region.js';
-import { SITE_PATHS } from '../lib/site.js';
+import { SITE_PATHS, pageHeaders } from '../lib/site.js';
 
 const build = props => new Nimantran(new App(), 'Nimantran', { env: { account: '111111111111', region: REGION }, ...props });
 const t = Template.fromStack(build({ cdn: false })), withCdn = Template.fromStack(build({}));
@@ -55,4 +55,8 @@ test('voice needs CloudFront, so asking for both is refused', () => {
 test('the deploy script clears CloudFront only when there is a distribution, and the cdn flag reaches the stack', () => {
   assert.match(readFileSync(new URL('../deploy.js', import.meta.url), 'utf8'), /if \(out\.DistributionId\) run\('aws', \['cloudfront', 'create-invalidation'/);
   assert.match(readFileSync(new URL('../app.js', import.meta.url), 'utf8'), /cdn: String\(app\.node\.tryGetContext\('cdn'\)\) !== 'false'/);
+});
+
+test('pages and the map worker send only the site origin as the referrer, which the map key checks', () => {
+  assert.equal(pageHeaders({ live: 'wss://live.test', audio: 'audio.test' })['referrer-policy'], 'strict-origin');
 });
