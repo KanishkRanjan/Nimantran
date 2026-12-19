@@ -3,6 +3,8 @@ import { fogCheck, CHECKED } from './fog.js';
 import { follow, batched, headline } from './live.js';
 import { urgent, notify, canBuzz } from './arrive.js';
 import { waitingDraft, draftBanner } from './drafts.js';
+import { pickupsCard } from './pickups-card.js';
+import { weatherCardHtml } from './weather-card.js';
 const id = location.pathname.split('/')[2], app = $('#app'), dialog = $('#dialog'), store = 'nimantran:' + id;
 let key = location.hash.slice(1), S, tab = 'guests', find = '', show = 'all', last = '', fresh = false;
 try { if (key) localStorage.setItem(store, key); else key = localStorage.getItem(store) || ''; fresh = sessionStorage.getItem('nimantran:new') === id; } catch {}
@@ -47,10 +49,14 @@ function render() {
   ${draftBanner(waitingDraft(S.replans), S.guests, keyName)}
   ${fogTrips().map(([k, { f, all }]) => `<section class="welcome fogwarn"><div><h2>Fog warning: ${count(all.length, 'household')}, ${people(all)} people</h2><p>${esc(fogSays(f))} They leave ${when(all[0].trip.dep)}. <a href="${esc(f.source)}" target="_blank" rel="noopener">Where this is reported</a></p></div><button class="btn solid" type="button" data-do="cancel" data-key="${esc(k)}">Plan another way</button></section>`).join('')}
   <div class="tabs" role="tablist">${[['guests', 'Guests'], ['travel', 'Travel'], ['cars', 'Pickups']].map(([k, n]) => `<button type="button" role="tab" id="tab-${k}" aria-controls="view" aria-selected="${tab === k}" data-tab="${k}">${n}</button>`).join('')}</div><div id="view" role="tabpanel" aria-labelledby="tab-${tab}">${views[tab]()}</div>`;
-  outreach(open);
+  outreach(open); if (tab === 'cars') loadDesk();
   if (focus) { const el = document.getElementById(focus); if (el && el !== document.activeElement) { el.focus(); if (pos != null && el.setSelectionRange) el.setSelectionRange(pos, pos); } }
 }
 // Live outreach boards, AWS version only. They outlive a redraw of the page, so a running board never blinks.
+async function loadDesk() {
+  const slot = $('#deskslot'); if (!slot || !(await extras()).aws) return;
+  try { const r = await call(`/api/e/${id}/pickups`, key), names = Object.fromEntries(S.guests.map(g => [g.id, g.name])), const now = $('#deskslot'); if (now) now.innerHTML = pickupsCard({ ...r, names }); } catch {}
+}
 const boards = new Map();
 async function outreach(open) {
   const slot = $('#boards'); slot.append(...[...boards.values()].map(b => b.el)); for (const b of boards.values()) b.draw();
@@ -71,8 +77,9 @@ const views = {
     return `<div class="tools"><p>If something is cancelled, choose it here to plan another way for everyone on it. We also compare trains with a fog cancellation list made from news reports on ${CHECKED_ON}. It isn’t complete, so check every train on NTES or call 139.</p></div><ul class="khata">${[...trips].sort((a, b) => (a[0] === 'road') - (b[0] === 'road') || a[1][0].trip.arr.localeCompare(b[1][0].trip.arr)).map(([k, l]) => { const stuck = l.filter(g => g.plan && g.plan.state !== 'confirmed' && replanOf(g)?.key === k); return `<li><div><b>${k === 'road' ? 'By road' : esc(tripName(l[0].trip))}</b><small>${count(l.length, 'household')}, ${people(l)} people</small></div><div class="mid">${k === 'road' ? 'Their own timings' : `Leaves ${when(l[0].trip.dep)}<small>Arrives ${when(l[0].trip.arr)}</small>${stuck.length ? '' : fogNote(l[0].trip)}`}</div><span class="st ${stuck.length ? 'bad' : 'calm'}">${stuck.length ? 'Cancelled' : ''}</span><div class="do">${k === 'road' || stuck.length ? '' : `<button class="btn small edge" type="button" data-do="cancel" data-key="${esc(k)}">It’s cancelled</button>`}</div></li>`; }).join('')}</ul>`;
   },
   cars() {
-    if (!S.cars.length) return `<div class="tools"></div><div class="khata"><div class="empty"><h3>No pickups yet.</h3><p>Guests arriving at the airport, station or bus stand within an hour of each other share a car.</p></div></div>`;
-    return `<div class="tools"><p>${count(S.cars.length, 'car')}, up to 6 people each. They update as plans change.</p></div><ul class="khata">${S.cars.map(c => `<li><div><b>Car ${c.no}</b><small>${c.load} people</small></div><div class="mid">${esc(c.from)}<small>From ${when(stamp(c.at * 60000))}</small></div><span>${c.who.map(w => `${esc(w.name)} (${w.size})`).join(', ')}</span><div class="do"></div></li>`).join('')}</ul>`;
+    const desk = '<div id="deskslot"></div><div class="tools"><button class="btn small edge" type="button" data-do="weather">Weather and cold-night plan</button></div><div id="weatherslot"></div>';
+    if (!S.cars.length) return desk + `<div class="tools"></div><div class="khata"><div class="empty"><h3>No pickups yet.</h3><p>Guests arriving at the airport, station or bus stand within an hour of each other share a car.</p></div></div>`;
+    return desk + `<div class="tools"><p>${count(S.cars.length, 'car')}, up to 6 people each. They update as plans change.</p></div><ul class="khata">${S.cars.map(c => `<li><div><b>Car ${c.no}</b><small>${c.load} people</small></div><div class="mid">${esc(c.from)}<small>From ${when(stamp(c.at * 60000))}</small></div><span>${c.who.map(w => `${esc(w.name)} (${w.size})`).join(', ')}</span><div class="do"></div></li>`).join('')}</ul>`;
   }
 };
 
@@ -154,6 +161,7 @@ function settings() {
 
 const G = e => S.guests.find(g => g.id === e.dataset.id);
 const doing = {
+  async weather(b) { b.disabled = true; try { $('#weatherslot').innerHTML = weatherCardHtml(await call(`/api/e/${id}/weather`, key, {})); } catch (e) { toast(e.message); } b.disabled = false; },
   add: () => guestForm(), import: importForm, open: e => guestForm(G(e)), shut, send: e => sendForm(G(e)), assign: e => assignForm(G(e)), cancel: e => waitingDraft(S.replans) ? review() : cancelForm(e.dataset.key), review: () => review(), dropopt: e => { if ($('#opts').children.length > 1) e.closest('[data-opt]').remove(); },
   addsession: () => $('#sessions').insertAdjacentHTML('beforeend', sessionRow()), addhost: () => $('#hosts').insertAdjacentHTML('beforeend', hostRow()),
   dropsession: e => { if ($('#sessions').children.length > 1) e.closest('[data-session]').remove(); }, drophost: e => { if ($('#hosts').children.length > 1) e.closest('[data-host]').remove(); },
