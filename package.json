@@ -2,6 +2,6 @@
   "name": "nimantran",
   "private": true,
   "type": "module",
-  "scripts": { "db": "npm --prefix aws run db", "dev": "npm --prefix aws run dev", "test": "node --test test/*.test.js", "smoke": "node test/smoke.js", "deploy": "npm --prefix aws/infra run deploy", "check": "bash scripts/check.sh", "tasks": "node scripts/tasks.js board", "claim": "node scripts/tasks.js claim", "who": "node scripts/tasks.js who", "overlap": "node scripts/tasks.js overlap" },
+  "scripts": { "db": "npm --prefix aws run db", "dev": "npm --prefix aws run dev", "test": "node --test test/*.test.js", "smoke": "node test/smoke.js", "deploy": "npm --prefix aws/infra run deploy --", "check": "bash scripts/check.sh", "tasks": "node scripts/tasks.js board", "claim": "node scripts/tasks.js claim", "who": "node scripts/tasks.js who", "overlap": "node scripts/tasks.js overlap" },
   "devDependencies": { "esbuild": "0.28.2" }
 }
