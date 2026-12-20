@@ -41,7 +41,7 @@ Data         DynamoDB (events, guests, trips) · S3 (history tables, invites, ti
 | --- | --- | --- | --- |
 | R1 | RSVP voice call | `aws/voice/` new RSVP toolset | the existing call server, `guestAct('rsvp')` |
 | R2 | Forward the card | `aws/src/intake/invite.js` | new |
-| R3 | Clash detector | `aws/src/intake/clash.js` | R2, R19 calendar; maps for leave-by time |
+| R3 | Clash detector | `aws/src/intake/clash.js`, route `POST /api/g/:id/clashes` in `clash-routes.js` | R2, R19 calendar; maps for leave-by time |
 | R4 | Booking radar | `aws/src/radar/` | EventBridge Scheduler; feeds R9 |
 | R5 | Safar Kundli | `aws/src/risk/` | `web/fog.js` as one hazard source of several |
 | R6 | News watch | `aws/src/news/` | GDELT, RSS; feeds R9 and R11 |
@@ -51,9 +51,9 @@ Data         DynamoDB (events, guests, trips) · S3 (history tables, invites, ti
 | R10 | Arrival alerts | `aws/src/maps/arrivals.js`, `web/arrive.js` | today's `arrived` action, plus a Location Service tracker and a geofence per gate ([ARRIVALS.md](../aws/src/maps/ARRIVALS.md)) |
 | R11 | Control room | `app/` (React, at `/room/`), `aws/src/live/` | today's host page, plus the live channel (API Gateway WebSocket at `/live`) |
 | R12 | Forward the ticket | `aws/src/intake/ticket.js` | `trainNumber()` in `web/fog.js`, `setTrip` in `Book` |
-| R13 | Shared pickups | `aws/src/maps/pickups.js` | `packCars()` in `web/plan.js` |
+| R13 | Shared pickups | `aws/src/maps/pickups.js`, route `GET /api/e/:id/pickups` in `pickups-routes.js` | `packCars()` in `web/plan.js` |
 | R14 | Works anywhere | `aws/src/risk/`, time zones in core | IST is hard-coded today in `mins()` |
-| R15 | Weather card | `aws/src/risk/weather.js` | NOAA, Open-Meteo |
+| R15 | Weather card | `aws/src/risk/weather.js`, route `POST /api/e/:id/weather` in `weather-routes.js` | NOAA, Open-Meteo |
 | R16 | WhatsApp helpline | `aws/src/helpline/whatsapp.js` | R7 |
 | R17 | Status reader, phone line | `aws/voice/` | R07 |
 | R18 | Event templates | `aws/src/templates/`, rename in core | everything; do first |

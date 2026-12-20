@@ -39,6 +39,9 @@ Extra guest routes (Bearer guest token):
 - `POST /api/g/:id/voice` -> `{ ticket }|{ ticket: null }`, see Voice. Null when env `VOICE_SECRET_ARN` is unset.
 Lane routes mounted from a route table: places and directions in `aws/src/maps/routes.js`, listed in `aws/src/maps/README.md`.
 - Arrivals (R10): `GET|POST /api/e/:id/arrivals`, `GET /api/g/:id/arrival`, `POST /api/g/:id/location`, see [src/maps/ARRIVALS.md](src/maps/ARRIVALS.md)
+- Pickups (R13): `GET /api/e/:id/pickups` (host key) -> `{ cars, desk }`, see [src/maps/PICKUPS.md](src/maps/PICKUPS.md). Limit 12 a minute.
+- Weather card (R15): `POST /api/e/:id/weather` `{ outdoor?: boolean }` (host key) -> the card from `weatherCard()`, with `sources`; venue from the main gate, dates from the sessions, headcount from yes replies, see [src/risk/WEATHER.md](src/risk/WEATHER.md). Limit 6 a minute.
+- Clash detector (R3): `POST /api/g/:id/clashes` `{ calendar: [{ title, start, end?, venue?, place?, eventId? }] }` (guest token) -> `{ clashes }`, see [src/intake/README.md](src/intake/README.md). Limit 10 a minute.
 `GET /api/health` also returns `{ aws: true, voice: boolean, live: boolean, map: string|null, helpline: boolean, arrivals: boolean }`. The frontend uses `voice` to show live calls only when they are on, `live` to open the live channel, `map` (an Amazon Location style URL with a browser key) to draw the control room map, `arrivals` to offer location sharing, and `helpline` to show the guest helpline and the hosts' Helpline dialog. The helpline's routes are in [src/helpline/README.md](src/helpline/README.md). `POST /api/risk/score` takes `{ leg }` or `{ legs }` and returns Safar Kundli's score or `{ ranked }`, at most 30 requests a minute per caller; its contract is in [src/risk/README.md](src/risk/README.md).
 
 ## Outreach flow (`aws/src/flow/`, agent FLOW)

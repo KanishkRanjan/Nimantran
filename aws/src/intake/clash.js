@@ -22,7 +22,7 @@ const sameVenue = (a, b) => (a.place?.placeId && a.place.placeId === b.place?.pl
 
 async function leaveBy(from, to, startMs, offset) {
   if (sameVenue(from, to)) return { leaveBy: stamp(startMs), travelMinutes: 0 };
-  if (!from.place || !to.place) return { leaveBy: null, travelMinutes: null, reason: 'a venue has no place on the map' };
+  if (!Number.isFinite(from.place?.lat) || !Number.isFinite(to.place?.lat)) return { leaveBy: null, travelMinutes: null, reason: 'a venue has no place on the map' };
   const guess = await driveSeconds(from.place, to.place, stamp(startMs - FIRST_GUESS_MINUTES * MINUTE), offset);
   const seconds = await driveSeconds(from.place, to.place, stamp(startMs - Math.ceil(guess / 60) * MINUTE), offset);
   const travelMinutes = Math.ceil(seconds / 60);

@@ -15,6 +15,9 @@ import { read, change, createBook, removeBook, ddb, TABLE } from './store.js';
 import { routes as mapsRoutes } from './maps/routes.js';
 import { routes as riskRoutes } from './risk/routes.js';
 import { routes as arrivalRoutes } from './maps/arrival-routes.js';
+import { routes as pickupRoutes } from './maps/pickups-routes.js';
+import { routes as weatherRoutes } from './risk/weather-routes.js';
+import { routes as clashRoutes } from './intake/clash-routes.js';
 
 const MAX_BODY = 400_000, AUDIO_SECONDS = 300, RISK_PER_MINUTE = 30;
 const HEADERS = {
@@ -108,7 +111,7 @@ async function api(event) {
     if (!await allowed(who, 'risk', RISK_PER_MINUTE)) throw new Problem(429, 'Too many requests. Wait a minute and try again.');
     return json(await risk(body(event)));
   }
-  for (const r of mapsRoutes) { const p = r.method === method && path.match(r.path); if (p && r.limit && !await allowed(who, ...r.limit)) throw new Problem(429, 'Too many requests. Wait a minute and try again.'); if (p) return json(await r.run({ params: p.slice(1), token: (event.headers?.authorization || '').replace(/^Bearer /, ''), body: post ? body(event) : {} })); }
+  for (const r of [...mapsRoutes, ...pickupRoutes, ...weatherRoutes, ...clashRoutes]) { const p = r.method === method && path.match(r.path); if (p && r.limit && !await allowed(who, ...r.limit)) throw new Problem(429, 'Too many requests. Wait a minute and try again.'); if (p) return json(await r.run({ params: p.slice(1), token: (event.headers?.authorization || '').replace(/^Bearer /, ''), body: post ? body(event) : {} })); }
   for (const r of arrivalRoutes) { const p = r.method === method && path.match(r.path); if (p) return json(await r.run({ params: p.slice(1), token: (event.headers?.authorization || '').replace(/^Bearer /, ''), body: post ? body(event) : {} })); }
   const m = path.match(/^\/api\/(e|g)\/([a-z2-9]{12})(?:\/(audio|voice|outreach\/([a-z2-9]{8})(\/crash)?))?$/), extra = m?.[3]?.split('/')[0];
   if (!m || (extra && ((extra === 'outreach') !== (m[1] === 'e') || post !== (extra === 'voice' || !!m[5])))) throw new Problem(404, 'Not found.');
